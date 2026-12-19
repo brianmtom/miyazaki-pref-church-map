@@ -38,65 +38,53 @@ MIYAZAKI_CODES = {
 }
 
 
-def find_stats_data_id():
-    """Ask e-Stat for the latest municipal population table if none is provided."""
-    params = {
-        "appId": ESTAT_APP_ID,
-        "searchWord": "宮崎市 人口",
-        "lang": "J",
-        "limit": 10,
-    }
-    url = (
-        "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsList?"
-        + urllib.parse.urlencode(params)
-    )
+def api_get(endpoint, params):
+    url = f"https://api.e-stat.go.jp/rest/3.0/app/json/{endpoint}?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": "MiyazakiChurchMap/1.0"})
     with urllib.request.urlopen(req, timeout=30) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-
-    tables = (
-        data.get("GET_STATS_LIST", {})
-        .get("DATALIST_INF", {})
-        .get("TABLE_INF", [])
-    )
-    if isinstance(tables, dict):
-        tables = [tables]
-    if not tables:
-        raise RuntimeError("Could not find any Miyazaki population tables via getStatsList.")
-    return tables[0]["@id"]
+        return json.loads(resp.read().decode("utf-8"))
 
 
-def fetch_population():
-    if not ESTAT_APP_ID:
-        raise SystemExit(
-            "Error: ESTAT_APP_ID environment variable is not set."
+def find_candidate_ids():
+    if STATS_DATA_ID:
+        return [STATS_DATA_ID]
+
+    candidates = []
+    seen = set()
+    for keyword in ("市区町村 人口 宮崎", "国勢調査 人口 市区町村", "住民基本台帳 人口"):
+        data = api_get("getStatsList", {
+            "appId": ESTAT_APP_ID,
+            "searchWord": keyword,
+            "lang": "J",
+            "limit": 15,
+        })
+        tables = (
+            data.get("GET_STATS_LIST", {})
+            .get("DATALIST_INF", {})
+            .get("TABLE_INF", [])
         )
+        if isinstance(tables, dict):
+            tables = [tables]
+        for t in tables:
+            tid = str(t.get("@id", "")).strip()
+            if tid and tid not in seen:
+                seen.add(tid)
+                candidates.append(tid)
+    return candidates
 
-    stats_id = STATS_DATA_ID or find_stats_data_id()
-    print(f"Using e-Stat statsDataId: {stats_id}")
 
-    params = {
+def try_fetch_table(stats_id):
+    data = api_get("getStatsData", {
         "appId": ESTAT_APP_ID,
         "statsDataId": stats_id,
         "cdArea": ",".join(MIYAZAKI_CODES.keys()),
         "lang": "J",
         "metaGetFlg": "N",
         "cntGetFlg": "N",
-    }
-    url = (
-        "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData?"
-        + urllib.parse.urlencode(params)
-    )
-
-    req = urllib.request.Request(url, headers={"User-Agent": "MiyazakiChurchMap/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-
+    })
     stats = data.get("GET_STATS_DATA", {})
-    status = stats.get("RESULT", {}).get("STATUS")
-    if status != 0:
-        msg = stats.get("RESULT", {}).get("ERROR_MSG", "Unknown e-Stat error")
-        raise RuntimeError(f"e-Stat API error (status {status}): {msg}")
+    if stats.get("RESULT", {}).get("STATUS") != 0:
+        return {}
 
     values = (
         stats.get("STATISTICAL_DATA", {})
@@ -116,6 +104,28 @@ def fetch_population():
         prev = latest_by_code.get(area_code)
         if prev is None or time_code >= prev["time"]:
             latest_by_code[area_code] = {"time": time_code, "pop": int(raw_val)}
+    return latest_by_code
+
+
+def fetch_population():
+    if not ESTAT_APP_ID:
+        raise SystemExit("Error: ESTAT_APP_ID environment variable is not set.")
+
+    candidates = find_candidate_ids()
+    print(f"Checking {len(candidates)} e-Stat candidate tables...")
+
+    latest_by_code = {}
+    chosen_id = None
+    for tid in candidates:
+        result = try_fetch_table(tid)
+        if len(result) >= 20:
+            latest_by_code = result
+            chosen_id = tid
+            break
+        print(f"  Table {tid}: matched {len(result)} municipalities, skipping...")
+
+    if not latest_by_code:
+        raise RuntimeError("No candidate e-Stat table returned Miyazaki municipal population data.")
 
     updated_date = datetime.date.today().strftime("%Y-%m")
     output = {
@@ -128,15 +138,12 @@ def fetch_population():
         if code in latest_by_code
     }
 
-    if not output:
-        raise RuntimeError("No matching Miyazaki population rows were returned.")
-
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
-    print(f"Saved population data for {len(output)} municipalities to {OUTPUT_PATH}.")
+    print(f"Success! Saved {len(output)} municipalities from table {chosen_id} to {OUTPUT_PATH}.")
 
 
 if __name__ == "__main__":
