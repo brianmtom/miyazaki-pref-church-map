@@ -667,7 +667,7 @@
 
     async function loadOptionalGeoJSON() {
       try {
-        const res = await fetch('./data/miyazaki_municipalities.geojson');
+        const res = await fetch('./data/kyushu_boundaries.geojson');
         if (res.ok) {
           const geojson = await res.json();
           L.geoJSON(geojson, {
