@@ -39,9 +39,14 @@ MIYAZAKI_CODES = {
 
 
 def api_get(endpoint, params):
-    url = f"https://api.e-stat.go.jp/rest/3.0/app/json/{endpoint}?" + urllib.parse.urlencode(params)
-    req = urllib.request.Request(url, headers={"User-Agent": "MiyazakiChurchMap/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
+    url = (
+        f"https://api.e-stat.go.jp/rest/3.0/app/json/{endpoint}?"
+        + urllib.parse.urlencode(params)
+    )
+    req = urllib.request.Request(
+        url, headers={"User-Agent": "MiyazakiChurchMap/1.0"}
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
@@ -52,12 +57,20 @@ def find_candidate_ids():
     candidates = []
     seen = set()
     for keyword in ("総人口 市区町村", "国勢調査 人口 総数 市区町村", "住民基本台帳 総人口"):
-        data = api_get("getStatsList", {
-            "appId": ESTAT_APP_ID,
-            "searchWord": keyword,
-            "lang": "J",
-            "limit": 20,
-        })
+        try:
+            data = api_get(
+                "getStatsList",
+                {
+                    "appId": ESTAT_APP_ID,
+                    "searchWord": keyword,
+                    "lang": "J",
+                    "limit": 10,
+                },
+            )
+        except Exception as e:
+            print(f"  Search '{keyword}' failed ({e}), continuing...")
+            continue
+
         tables = (
             data.get("GET_STATS_LIST", {})
             .get("DATALIST_INF", {})
@@ -74,14 +87,17 @@ def find_candidate_ids():
 
 
 def try_fetch_table(stats_id):
-    data = api_get("getStatsData", {
-        "appId": ESTAT_APP_ID,
-        "statsDataId": stats_id,
-        "cdArea": ",".join(MIYAZAKI_CODES.keys()),
-        "lang": "J",
-        "metaGetFlg": "N",
-        "cntGetFlg": "N",
-    })
+    data = api_get(
+        "getStatsData",
+        {
+            "appId": ESTAT_APP_ID,
+            "statsDataId": stats_id,
+            "cdArea": ",".join(MIYAZAKI_CODES.keys()),
+            "lang": "J",
+            "metaGetFlg": "N",
+            "cntGetFlg": "N",
+        },
+    )
     stats = data.get("GET_STATS_DATA", {})
     if stats.get("RESULT", {}).get("STATUS") != 0:
         return {}
@@ -104,14 +120,20 @@ def try_fetch_table(stats_id):
             continue
         val = int(raw_val)
         prev = latest_by_code.get(area_code)
-        if prev is None or time_code > prev["time"] or (time_code == prev["time"] and val > prev["pop"]):
+        if (
+            prev is None
+            or time_code > prev["time"]
+            or (time_code == prev["time"] and val > prev["pop"])
+        ):
             latest_by_code[area_code] = {"time": time_code, "pop": val}
     return latest_by_code
 
 
 def fetch_population():
     if not ESTAT_APP_ID:
-        raise SystemExit("Error: ESTAT_APP_ID environment variable is not set.")
+        raise SystemExit(
+            "Error: ESTAT_APP_ID environment variable is not set."
+        )
 
     candidates = find_candidate_ids()
     print(f"Checking {len(candidates)} e-Stat candidate tables...")
@@ -119,17 +141,27 @@ def fetch_population():
     latest_by_code = {}
     chosen_id = None
     for tid in candidates:
-        result = try_fetch_table(tid)
+        try:
+            result = try_fetch_table(tid)
+        except Exception as e:
+            print(f"  Table {tid}: skipped due to error ({e})")
+            continue
+
         miyazaki_pop = result.get("45201", {}).get("pop", 0)
-        # Sanity check: Miyazaki City total population is ~390k–410k
+        # Sanity check: Miyazaki City total population is ~390k-410k
         if len(result) >= 24 and 300000 <= miyazaki_pop <= 500000:
             latest_by_code = result
             chosen_id = tid
             break
-        print(f"  Table {tid}: matched {len(result)} municipalities (Miyazaki City={miyazaki_pop:,}), skipping...")
+        print(
+            f"  Table {tid}: matched {len(result)} municipalities "
+            f"(Miyazaki City={miyazaki_pop:,}), skipping..."
+        )
 
     if not latest_by_code:
-        raise RuntimeError("No candidate e-Stat table returned valid total population figures for Miyazaki.")
+        raise RuntimeError(
+            "No candidate e-Stat table returned valid total population figures for Miyazaki."
+        )
 
     updated_date = datetime.date.today().strftime("%Y-%m")
     output = {
@@ -147,7 +179,10 @@ def fetch_population():
         json.dump(output, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
-    print(f"Success! Saved {len(output)} municipalities from table {chosen_id} (Miyazaki City={output['宮崎市']['pop']:,}).")
+    print(
+        f"Success! Saved {len(output)} municipalities from table {chosen_id} "
+        f"(Miyazaki City={output['宮崎市']['pop']:,})."
+    )
 
 
 if __name__ == "__main__":
