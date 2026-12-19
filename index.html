@@ -542,7 +542,7 @@
     let selectedChurchId = null;
 
     function parseCSV(text) {
-      const cleanText = text.replace(/^﻿/, '');
+      const cleanText = text.replace(/^\uFEFF/, '');
       const rows = [];
       let row = [];
       let cell = '';
@@ -567,14 +567,12 @@
           } else if (ch === ',') {
             row.push(cell);
             cell = '';
-          } else if (ch === '
-' || (ch === '' && next === '
-')) {
+          } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
             row.push(cell);
             rows.push(row);
             row = [];
             cell = '';
-            if (ch === '') i++;
+            if (ch === '\r') i++;
           } else {
             cell += ch;
           }
