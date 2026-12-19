@@ -231,9 +231,7 @@ if not empty_municipalities:
 
 os.makedirs(os.path.dirname(REPORT_PATH), exist_ok=True)
 with open(REPORT_PATH, "w", encoding="utf-8") as f:
-    f.write("
-".join(lines) + "
-")
+    f.write("\n".join(lines) + "\n")
 
 print(
     f"Audit complete. Checked {checked_count} URLs ({len(issues)} issues), "
