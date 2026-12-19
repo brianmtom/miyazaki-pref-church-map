@@ -1,7 +1,7 @@
 name: Geocode Churches
 
 on:
-  workflow_dispatch: # Gives you a manual "Run workflow" button
+  workflow_dispatch:
 
 permissions:
   contents: write
