@@ -665,17 +665,47 @@
       });
     }
 
-    async function loadOptionalGeoJSON() {
+  async function loadOptionalGeoJSON() {
       try {
+        // 1. Kyushu prefecture borders
         const res = await fetch('./data/kyushu_prefectures.geojson');
         if (res.ok) {
           const geojson = await res.json();
+
+          const kyushuNames = ['Fukuoka', 'Saga', 'Nagasaki', 'Kumamoto', 'Oita', 'Miyazaki', 'Kagoshima'];
+          const kyushuCodes = [40, 41, 42, 43, 44, 45, 46];
+
           L.geoJSON(geojson, {
+            filter: feature => {
+              const p = feature.properties || {};
+              const name = p.nam || p.name || p.prefecture || '';
+              const code = Number(p.id || p.pref || p.code || p.N03_001_code || 0);
+              return kyushuCodes.includes(code) || kyushuNames.some(k => name.includes(k));
+            },
+            style: feature => {
+              const p = feature.properties || {};
+              const isMiyazaki = Number(p.id || p.pref || p.code || 0) === 45 ||
+                String(p.nam || p.name || '').includes('Miyazaki');
+              return {
+                color: isMiyazaki ? '#22c55e' : '#475569',
+                weight: isMiyazaki ? 1.8 : 1.0,
+                fillColor: '#0f172a',
+                fillOpacity: isMiyazaki ? 0.08 : 0.03
+              };
+            }
+          }).addTo(bordersLayer);
+        }
+
+        // 2. City & town borders on top of prefecture outlines
+        const muniRes = await fetch('./data/miyazaki_municipalities.geojson');
+        if (muniRes.ok) {
+          const muniGeojson = await muniRes.json();
+          L.geoJSON(muniGeojson, {
             style: {
-              color: '#475569',
-              weight: 1.2,
-              fillColor: '#1e293b',
-              fillOpacity: 0.08
+              color: '#64748b',
+              weight: 0.7,
+              dashArray: '3, 3',
+              fillOpacity: 0
             }
           }).addTo(bordersLayer);
         }
