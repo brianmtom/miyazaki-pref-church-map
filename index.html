@@ -639,7 +639,7 @@
       filtered.forEach(c => {
         const sCls = statusClass(c.status);
         const isSel = c.id === selectedChurchId ? 'selected' : '';
-        const size = c.status === 'Recently Planted/Moved' ? 15 : 13;
+        const size = c.status === 'Recently Planted/Moved' ? 7 : 7;
 
         const icon = L.divIcon({
           className: `church-peg ${sCls} ${isSel}`,
