@@ -542,4 +542,444 @@
       '宮崎市': 'Miyazaki',
       '都城市': 'Miyakonojo',
       '延岡市': 'Nobeoka',
-      '日南市': '
+      '日南市': 'Nichinan',
+      '小林市': 'Kobayashi',
+      '日向市': 'Hyuga',
+      '串間市': 'Kushima',
+      '西都市': 'Saito',
+      'えびの市': 'Ebino',
+      '三股町': 'Mimata',
+      '高原町': 'Takaharu',
+      '国富町': 'Kunitomi',
+      '綾町': 'Aya',
+      '高鍋町': 'Takanabe',
+      '新富町': 'Shintomi',
+      '西米良村': 'Nishimera',
+      '木城町': 'Kijo',
+      '川南町': 'Kawaminami',
+      '都農町': 'Tsuno',
+      '門川町': 'Kadogawa',
+      '諸塚村': 'Morotsuka',
+      '椎葉村': 'Shiiba',
+      '美郷町': 'Misato',
+      '高千穂町': 'Takachiho',
+      '日之影町': 'Hinokage',
+      '五ヶ瀬町': 'Gokase'
+    };
+
+    // Manual center overrides for irregular / MultiPolygon municipalities
+    const LABEL_OVERRIDES = {
+      '延岡市': [32.582, 131.600]
+    };
+
+    function getCoordinates(row, idx, cityCounter) {
+      const rawLat = parseFloat(row['Latitude'] || row['Lat'] || '');
+      const rawLng = parseFloat(row['Longitude'] || row['Lng'] || row['Lon'] || '');
+      if (!isNaN(rawLat) && !isNaN(rawLng)) {
+        return [rawLat, rawLng];
+      }
+
+      const city = row['City'] || 'Miyazaki';
+      const base = CITY_CENTERS[city] || [31.912, 131.423];
+      const n = cityCounter[city] || 0;
+      cityCounter[city] = n + 1;
+
+      if (n === 0) return base;
+      const angle = n * 2.39996;
+      const radius = 0.008 * Math.sqrt(n);
+      return [
+        base[0] + Math.sin(angle) * radius * 0.85,
+        base[1] + Math.cos(angle) * radius * 1.05
+      ];
+    }
+
+    let CHURCHES = [];
+    let selectedChurchId = null;
+
+    function parseCSV(text) {
+      const cleanText = text.replace(/^\uFEFF/, '');
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const ch = cleanText[i];
+        const next = cleanText[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(cell);
+            cell = '';
+          } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = '';
+            if (ch === '\r') i++;
+          } else {
+            cell += ch;
+          }
+        }
+      }
+      if (cell || row.length) {
+        row.push(cell);
+        rows.push(row);
+      }
+
+      if (!rows.length) return [];
+      const headers = rows.shift().map(h => h.trim());
+      return rows
+        .filter(r => r.some(val => val.trim() !== ''))
+        .map(r => {
+          const obj = {};
+          headers.forEach((h, idx) => {
+            obj[h] = (r[idx] || '').trim();
+          });
+          return obj;
+        });
+    }
+
+    function statusClass(status) {
+      if (status === 'Verified Active') return 'verified';
+      if (status === 'Recently Planted/Moved') return 'recent';
+      return 'likely';
+    }
+
+    function getFiltered() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const city = document.getElementById('cityFilter').value;
+      const status = document.getElementById('statusFilter').value;
+
+      return CHURCHES.filter(c => {
+        if (city !== 'ALL' && c.city !== city) return false;
+        if (status !== 'ALL' && c.status !== status) return false;
+        if (q) {
+          const hay = `${c.name} ${c.city} ${c.denomination} ${c.address} ${c.notes}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function populateCityDropdown() {
+      const select = document.getElementById('cityFilter');
+      const cities = [...new Set(CHURCHES.map(c => c.city))].sort();
+      select.innerHTML = '<option value="ALL">All Cities &amp; Towns</option>' +
+        cities.map(city => `<option value="${city}">${city}</option>`).join('');
+    }
+
+    function renderInspector(church) {
+      const aside = document.getElementById('inspector');
+      if (!church) {
+        aside.innerHTML = `
+          <div class="empty-state">
+            <h2>Congregation Inspector</h2>
+            <p style="margin-top:8px;">Click any glowing peg on the map to inspect its denomination, street address, service times, website, and verification notes.</p>
+            <p style="margin-top:10px; font-size:0.78rem;">Zoom in to street level in Miyazaki City, Nobeoka, or Miyakonojo to see exact stations and neighborhoods.</p>
+          </div>
+          <div class="footer-meta">
+            <span>Loaded ${CHURCHES.length} churches</span>
+            <span>Live CSV Sync</span>
+          </div>
+        `;
+        return;
+      }
+
+      const sCls = statusClass(church.status);
+      const webHtml = church.website && church.website !== 'Unknown'
+        ? `<a href="${church.website}" target="_blank" rel="noopener">${church.website}</a>`
+        : 'Unknown';
+      const socialHtml = church.social && church.social !== 'Unknown'
+        ? `<a href="${church.social}" target="_blank" rel="noopener">${church.social}</a>`
+        : 'Unknown';
+
+      const gmapsQuery = encodeURIComponent(`${church.name} ${church.address} ${church.city} Miyazaki`);
+      aside.innerHTML = `
+        <div>
+          <span class="status-badge ${sCls}">${church.status}</span>
+          <h2>${church.name}</h2>
+          <div class="detail-row" style="margin-top:12px;">
+            <div class="detail-label">Denomination / Affiliation</div>
+            <div>${church.denomination}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Municipality</div>
+            <div>${church.city}, ${church.prefecture} (${church.postal})</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Street Address</div>
+            <div>${church.address}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Directions</div>
+            <div><a href="https://www.google.com/maps/search/?api=1&query=${gmapsQuery}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Service Times</div>
+            <div>${church.services}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Website</div>
+            <div>${webHtml}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Social Media</div>
+            <div>${socialHtml}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Notes</div>
+            <div>${church.notes || '—'}</div>
+          </div>
+        </div>
+        <div class="footer-meta">
+          <span>ID #${church.id}</span>
+          <span>Live CSV Sync</span>
+        </div>
+      `;
+    }
+
+    function renderPegs() {
+      const filtered = getFiltered();
+      const activeCity = document.getElementById('cityFilter').value;
+
+      document.getElementById('crumbCity').textContent = activeCity === 'ALL' ? 'All Municipalities' : activeCity;
+      document.getElementById('countTotal').textContent = filtered.length;
+      document.getElementById('countVerified').textContent = filtered.filter(c => c.status === 'Verified Active').length;
+      document.getElementById('countRecent').textContent = filtered.filter(c => c.status === 'Recently Planted/Moved').length;
+      document.getElementById('countLikely').textContent = filtered.filter(c => c.status === 'Likely Active').length;
+
+      pegsLayer.clearLayers();
+
+      filtered.forEach(c => {
+        const sCls = statusClass(c.status);
+        const isSel = c.id === selectedChurchId ? 'selected' : '';
+        const pegSize = 9;
+
+        const icon = L.divIcon({
+          className: 'church-peg-wrapper',
+          html: `<div class="church-peg ${sCls} ${isSel}"></div>`,
+          iconSize: [pegSize, pegSize],
+          iconAnchor: [pegSize / 2, pegSize / 2]
+        });
+
+        const marker = L.marker([c.lat, c.lng], { icon })
+          .bindTooltip(`<strong>${c.name}</strong><br/>${c.city} · ${c.status}`, {
+            direction: 'top',
+            offset: [0, -8],
+            className: 'church-tip'
+          });
+
+        marker.on('click', () => {
+          selectedChurchId = c.id;
+          renderPegs();
+          renderInspector(c);
+          map.flyTo([c.lat, c.lng], Math.max(map.getZoom(), 13), { duration: 0.6 });
+        });
+
+        marker.addTo(pegsLayer);
+      });
+    }
+
+    async function loadOptionalGeoJSON() {
+      try {
+        // 1. Kyushu prefecture borders (solid, bright, above grid & municipalities)
+        const res = await fetch('./data/kyushu_prefectures.geojson');
+        if (res.ok) {
+          const geojson = await res.json();
+          const kyushuNames = ['Fukuoka', 'Saga', 'Nagasaki', 'Kumamoto', 'Oita', 'Miyazaki', 'Kagoshima'];
+          const kyushuCodes = [40, 41, 42, 43, 44, 45, 46];
+
+          L.geoJSON(geojson, {
+            pane: 'prefBorderPane',
+            filter: feature => {
+              const p = feature.properties || {};
+              const name = p.nam || p.name || p.prefecture || '';
+              const code = Number(p.id || p.pref || p.code || p.N03_001_code || 0);
+              return kyushuCodes.includes(code) || kyushuNames.some(k => name.includes(k));
+            },
+            style: feature => {
+              const p = feature.properties || {};
+              const isMiyazaki = Number(p.id || p.pref || p.code || 0) === 45 ||
+                String(p.nam || p.name || '').includes('Miyazaki');
+              return {
+                color: isMiyazaki ? '#4ade80' : '#f8fafc',
+                weight: isMiyazaki ? 4.5 : 3,
+                opacity: 1,
+                dashArray: null,
+                fill: false
+              };
+            }
+          }).addTo(bordersLayer);
+        }
+
+        // 2. Fetch auto-updated population data (fails gracefully if file isn't added yet)
+        let popData = {};
+        try {
+          const popRes = await fetch('./data/population.json?v=' + Date.now());
+          if (popRes.ok) popData = await popRes.json();
+        } catch (_) {}
+
+        // 3. City & town borders (solid, lighter lines; black fill if no churches; centered kanji + English + population labels)
+        const muniRes = await fetch('./data/miyazaki_municipalities.geojson');
+        if (muniRes.ok) {
+          const muniGeojson = await muniRes.json();
+
+          const citiesWithChurches = new Set(
+            (typeof CHURCHES !== 'undefined' ? CHURCHES : [])
+              .map(c => String(c.city || c.City || '').toLowerCase().trim())
+              .filter(Boolean)
+          );
+
+          L.geoJSON(muniGeojson, {
+            style: feature => {
+              const p = feature.properties || {};
+              const rawName = String(
+                p.N03_004 || p.N03_003 || p.nam || p.name || p.name_en || p.city || ''
+              ).toLowerCase().trim();
+
+              const hasChurch = [...citiesWithChurches].some(
+                city => rawName && (rawName.includes(city) || city.includes(rawName))
+              );
+
+              return {
+                color: '#cbd5e1',
+                weight: 1.2,
+                dashArray: null,
+                fillColor: hasChurch ? 'transparent' : '#000000',
+                fillOpacity: hasChurch ? 0 : 0.25
+              };
+            },
+            onEachFeature: (feature, layer) => {
+              const p = feature.properties || {};
+              const kanjiName =
+                p.N03_004 ||
+                p.N03_003 ||
+                p.name_ja ||
+                p.nam_ja ||
+                p.ADM2_JA ||
+                p.city_ja ||
+                p.label ||
+                p.name ||
+                '';
+
+              if (kanjiName) {
+                const enName = MUNI_EN[kanjiName] || '';
+                const popEntry = popData[kanjiName];
+                const popText = popEntry && popEntry.pop
+                  ? `Pop. ${Number(popEntry.pop).toLocaleString()}`
+                  : '';
+
+                const html = [
+                  kanjiName,
+                  enName ? `<span class="muni-en-sublabel">${enName}</span>` : '',
+                  popText ? `<span class="muni-pop-sublabel">${popText}</span>` : ''
+                ].join('');
+
+                const center = LABEL_OVERRIDES[kanjiName] || layer.getBounds().getCenter();
+                L.marker(center, {
+                  interactive: false,
+                  pane: 'tooltipPane',
+                  icon: L.divIcon({
+                    className: 'muni-kanji-label',
+                    html: `<div>${html}</div>`,
+                    iconSize: [0, 0]
+                  })
+                }).addTo(bordersLayer);
+              }
+            }
+          }).addTo(bordersLayer);
+        }
+      } catch (err) {
+        console.error('Error loading GeoJSON borders:', err);
+      }
+    }
+
+    async function loadChurchesFromCSV() {
+      try {
+        const res = await fetch('./data/miyazaki_churches.csv?v=' + Date.now());
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const csvText = await res.text();
+        const rawRows = parseCSV(csvText);
+
+        const cityCounter = {};
+        CHURCHES = rawRows.map((row, idx) => {
+          const [lat, lng] = getCoordinates(row, idx, cityCounter);
+          return {
+            id: idx + 1,
+            city: row['City'] || 'Unknown',
+            name: row['Church Name'] || 'Unknown',
+            denomination: row['Denomination or Affiliation'] || 'Unknown',
+            address: row['Street Address'] || 'Unknown',
+            prefecture: row['State/Region'] || 'Miyazaki',
+            postal: row['Postal Code'] || 'Unknown',
+            website: row['Website URL'] || 'Unknown',
+            social: row['Social Media URL'] || 'Unknown',
+            services: row['Service Times'] || 'Unknown',
+            status: row['Verification Status'] || 'Likely Active',
+            notes: row['Notes'] || '',
+            lat,
+            lng
+          };
+        });
+
+        populateCityDropdown();
+        renderPegs();
+        renderInspector(null);
+      } catch (err) {
+        document.getElementById('loadStatus').textContent = 'Error loading CSV';
+        console.error('Failed to load ./data/miyazaki_churches.csv:', err);
+      }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderPegs);
+    document.getElementById('statusFilter').addEventListener('change', renderPegs);
+
+    document.getElementById('cityFilter').addEventListener('change', e => {
+      const city = e.target.value;
+      renderPegs();
+      const view = CITY_VIEWS[city] || CITY_VIEWS['ALL'];
+      map.flyTo(view.center, view.zoom, { duration: 0.8 });
+    });
+
+    document.getElementById('crumbKyushu').addEventListener('click', () => {
+      document.getElementById('cityFilter').value = 'ALL';
+      renderPegs();
+      map.flyTo(CITY_VIEWS['Kyushu'].center, CITY_VIEWS['Kyushu'].zoom, { duration: 0.8 });
+    });
+
+    document.getElementById('crumbMiyazaki').addEventListener('click', () => {
+      document.getElementById('cityFilter').value = 'ALL';
+      renderPegs();
+      map.flyTo(CITY_VIEWS['ALL'].center, CITY_VIEWS['ALL'].zoom, { duration: 0.8 });
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const data = JSON.stringify(getFiltered(), null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'miyazaki_churches.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Load CSV first so CHURCHES is populated before municipality fill check runs
+    loadChurchesFromCSV().then(() => {
+      loadOptionalGeoJSON();
+    });
+  </script>
+</body>
+</html>
