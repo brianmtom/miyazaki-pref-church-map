@@ -1,14 +1,25 @@
 import csv
+import json
+import re
 import time
 import urllib.parse
 import urllib.request
-import json
 
 CSV_PATH = "data/miyazaki_churches.csv"
 HEADERS = {"User-Agent": "MiyazakiChurchMap/1.0 (github-actions-geocoder)"}
 
+
+def clean_address(addr):
+    # Remove apartment/floor/room suffixes like "2F", "#101", "Rm 202", etc.
+    addr = re.sub(r"\s*(#\d+|\d+F|Rm\s*\d+).*", "", addr, flags=re.IGNORECASE)
+    return addr.strip()
+
+
 def geocode(query):
-    url = f"https://nominatim.openstreetmap.org/search?format=json&limit=1&q={urllib.parse.quote(query)}"
+    url = (
+        "https://nominatim.openstreetmap.org/search"
+        f"?format=json&limit=1&q={urllib.parse.quote(query)}"
+    )
     req = urllib.request.Request(url, headers=HEADERS)
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
@@ -18,6 +29,7 @@ def geocode(query):
     except Exception as e:
         print(f"  Error querying '{query}': {e}")
     return "", ""
+
 
 with open(CSV_PATH, mode="r", encoding="utf-8-sig", newline="") as f:
     reader = csv.DictReader(f)
@@ -29,26 +41,35 @@ for col in ("Latitude", "Longitude"):
         fieldnames.append(col)
 
 for i, row in enumerate(rows, start=1):
-    if row.get("Latitude") and row.get("Longitude"):
+    if row.get("Latitude", "").strip() and row.get("Longitude", "").strip():
         continue  # Skip already-geocoded rows
 
-    name = row.get("Church Name", "")
-    address = row.get("Street Address", "")
-    city = row.get("City", "")
+    name = row.get("Church Name", "").strip()
+    address = row.get("Street Address", "").strip()
+    city = row.get("City", "").strip()
     print(f"[{i}/{len(rows)}] Geocoding: {name} ({city})...")
 
-    lat, lon = geocode(f"{address}, {city}, Miyazaki, Japan")
-    if not lat:
-        lat, lon = geocode(f"{name}, {city}, Miyazaki, Japan")
+    queries = [
+        f"{clean_address(address)}, {city}, Miyazaki, Japan",
+        f"{name}, {city}, Miyazaki, Japan",
+    ]
+
+    lat, lon = "", ""
+    for q in queries:
+        if not q.strip(", "):
+            continue
+        lat, lon = geocode(q)
+        if lat and lon:
+            print(f"  -> Found ({q}): {lat}, {lon}")
+            break
+        time.sleep(1.1)  # Respect Nominatim's 1 request/sec rate limit
 
     row["Latitude"] = lat
     row["Longitude"] = lon
-    if lat:
-        print(f"  -> Found: {lat}, {lon}")
-    else:
-        print("  -> Not found (will stay blank for manual entry)")
+    if not lat:
+        print("  -> Not found (left blank for manual entry)")
 
-    time.sleep(1.1)  # Respect Nominatim's 1 request/sec rate limit
+    time.sleep(1.1)
 
 with open(CSV_PATH, mode="w", encoding="utf-8-sig", newline="") as f:
     writer = csv.DictWriter(f, fieldnames=fieldnames)
