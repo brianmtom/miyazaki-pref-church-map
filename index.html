@@ -743,24 +743,35 @@
           const kyushuNames = ['Fukuoka', 'Saga', 'Nagasaki', 'Kumamoto', 'Oita', 'Miyazaki', 'Kagoshima'];
           const kyushuCodes = [40, 41, 42, 43, 44, 45, 46];
 
-          L.geoJSON(geojson, {
-            filter: feature => {
-              const p = feature.properties || {};
-              const name = p.nam || p.name || p.prefecture || '';
-              const code = Number(p.id || p.pref || p.code || p.N03_001_code || 0);
-              return kyushuCodes.includes(code) || kyushuNames.some(k => name.includes(k));
-            },
+          L.geoJSON(muniGeojson, {
             style: feature => {
               const p = feature.properties || {};
-              const isMiyazaki = Number(p.id || p.pref || p.code || 0) === 45 ||
-                String(p.nam || p.name || '').includes('Miyazaki');
+              const rawName = String(
+                p.N03_004 || p.N03_003 || p.nam || p.name || p.name_en || p.city || ''
+              ).toLowerCase().trim();
+
+              const hasChurch = [...citiesWithChurches].some(
+                city => rawName && (rawName.includes(city) || city.includes(rawName))
+              );
+
               return {
-                color: isMiyazaki ? '#4ade80' : '#cbd5e1',
-                weight: isMiyazaki ? 5.0 : 3.5,
-                dashArray: null, // Forces a continuous solid line
-                fillColor: '#0f172a',
-                fillOpacity: isMiyazaki ? 0.08 : 0.03
+                color: '#94a3b8',
+                weight: 1.2,
+                fillColor: hasChurch ? 'transparent' : '#ef4444',
+                fillOpacity: hasChurch ? 0 : 0.25
               };
+            },
+            onEachFeature: (feature, layer) => {
+              const p = feature.properties || {};
+              // Common Japanese kanji keys in MLIT / JapanCityGeoJson files
+              const kanjiName = p.N03_004 || p.name_ja || p.nam_ja || p.N03_003 || p.name || '';
+              if (kanjiName) {
+                layer.bindTooltip(kanjiName, {
+                  permanent: true,
+                  direction: 'center',
+                  className: 'muni-kanji-label'
+                });
+              }
             }
           }).addTo(bordersLayer);
         }
