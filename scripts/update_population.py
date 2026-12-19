@@ -51,12 +51,12 @@ def find_candidate_ids():
 
     candidates = []
     seen = set()
-    for keyword in ("市区町村 人口 宮崎", "国勢調査 人口 市区町村", "住民基本台帳 人口"):
+    for keyword in ("総人口 市区町村", "国勢調査 人口 総数 市区町村", "住民基本台帳 総人口"):
         data = api_get("getStatsList", {
             "appId": ESTAT_APP_ID,
             "searchWord": keyword,
             "lang": "J",
-            "limit": 15,
+            "limit": 20,
         })
         tables = (
             data.get("GET_STATS_LIST", {})
@@ -94,6 +94,7 @@ def try_fetch_table(stats_id):
     if isinstance(values, dict):
         values = [values]
 
+    # Track the latest time period AND take the largest value (Total Population) per municipality
     latest_by_code = {}
     for entry in values:
         area_code = str(entry.get("@area", "")).strip()
@@ -101,9 +102,10 @@ def try_fetch_table(stats_id):
         raw_val = str(entry.get("$", "")).replace(",", "").strip()
         if area_code not in MIYAZAKI_CODES or not raw_val.isdigit():
             continue
+        val = int(raw_val)
         prev = latest_by_code.get(area_code)
-        if prev is None or time_code >= prev["time"]:
-            latest_by_code[area_code] = {"time": time_code, "pop": int(raw_val)}
+        if prev is None or time_code > prev["time"] or (time_code == prev["time"] and val > prev["pop"]):
+            latest_by_code[area_code] = {"time": time_code, "pop": val}
     return latest_by_code
 
 
@@ -118,14 +120,16 @@ def fetch_population():
     chosen_id = None
     for tid in candidates:
         result = try_fetch_table(tid)
-        if len(result) >= 20:
+        miyazaki_pop = result.get("45201", {}).get("pop", 0)
+        # Sanity check: Miyazaki City total population is ~390k–410k
+        if len(result) >= 24 and 300000 <= miyazaki_pop <= 500000:
             latest_by_code = result
             chosen_id = tid
             break
-        print(f"  Table {tid}: matched {len(result)} municipalities, skipping...")
+        print(f"  Table {tid}: matched {len(result)} municipalities (Miyazaki City={miyazaki_pop:,}), skipping...")
 
     if not latest_by_code:
-        raise RuntimeError("No candidate e-Stat table returned Miyazaki municipal population data.")
+        raise RuntimeError("No candidate e-Stat table returned valid total population figures for Miyazaki.")
 
     updated_date = datetime.date.today().strftime("%Y-%m")
     output = {
@@ -143,7 +147,7 @@ def fetch_population():
         json.dump(output, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
-    print(f"Success! Saved {len(output)} municipalities from table {chosen_id} to {OUTPUT_PATH}.")
+    print(f"Success! Saved {len(output)} municipalities from table {chosen_id} (Miyazaki City={output['宮崎市']['pop']:,}).")
 
 
 if __name__ == "__main__":
