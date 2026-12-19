@@ -14,22 +14,40 @@
   />
 
   <style>
+    /* Matte-black board background */
+#map {
+  background-color: #05070a !important;
+}
 
-    /* Perforated Lite-Brite dot grid overlay */
+/* Optional: if using standard OpenStreetMap tiles instead of CARTO dark_nolabels */
+.leaflet-tile-pane {
+  filter: grayscale(100%) invert(100%) brightness(55%) contrast(140%);
+  opacity: 0.45;
+}
+
+/* Perforated Lite-Brite pegboard dot grid */
 #map::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 450; /* Above tiles & borders, below markers/popups */
-  pointer-events: none; /* Lets you click, drag, and zoom through the grid */
+  z-index: 450; /* Above tiles & borders, below pegs & popups */
+  pointer-events: none; /* Keeps panning, zooming, and clicking working */
   background-image: radial-gradient(
     circle,
-    rgba(15, 23, 42, 0.28) 2px,
-    transparent 2.5px
+    rgba(0, 0, 0, 0.72) 2.2px,
+    transparent 2.8px
   );
   background-size: 16px 16px;
 }
-    
+
+/* Glowing Lite-Brite church pegs */
+.church-peg {
+  border-radius: 50%;
+  box-shadow:
+    0 0 6px currentColor,
+    0 0 14px currentColor,
+    0 0 24px currentColor;
+}
     :root {
       --bg-dark: #090b10;
       --bg-panel: #111621;
