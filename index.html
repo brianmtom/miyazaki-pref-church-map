@@ -720,7 +720,7 @@
 
   async function loadOptionalGeoJSON() {
       try {
-        // 1. Kyushu prefecture borders
+        // 1. Kyushu prefecture borders (solid, lighter lines)
         const res = await fetch('./data/kyushu_prefectures.geojson');
         if (res.ok) {
           const geojson = await res.json();
@@ -740,8 +740,8 @@
               const isMiyazaki = Number(p.id || p.pref || p.code || 0) === 45 ||
                 String(p.nam || p.name || '').includes('Miyazaki');
               return {
-                color: isMiyazaki ? '#22c55e' : '#475569',
-                weight: isMiyazaki ? 3.0 : 3.0,
+                color: isMiyazaki ? '#4ade80' : '#cbd5e1',
+                weight: isMiyazaki ? 3.5 : 2.2,
                 fillColor: '#0f172a',
                 fillOpacity: isMiyazaki ? 0.08 : 0.03
               };
@@ -749,16 +749,34 @@
           }).addTo(bordersLayer);
         }
 
-        // 2. City & town borders on top of prefecture outlines
+        // 2. City & town borders (solid, lighter lines; red fill if no churches)
         const muniRes = await fetch('./data/miyazaki_municipalities.geojson');
         if (muniRes.ok) {
           const muniGeojson = await muniRes.json();
+
+          const citiesWithChurches = new Set(
+            (typeof CHURCHES !== 'undefined' ? CHURCHES : [])
+              .map(c => String(c.city || c.City || '').toLowerCase().trim())
+              .filter(Boolean)
+          );
+
           L.geoJSON(muniGeojson, {
-            style: {
-              color: '#64748b',
-              weight: 0.7,
-              dashArray: '3, 3',
-              fillOpacity: 0
+            style: feature => {
+              const p = feature.properties || {};
+              const rawName = String(
+                p.N03_004 || p.N03_003 || p.nam || p.name || p.name_en || p.city || ''
+              ).toLowerCase().trim();
+
+              const hasChurch = [...citiesWithChurches].some(
+                city => rawName && (rawName.includes(city) || city.includes(rawName))
+              );
+
+              return {
+                color: '#94a3b8',
+                weight: 1.2,
+                fillColor: hasChurch ? 'transparent' : '#ef4444',
+                fillOpacity: hasChurch ? 0 : 0.25
+              };
             }
           }).addTo(bordersLayer);
         }
