@@ -2,8 +2,8 @@ name: Update Municipality Population
 
 on:
   schedule:
-    - cron: '30 0 1 * *'  # 1st of every month at 00:30 UTC (09:30 JST)
-  workflow_dispatch:      # Lets you run it manually from the Actions tab
+    - cron: '30 0 1 * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -26,13 +26,13 @@ jobs:
         run: python scripts/update_population.py
 
       - name: Commit updated population.json
-     run: |
-       if [ -z "$(git status --porcelain data/population.json)" ]; then
-         echo "No population changes detected."
-         exit 0
-       fi
-       git config user.name "github-actions[bot]"
-       git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-       git add data/population.json
-       git commit -m "chore: auto-update Miyazaki population data"
-       git push
+        run: |
+          if [ -z "$(git status --porcelain data/population.json)" ]; then
+            echo "No population changes detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/population.json
+          git commit -m "chore: auto-update Miyazaki population data"
+          git push
