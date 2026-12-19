@@ -14,45 +14,8 @@
   />
 
   <style>
-    /* Matte-black board background */
-#map {
-  background-color: #05070a !important;
-}
-
-/* Optional: if using standard OpenStreetMap tiles instead of CARTO dark_nolabels */
-.leaflet-tile-pane {
-  filter: grayscale(100%) invert(100%) brightness(35%) contrast(160%);
-  mix-blend-mode: screen;
-  opacity: 0.35;
-}
-
-/* Clean centered kanji labels for cities & towns */
-.muni-kanji-label {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #e2e8f0;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-shadow: 0 0 4px #000, 0 0 8px #000;
-  pointer-events: none;
-  white-space: nowrap;
-}
-.muni-kanji-label::before {
-  display: none;
-}
-
-/* Glowing Lite-Brite church pegs */
-.church-peg {
-  border-radius: 50%;
-  box-shadow:
-    0 0 6px currentColor,
-    0 0 14px currentColor,
-    0 0 24px currentColor;
-}
     :root {
-      --bg-dark: #090b10;
+      --bg-dark: #05070a;
       --bg-panel: #111621;
       --border: #232c3d;
       --text-main: #e8edf5;
@@ -223,16 +186,49 @@
 
     #map {
       flex: 1;
-      background: #0d111a;
+      background-color: #05070a !important;
       z-index: 1;
     }
-    
-  .leaflet-tile-pane {
-  filter: grayscale(80%) invert(100%) brightness(0.65) contrast(1.4);
+
+    /* Subtle dark basemap tint so it blends into the matte-black board */
+    .leaflet-tile-pane {
+      filter: grayscale(100%) brightness(0.45) contrast(1.3);
+      opacity: 0.35;
     }
-    
-    /* Glowing Leaflet Peg Markers */
+
+    /* Force crisp, solid prefectural border strokes above dot grid & cities */
+    .leaflet-prefBorderPane-pane path {
+      stroke-dasharray: none !important;
+      stroke-opacity: 1 !important;
+    }
+
+    /* Clean centered Japanese kanji labels for cities & towns */
+    .muni-kanji-label {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 4px #000, 0 0 8px #000;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .muni-kanji-label::before {
+      display: none;
+    }
+
+    /* Glowing Leaflet Peg Markers (anchored dead-center, zero drift) */
+    .church-peg-wrapper {
+      background: transparent;
+      border: none;
+    }
+
     .church-peg {
+      width: 100%;
+      height: 100%;
       border-radius: 50%;
       cursor: pointer;
       transition: transform 0.15s ease;
@@ -240,7 +236,7 @@
 
     .church-peg:hover,
     .church-peg.selected {
-      transform: scale(1.45);
+      transform: scale(1.5);
       outline: 2px solid #ffffff;
       outline-offset: 2px;
       z-index: 1000 !important;
@@ -248,19 +244,19 @@
 
     .church-peg.verified {
       background: radial-gradient(circle at 35% 35%, #dcfce7, var(--peg-verified) 65%, #15803d);
-      box-shadow: 0 0 10px var(--peg-verified-glow), 0 0 20px rgba(34, 197, 94, 0.35);
+      box-shadow: 0 0 8px var(--peg-verified-glow), 0 0 18px rgba(34, 197, 94, 0.45);
     }
 
     .church-peg.recent {
       background: radial-gradient(circle at 35% 35%, #e0ffff, var(--peg-recent) 65%, #0891b2);
-      box-shadow: 0 0 12px var(--peg-recent-glow), 0 0 24px rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 10px var(--peg-recent-glow), 0 0 22px rgba(34, 211, 238, 0.55);
       animation: pulse 1.8s infinite;
     }
 
     .church-peg.likely {
       background: radial-gradient(circle at 35% 35%, #fef3c7, var(--peg-likely) 70%, #78350f);
       box-shadow: 0 0 7px var(--peg-likely-glow);
-      opacity: 0.88;
+      opacity: 0.9;
     }
 
     /* Inspector Sidebar */
@@ -445,17 +441,24 @@
       maxZoom: 18
     });
 
+    // CARTO dark no-labels basemap
     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png?key=cb1_5sjx_1_3896c502454219c0a1739223', {
-  maxZoom: 19,
-  subdomains: 'abcd',
-  attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
-}).addTo(map);
+      maxZoom: 19,
+      subdomains: 'abcd',
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+    }).addTo(map);
 
-// Create a custom pane above tiles & borders, below markers/popups
+    // Custom panes for crisp layering:
+    // tiles (200) < municipalities (400) < liteBriteGridPane (450) < prefBorderPane (500) < markers/pegs (600)
     map.createPane('liteBriteGridPane');
     map.getPane('liteBriteGridPane').style.zIndex = 450;
     map.getPane('liteBriteGridPane').style.pointerEvents = 'none';
 
+    map.createPane('prefBorderPane');
+    map.getPane('prefBorderPane').style.zIndex = 500;
+    map.getPane('prefBorderPane').style.pointerEvents = 'none';
+
+    // Tightly packed, map-fixed Lite-Brite dot grid (50% reduced opacity)
     const LiteBriteGrid = L.GridLayer.extend({
       createTile: function () {
         const tile = document.createElement('canvas');
@@ -464,10 +467,10 @@
         tile.height = size.y;
 
         const ctx = tile.getContext('2d');
-        const spacing = 8; // Tightly packed grid (smaller = denser)
-        const radius = 1.2; // Smaller pegboard holes
+        const spacing = 8;
+        const radius = 1.2;
 
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
         for (let x = spacing / 2; x < size.x; x += spacing) {
           for (let y = spacing / 2; y < size.y; y += spacing) {
             ctx.beginPath();
@@ -480,7 +483,7 @@
     });
 
     new LiteBriteGrid({ pane: 'liteBriteGridPane' }).addTo(map);
-    
+
     const pegsLayer = L.layerGroup().addTo(map);
     const bordersLayer = L.layerGroup().addTo(map);
 
@@ -539,7 +542,7 @@
     let selectedChurchId = null;
 
     function parseCSV(text) {
-      const cleanText = text.replace(/^\uFEFF/, '');
+      const cleanText = text.replace(/^﻿/, '');
       const rows = [];
       let row = [];
       let cell = '';
@@ -564,12 +567,14 @@
           } else if (ch === ',') {
             row.push(cell);
             cell = '';
-          } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+          } else if (ch === '
+' || (ch === '' && next === '
+')) {
             row.push(cell);
             rows.push(row);
             row = [];
             cell = '';
-            if (ch === '\r') i++;
+            if (ch === '') i++;
           } else {
             cell += ch;
           }
@@ -618,7 +623,7 @@
     function populateCityDropdown() {
       const select = document.getElementById('cityFilter');
       const cities = [...new Set(CHURCHES.map(c => c.city))].sort();
-      select.innerHTML = '<option value="ALL">All Cities & Towns</option>' +
+      select.innerHTML = '<option value="ALL">All Cities &amp; Towns</option>' +
         cities.map(city => `<option value="${city}">${city}</option>`).join('');
     }
 
@@ -707,12 +712,13 @@
       filtered.forEach(c => {
         const sCls = statusClass(c.status);
         const isSel = c.id === selectedChurchId ? 'selected' : '';
-        const size = c.status === 'Recently Planted/Moved' ? 7 : 7;
+        const pegSize = 9;
 
         const icon = L.divIcon({
-          className: `church-peg ${sCls} ${isSel}`,
-          iconSize: [size, size],
-          iconAnchor: [size / 2, size / 2]
+          className: 'church-peg-wrapper',
+          html: `<div class="church-peg ${sCls} ${isSel}"></div>`,
+          iconSize: [pegSize, pegSize],
+          iconAnchor: [pegSize / 2, pegSize / 2]
         });
 
         const marker = L.marker([c.lat, c.lng], { icon })
@@ -733,50 +739,39 @@
       });
     }
 
-  async function loadOptionalGeoJSON() {
+    async function loadOptionalGeoJSON() {
       try {
-        // 1. Kyushu prefecture borders (solid, lighter lines)
+        // 1. Kyushu prefecture borders (solid, bright, above grid & municipalities)
         const res = await fetch('./data/kyushu_prefectures.geojson');
         if (res.ok) {
           const geojson = await res.json();
-
           const kyushuNames = ['Fukuoka', 'Saga', 'Nagasaki', 'Kumamoto', 'Oita', 'Miyazaki', 'Kagoshima'];
           const kyushuCodes = [40, 41, 42, 43, 44, 45, 46];
 
-          L.geoJSON(muniGeojson, {
+          L.geoJSON(geojson, {
+            pane: 'prefBorderPane',
+            filter: feature => {
+              const p = feature.properties || {};
+              const name = p.nam || p.name || p.prefecture || '';
+              const code = Number(p.id || p.pref || p.code || p.N03_001_code || 0);
+              return kyushuCodes.includes(code) || kyushuNames.some(k => name.includes(k));
+            },
             style: feature => {
               const p = feature.properties || {};
-              const rawName = String(
-                p.N03_004 || p.N03_003 || p.nam || p.name || p.name_en || p.city || ''
-              ).toLowerCase().trim();
-
-              const hasChurch = [...citiesWithChurches].some(
-                city => rawName && (rawName.includes(city) || city.includes(rawName))
-              );
-
+              const isMiyazaki = Number(p.id || p.pref || p.code || 0) === 45 ||
+                String(p.nam || p.name || '').includes('Miyazaki');
               return {
-                color: '#94a3b8',
-                weight: 1.2,
-                fillColor: hasChurch ? 'transparent' : '#ef4444',
-                fillOpacity: hasChurch ? 0 : 0.25
+                color: isMiyazaki ? '#4ade80' : '#f8fafc',
+                weight: isMiyazaki ? 4.5 : 3,
+                opacity: 1,
+                dashArray: null,
+                fill: false
               };
-            },
-            onEachFeature: (feature, layer) => {
-              const p = feature.properties || {};
-              // Common Japanese kanji keys in MLIT / JapanCityGeoJson files
-              const kanjiName = p.N03_004 || p.name_ja || p.nam_ja || p.N03_003 || p.name || '';
-              if (kanjiName) {
-                layer.bindTooltip(kanjiName, {
-                  permanent: true,
-                  direction: 'center',
-                  className: 'muni-kanji-label'
-                });
-              }
             }
           }).addTo(bordersLayer);
-        
+        }
 
-        // 2. City & town borders (solid, lighter lines; red fill if no churches)
+        // 2. City & town borders (solid, lighter lines; red fill if no churches; centered kanji labels)
         const muniRes = await fetch('./data/miyazaki_municipalities.geojson');
         if (muniRes.ok) {
           const muniGeojson = await muniRes.json();
@@ -801,13 +796,27 @@
               return {
                 color: '#94a3b8',
                 weight: 1.2,
+                dashArray: null,
                 fillColor: hasChurch ? 'transparent' : '#ef4444',
-                fillOpacity: hasChurch ? 0 : 0.0
+                fillOpacity: hasChurch ? 0 : 0.25
               };
+            },
+            onEachFeature: (feature, layer) => {
+              const p = feature.properties || {};
+              const kanjiName = p.N03_004 || p.name_ja || p.nam_ja || p.N03_003 || p.name || '';
+              if (kanjiName) {
+                layer.bindTooltip(kanjiName, {
+                  permanent: true,
+                  direction: 'center',
+                  className: 'muni-kanji-label'
+                });
+              }
             }
           }).addTo(bordersLayer);
         }
-      } catch (_) {}
+      } catch (err) {
+        console.error('Error loading GeoJSON borders:', err);
+      }
     }
 
     async function loadChurchesFromCSV() {
@@ -880,8 +889,10 @@
       URL.revokeObjectURL(url);
     });
 
-    loadOptionalGeoJSON();
-    loadChurchesFromCSV();
+    // Load CSV first so CHURCHES is populated before municipality red-fill check runs
+    loadChurchesFromCSV().then(() => {
+      loadOptionalGeoJSON();
+    });
   </script>
 </body>
 </html>
