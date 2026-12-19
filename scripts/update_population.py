@@ -6,12 +6,8 @@ import urllib.request
 
 OUTPUT_PATH = "data/population.json"
 ESTAT_APP_ID = os.environ.get("ESTAT_APP_ID", "").strip()
+STATS_DATA_ID = os.environ.get("ESTAT_STATS_DATA_ID", "").strip()
 
-# Official e-Stat statsDataId for Population & Households (prefectural/municipal breakdown)
-# You can swap this ID anytime on e-stat.go.jp if you prefer a different table (e.g., Census vs. Resident Registry)
-STATS_DATA_ID = os.environ.get("ESTAT_STATS_DATA_ID", "0003448228").strip()
-
-# All 26 Miyazaki Prefecture municipalities: MLIT code -> Japanese Kanji name
 MIYAZAKI_CODES = {
     "45201": "宮崎市",
     "45202": "都城市",
@@ -42,16 +38,46 @@ MIYAZAKI_CODES = {
 }
 
 
+def find_stats_data_id():
+    """Ask e-Stat for the latest municipal population table if none is provided."""
+    params = {
+        "appId": ESTAT_APP_ID,
+        "searchWord": "宮崎市 人口",
+        "lang": "J",
+        "limit": 10,
+    }
+    url = (
+        "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsList?"
+        + urllib.parse.urlencode(params)
+    )
+    req = urllib.request.Request(url, headers={"User-Agent": "MiyazakiChurchMap/1.0"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+
+    tables = (
+        data.get("GET_STATS_LIST", {})
+        .get("DATALIST_INF", {})
+        .get("TABLE_INF", [])
+    )
+    if isinstance(tables, dict):
+        tables = [tables]
+    if not tables:
+        raise RuntimeError("Could not find any Miyazaki population tables via getStatsList.")
+    return tables[0]["@id"]
+
+
 def fetch_population():
     if not ESTAT_APP_ID:
         raise SystemExit(
-            "Error: ESTAT_APP_ID environment variable is not set. "
-            "Add it under Settings -> Secrets and variables -> Actions."
+            "Error: ESTAT_APP_ID environment variable is not set."
         )
+
+    stats_id = STATS_DATA_ID or find_stats_data_id()
+    print(f"Using e-Stat statsDataId: {stats_id}")
 
     params = {
         "appId": ESTAT_APP_ID,
-        "statsDataId": STATS_DATA_ID,
+        "statsDataId": stats_id,
         "cdArea": ",".join(MIYAZAKI_CODES.keys()),
         "lang": "J",
         "metaGetFlg": "N",
@@ -62,9 +88,7 @@ def fetch_population():
         + urllib.parse.urlencode(params)
     )
 
-    req = urllib.request.Request(
-        url, headers={"User-Agent": "MiyazakiChurchMap/1.0"}
-    )
+    req = urllib.request.Request(url, headers={"User-Agent": "MiyazakiChurchMap/1.0"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         data = json.loads(resp.read().decode("utf-8"))
 
@@ -79,44 +103,33 @@ def fetch_population():
         .get("DATA_INF", {})
         .get("VALUE", [])
     )
-
     if isinstance(values, dict):
         values = [values]
 
-    # Pick the most recent time period available per municipality
     latest_by_code = {}
     for entry in values:
         area_code = str(entry.get("@area", "")).strip()
         time_code = str(entry.get("@time", "")).strip()
         raw_val = str(entry.get("$", "")).replace(",", "").strip()
-
-        if area_code not in MIYAZAKI_CODES:
+        if area_code not in MIYAZAKI_CODES or not raw_val.isdigit():
             continue
-        if not raw_val.isdigit():
-            continue
-
         prev = latest_by_code.get(area_code)
         if prev is None or time_code >= prev["time"]:
-            latest_by_code[area_code] = {
-                "time": time_code,
-                "pop": int(raw_val),
-            }
+            latest_by_code[area_code] = {"time": time_code, "pop": int(raw_val)}
 
     updated_date = datetime.date.today().strftime("%Y-%m")
-    output = {}
-    for code, kanji_name in MIYAZAKI_CODES.items():
-        if code in latest_by_code:
-            output[kanji_name] = {
-                "pop": latest_by_code[code]["pop"],
-                "code": code,
-                "updated": updated_date,
-            }
+    output = {
+        kanji: {
+            "pop": latest_by_code[code]["pop"],
+            "code": code,
+            "updated": updated_date,
+        }
+        for code, kanji in MIYAZAKI_CODES.items()
+        if code in latest_by_code
+    }
 
     if not output:
-        raise RuntimeError(
-            "No matching Miyazaki population rows were returned. "
-            "Check ESTAT_STATS_DATA_ID."
-        )
+        raise RuntimeError("No matching Miyazaki population rows were returned.")
 
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
