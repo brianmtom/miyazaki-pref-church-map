@@ -202,7 +202,7 @@
       stroke-opacity: 1 !important;
     }
 
-    /* Clean centered Japanese kanji labels for cities & towns */
+    /* Clean centered Japanese kanji + English labels for cities & towns */
     .muni-kanji-label {
       background: transparent !important;
       border: none !important;
@@ -214,12 +214,22 @@
       text-shadow: 0 0 4px #000, 0 0 8px #000;
       pointer-events: none;
       white-space: nowrap;
+      text-align: center;
+      line-height: 1.15;
       opacity: 1 !important;
       z-index: 650 !important;
     }
 
     .muni-kanji-label::before {
       display: none;
+    }
+
+    .muni-en-sublabel {
+      display: block;
+      font-size: 9px;
+      font-weight: 500;
+      color: #cbd5e1;
+      letter-spacing: 0.03em;
     }
 
     /* Glowing Leaflet Peg Markers (anchored dead-center, zero drift) */
@@ -519,6 +529,35 @@
       'Tsuno': [32.256, 131.562]
     };
 
+    const MUNI_EN = {
+      '宮崎市': 'Miyazaki',
+      '都城市': 'Miyakonojo',
+      '延岡市': 'Nobeoka',
+      '日南市': 'Nichinan',
+      '小林市': 'Kobayashi',
+      '日向市': 'Hyuga',
+      '串間市': 'Kushima',
+      '西都市': 'Saito',
+      'えびの市': 'Ebino',
+      '三股町': 'Mimata',
+      '高原町': 'Takaharu',
+      '国富町': 'Kunitomi',
+      '綾町': 'Aya',
+      '高鍋町': 'Takanabe',
+      '新富町': 'Shintomi',
+      '西米良村': 'Nishimera',
+      '木城町': 'Kijo',
+      '川南町': 'Kawaminami',
+      '都農町': 'Tsuno',
+      '門川町': 'Kadogawa',
+      '諸塚村': 'Morotsuka',
+      '椎葉村': 'Shiiba',
+      '美郷町': 'Misato',
+      '高千穂町': 'Takachiho',
+      '日之影町': 'Hinokage',
+      '五ヶ瀬町': 'Gokase'
+    };
+
     function getCoordinates(row, idx, cityCounter) {
       const rawLat = parseFloat(row['Latitude'] || row['Lat'] || '');
       const rawLng = parseFloat(row['Longitude'] || row['Lng'] || row['Lon'] || '');
@@ -771,7 +810,7 @@
           }).addTo(bordersLayer);
         }
 
-        // 2. City & town borders (solid, lighter lines; red fill if no churches; centered kanji labels)
+        // 2. City & town borders (solid, lighter lines; red fill if no churches; centered kanji + English labels)
         const muniRes = await fetch('./data/miyazaki_municipalities.geojson');
         if (muniRes.ok) {
           const muniGeojson = await muniRes.json();
@@ -798,12 +837,11 @@
                 weight: 1.2,
                 dashArray: null,
                 fillColor: hasChurch ? 'transparent' : '#ef4444',
-                fillOpacity: hasChurch ? 0 : 0.0
+                fillOpacity: hasChurch ? 0 : 0.25
               };
             },
             onEachFeature: (feature, layer) => {
               const p = feature.properties || {};
-              // Automatically try common Japanese kanji keys in GeoJSON files
               const kanjiName =
                 p.N03_004 ||
                 p.N03_003 ||
@@ -816,12 +854,21 @@
                 '';
 
               if (kanjiName) {
-                layer.bindTooltip(String(kanjiName), {
-                  permanent: true,
-                  direction: 'center',
-                  className: 'muni-kanji-label',
-                  pane: 'tooltipPane' // Ensures labels always render above the grid & borders
-                });
+                const enName = MUNI_EN[kanjiName] || '';
+                const html = enName
+                  ? `${kanjiName}<span class="muni-en-sublabel">${enName}</span>`
+                  : kanjiName;
+
+                const center = layer.getBounds().getCenter();
+                L.marker(center, {
+                  interactive: false,
+                  pane: 'tooltipPane',
+                  icon: L.divIcon({
+                    className: 'muni-kanji-label',
+                    html: `<div>${html}</div>`,
+                    iconSize: [0, 0]
+                  })
+                }).addTo(bordersLayer);
               }
             }
           }).addTo(bordersLayer);
