@@ -25,20 +25,7 @@
   opacity: 0.45;
 }
 
-/* Perforated Lite-Brite pegboard dot grid */
-#map::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 450; /* Above tiles & borders, below pegs & popups */
-  pointer-events: none; /* Keeps panning, zooming, and clicking working */
-  background-image: radial-gradient(
-    circle,
-    rgba(0, 0, 0, 0.72) 2.2px,
-    transparent 2.8px
-  );
-  background-size: 16px 16px;
-}
+
 
 /* Glowing Lite-Brite church pegs */
 .church-peg {
@@ -448,6 +435,36 @@
   attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
 }).addTo(map);
 
+// Create a custom pane above tiles & borders, below markers/popups
+    map.createPane('liteBriteGridPane');
+    map.getPane('liteBriteGridPane').style.zIndex = 450;
+    map.getPane('liteBriteGridPane').style.pointerEvents = 'none';
+
+    const LiteBriteGrid = L.GridLayer.extend({
+      createTile: function () {
+        const tile = document.createElement('canvas');
+        const size = this.getTileSize();
+        tile.width = size.x;
+        tile.height = size.y;
+
+        const ctx = tile.getContext('2d');
+        const spacing = 8; // Tightly packed grid (smaller = denser)
+        const radius = 1.2; // Smaller pegboard holes
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+        for (let x = spacing / 2; x < size.x; x += spacing) {
+          for (let y = spacing / 2; y < size.y; y += spacing) {
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        return tile;
+      }
+    });
+
+    new LiteBriteGrid({ pane: 'liteBriteGridPane' }).addTo(map);
+    
     const pegsLayer = L.layerGroup().addTo(map);
     const bordersLayer = L.layerGroup().addTo(map);
 
