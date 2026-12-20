@@ -39,7 +39,17 @@
       flex-direction: column;
       overflow: hidden;
     }
-
+    
+    /* Hide all city/town labels when zoomed out */
+    #map.hide-muni-labels .muni-kanji-label {
+      opacity: 0 !important;
+      transition: opacity 0.2s ease;
+    }
+    
+    .muni-kanji-label {
+      transition: opacity 0.2s ease;
+    }
+        
     /* Header */
     header {
       background: var(--bg-panel);
@@ -236,7 +246,7 @@
       display: block;
       font-size: 8px;
       font-weight: 400;
-      color: #94a3b8;
+      color: #ff6ec7;
       letter-spacing: 0.02em;
       margin-top: 1px;
     }
