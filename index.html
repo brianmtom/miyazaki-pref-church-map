@@ -40,6 +40,8 @@
       overflow: hidden;
     }
 
+    
+    
     /* Prefecture label placed to the side of Miyazaki */
 .pref-label {
   background: transparent !important;
@@ -418,6 +420,33 @@
       color: #cbd5e1 !important;
     }
 
+    /* Dark-mode styling for the Relief layer toggle */
+    .leaflet-control-layers {
+      background: #1e293b !important;
+      color: var(--text-main) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 6px !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+      font-size: 0.8rem;
+    }
+
+    .leaflet-control-layers-expanded {
+      padding: 8px 12px !important;
+    }
+
+    .leaflet-control-layers label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Blend the hillshade softly into the dark slate basemap */
+    .relief-tile-layer {
+      mix-blend-mode: screen;
+      filter: invert(100%);
+    }
+    
     .leaflet-tooltip.church-tip {
       background: #111827;
       color: #f1f5f9;
@@ -547,6 +576,43 @@ updateLabelVisibility(); // Run once on initial load
       attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
     }).addTo(map);
 
+    // Create a dedicated pane for the relief layer (sits above basemap, below borders & pegs)
+    map.createPane('reliefPane');
+    map.getPane('reliefPane').style.zIndex = 250;
+    map.getPane('reliefPane').style.pointerEvents = 'none';
+
+    // GSI Japan Shaded Relief (Hillshade) — NOT added to map by default so it starts OFF
+    const reliefLayer = L.tileLayer(
+      'https://cyberjapandata.gsi.go.jp/xyz/hillshademap/{z}/{x}/{y}.png',
+      {
+        pane: 'reliefPane',
+        className: 'relief-tile-layer',
+        maxZoom: 16,
+        opacity: 0.35,
+        attribution: '&copy; <a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院 (GSI)</a>'
+      }
+    ).addTo(map);
+
+    // Optional: color-coded elevation layer (green plains -> brown mountains)
+    const elevationLayer = L.tileLayer(
+      'https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png',
+      {
+        pane: 'reliefPane',
+        maxZoom: 15,
+        opacity: 0.38,
+        attribution: '&copy; <a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院 (GSI)</a>'
+      }
+    ).addTo(map);
+
+    // Add toggle control in the top-right corner of the map
+    L.control.layers(null, {
+      'Mountain Relief (Hillshade)': reliefLayer,
+      'Color Elevation (Plains vs. Peaks)': elevationLayer
+    }, {
+      position: 'topright',
+      collapsed: false // keeps the checkboxes visible without needing to hover
+    }).addTo(map);
+    
     // Custom panes for crisp layering:
     // tiles (200) < municipalities (400) < liteBriteGridPane (450) < prefBorderPane (500) < markers/pegs (600) < tooltipPane (650)
     map.createPane('liteBriteGridPane');
