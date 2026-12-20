@@ -504,7 +504,7 @@
     });
 
 // Add Miyazaki Prefecture label off to the east coast (over the sea)
-L.marker([31.95, 132.18], {
+L.marker([31.95, 131.85], {
   interactive: false,
   pane: 'tooltipPane',
   icon: L.divIcon({
@@ -515,7 +515,7 @@ L.marker([31.95, 132.18], {
 }).addTo(map);
     
     // Toggle municipality labels based on zoom level
-const MIN_LABEL_ZOOM = 10; // City/town labels show at 10+
+const MIN_LABEL_ZOOM = 9; // City/town labels show at 10+
 const MAX_PREF_LABEL_ZOOM = 9; // Prefecture label shows at 9 or zoomed out
 
 function updateLabelVisibility() {
