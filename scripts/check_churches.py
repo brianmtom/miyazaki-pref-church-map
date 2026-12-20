@@ -1,6 +1,7 @@
 import csv
 import datetime
 import json
+import math
 import os
 import ssl
 import time
@@ -57,10 +58,22 @@ EXCLUDE_KEYWORDS = [
     "末日聖徒", "モルモン", "latter-day", "lds",
     "統一教会", "世界平和統一", "unification",
     "天理教", "創価学会", "立正佼成会", "金光教", "大本",
+    "パーフェクト", "pl教団", "日蓮宗", "観光協会",
     "神社", "寺", "shrine", "temple",
 ]
 
 SEARCH_TERMS_JA = ["キリスト教会", "チャペル", "フェローシップ", "ハウスチャーチ"]
+
+DUPLICATE_DISTANCE_METERS = 100.0
+
+
+def haversine_meters(lat1, lon1, lat2, lon2):
+    r = 6371000.0
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    dphi = math.radians(lat2 - lat1)
+    dlambda = math.radians(lon2 - lon1)
+    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
+    return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
 def check_url(url):
@@ -149,10 +162,33 @@ def normalize_name(name):
     return "".join(ch for ch in name.lower() if ch.isalnum() or "\u3040" <= ch <= "\u9fff")
 
 
+def is_duplicate_of_existing(norm_name, lat, lon, existing_names, existing_coords):
+    # 1. Exact or substring match against bilingual CSV names (e.g., '霧島キリスト教会' inside 'Kirishima Christ Church (霧島キリスト教会)')
+    for existing in existing_names:
+        if not existing:
+            continue
+        if norm_name == existing or (len(norm_name) >= 4 and (norm_name in existing or existing in norm_name)):
+            return True
+    # 2. Coordinate proximity check (~100m)
+    if lat is not None and lon is not None:
+        for elat, elon in existing_coords:
+            if haversine_meters(lat, lon, elat, elon) <= DUPLICATE_DISTANCE_METERS:
+                return True
+    return False
+
+
+def detect_municipality_from_address(address, fallback_en):
+    for ja_name, en_name in MIYAZAKI_MUNICIPALITIES.items():
+        if ja_name in address:
+            return en_name
+    return fallback_en
+
+
 # 1. Load existing CSV & run URL audit
 issues = []
 checked_count = 0
-existing_names = set()
+existing_names = []
+existing_coords = []
 cities_with_churches = set()
 
 with open(CSV_PATH, newline="", encoding="utf-8-sig") as f:
@@ -160,7 +196,15 @@ with open(CSV_PATH, newline="", encoding="utf-8-sig") as f:
     for row in reader:
         name = row.get("Church Name", "Unknown").strip()
         city = row.get("City", "Unknown").strip()
-        existing_names.add(normalize_name(name))
+        existing_names.append(normalize_name(name))
+
+        raw_lat = (row.get("Latitude") or row.get("Lat") or "").strip()
+        raw_lon = (row.get("Longitude") or row.get("Lng") or row.get("Lon") or "").strip()
+        try:
+            existing_coords.append((float(raw_lat), float(raw_lon)))
+        except ValueError:
+            pass
+
         if city:
             cities_with_churches.add(city.lower())
 
@@ -183,7 +227,7 @@ for ja_name, en_name in MIYAZAKI_MUNICIPALITIES.items():
 # 3. Query OpenStreetMap for candidate churches missing from CSV
 osm_elements = fetch_osm_churches()
 candidates = []
-seen_candidates = set()
+seen_candidates = []
 
 for el in osm_elements:
     tags = el.get("tags", {})
@@ -194,18 +238,22 @@ for el in osm_elements:
     if is_excluded(name, denom):
         continue
 
+    lat = el.get("lat") or el.get("center", {}).get("lat")
+    lon = el.get("lon") or el.get("center", {}).get("lon")
     norm = normalize_name(name)
-    if norm in existing_names or norm in seen_candidates:
-        continue
-    seen_candidates.add(norm)
 
-    lat = el.get("lat") or el.get("center", {}).get("lat", "")
-    lon = el.get("lon") or el.get("center", {}).get("lon", "")
+    if is_duplicate_of_existing(norm, lat, lon, existing_names, existing_coords):
+        continue
+    if norm in seen_candidates:
+        continue
+    seen_candidates.append(norm)
+
     city_tag = tags.get("addr:city") or tags.get("addr:town") or "Unknown"
     website = tags.get("website") or tags.get("contact:website") or "—"
-    candidates.append(("OSM", name, city_tag, denom or "—", f"{lat}, {lon}" if lat and lon else "—", website))
+    coords_str = f"{lat}, {lon}" if lat is not None and lon is not None else "—"
+    candidates.append(("OSM", name, city_tag, denom or "—", coords_str, website))
 
-# 4. Query Google Places API (New) across all 26 municipalities (if API key is configured)
+# 4. Query Google Places API (New) across all 26 municipalities
 google_candidates = []
 if GOOGLE_PLACES_API_KEY:
     print(f"GOOGLE_PLACES_API_KEY detected. Sweeping {len(MIYAZAKI_MUNICIPALITIES)} municipalities...")
@@ -215,21 +263,29 @@ if GOOGLE_PLACES_API_KEY:
             if p.get("businessStatus") == "CLOSED_PERMANENTLY":
                 continue
             name = (p.get("displayName") or {}).get("text", "").strip()
+            address = p.get("formattedAddress", "")
+            # Filter out results outside Miyazaki Prefecture (e.g., Kumamoto, Okinawa)
+            if "宮崎県" not in address:
+                continue
             if not name or is_excluded(name):
                 continue
 
-            norm = normalize_name(name)
-            if norm in existing_names or norm in seen_candidates:
-                continue
-            seen_candidates.add(norm)
-
             loc = p.get("location") or {}
-            lat = loc.get("latitude", "")
-            lon = loc.get("longitude", "")
-            address = p.get("formattedAddress", "—")
+            lat = loc.get("latitude")
+            lon = loc.get("longitude")
+            norm = normalize_name(name)
+
+            if is_duplicate_of_existing(norm, lat, lon, existing_names, existing_coords):
+                continue
+            if norm in seen_candidates:
+                continue
+            seen_candidates.append(norm)
+
+            detected_muni = detect_municipality_from_address(address, en_name)
             website = p.get("websiteUri", "—")
-            google_candidates.append(("Google Maps", name, en_name, address, f"{lat}, {lon}" if lat and lon else "—", website))
-        time.sleep(0.15)  # Polite pacing between municipality queries
+            coords_str = f"{lat}, {lon}" if lat is not None and lon is not None else "—"
+            google_candidates.append(("Google Maps", name, detected_muni, address or "—", coords_str, website))
+        time.sleep(0.15)
 else:
     print("GOOGLE_PLACES_API_KEY not set — skipping Google Places API sweep (running OSM + URL check only).")
 
