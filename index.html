@@ -39,6 +39,37 @@
       flex-direction: column;
       overflow: hidden;
     }
+
+    /* Prefecture label placed to the side of Miyazaki */
+.pref-label {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #4ade80;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 8px rgba(74, 222, 128, 0.55), 0 0 4px #000;
+  pointer-events: none;
+  white-space: nowrap;
+  text-align: center;
+  line-height: 1.25;
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+
+.pref-en-sublabel {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: #cbd5e1;
+  letter-spacing: 0.04em;
+}
+
+/* Hide prefecture label when zoomed in past zoom 9 */
+#map.hide-pref-label .pref-label {
+  opacity: 0 !important;
+}
     
     /* Hide all city/town labels when zoomed out */
     #map.hide-muni-labels .muni-kanji-label {
@@ -471,21 +502,44 @@
       minZoom: 7,
       maxZoom: 18
     });
-   
+
+// Add Miyazaki Prefecture label off to the east coast (over the sea)
+L.marker([31.95, 132.18], {
+  interactive: false,
+  pane: 'tooltipPane',
+  icon: L.divIcon({
+    className: 'pref-label',
+    html: '<div>宮崎県<span class="pref-en-sublabel">Miyazaki Prefecture</span></div>',
+    iconSize: [0, 0]
+  })
+}).addTo(map);
+    
     // Toggle municipality labels based on zoom level
-const MIN_LABEL_ZOOM = 9; // Change to 9 or 11 if you want them sooner or later
+const MIN_LABEL_ZOOM = 10; // City/town labels show at 10+
+const MAX_PREF_LABEL_ZOOM = 9; // Prefecture label shows at 9 or zoomed out
 
 function updateLabelVisibility() {
   const mapEl = document.getElementById('map');
-  if (map.getZoom() >= MIN_LABEL_ZOOM) {
+  const z = map.getZoom();
+
+  // City/town labels
+  if (z >= MIN_LABEL_ZOOM) {
     mapEl.classList.remove('hide-muni-labels');
   } else {
     mapEl.classList.add('hide-muni-labels');
+  }
+
+  // Prefecture label
+  if (z <= MAX_PREF_LABEL_ZOOM) {
+    mapEl.classList.remove('hide-pref-label');
+  } else {
+    mapEl.classList.add('hide-pref-label');
   }
 }
 
 map.on('zoomend', updateLabelVisibility);
 updateLabelVisibility(); // Run once on initial load
+    
     // CARTO dark no-labels basemap
     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png?key=cb1_5sjx_1_3896c502454219c0a1739223', {
       maxZoom: 19,
