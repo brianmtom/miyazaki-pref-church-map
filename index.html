@@ -471,7 +471,21 @@
       minZoom: 7,
       maxZoom: 18
     });
+   
+    // Toggle municipality labels based on zoom level
+const MIN_LABEL_ZOOM = 10; // Change to 9 or 11 if you want them sooner or later
 
+function updateLabelVisibility() {
+  const mapEl = document.getElementById('map');
+  if (map.getZoom() >= MIN_LABEL_ZOOM) {
+    mapEl.classList.remove('hide-muni-labels');
+  } else {
+    mapEl.classList.add('hide-muni-labels');
+  }
+}
+
+map.on('zoomend', updateLabelVisibility);
+updateLabelVisibility(); // Run once on initial load
     // CARTO dark no-labels basemap
     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png?key=cb1_5sjx_1_3896c502454219c0a1739223', {
       maxZoom: 19,
