@@ -22,6 +22,8 @@ jobs:
           python-version: '3.11'
 
       - name: Run link & change audit script
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
         run: python scripts/check_churches.py
 
       - name: Create Pull Request with Audit Report
