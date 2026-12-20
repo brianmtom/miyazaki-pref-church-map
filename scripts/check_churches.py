@@ -3,6 +3,7 @@ import datetime
 import json
 import os
 import ssl
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -15,6 +16,9 @@ ctx.check_hostname = False
 ctx.verify_mode = ssl.CERT_NONE
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; ChurchMapAuditor/1.0)"}
+
+# Set GOOGLE_PLACES_API_KEY as a GitHub Actions Secret to enable Google Maps discovery
+GOOGLE_PLACES_API_KEY = os.environ.get("GOOGLE_PLACES_API_KEY", "").strip()
 
 # All 26 municipalities in Miyazaki Prefecture (Kanji -> English)
 MIYAZAKI_MUNICIPALITIES = {
@@ -46,7 +50,7 @@ MIYAZAKI_MUNICIPALITIES = {
     "五ヶ瀬町": "Gokase",
 }
 
-# Keywords used to filter out non-Protestant / non-target listings from OpenStreetMap
+# Keywords used to filter out non-Protestant / non-target listings
 EXCLUDE_KEYWORDS = [
     "カトリック", "catholic",
     "エホバ", "jehovah",
@@ -108,13 +112,41 @@ def fetch_osm_churches():
         return []
 
 
+def fetch_google_places_for_town(ja_name, en_name, api_key):
+    """Query Google Places API (New) Text Search for churches in a specific municipality."""
+    url = "https://places.googleapis.com/v1/places:searchText"
+    payload = {
+        "textQuery": f"宮崎県{ja_name} キリスト教会",
+        "languageCode": "ja",
+        "maxResultCount": 20,
+    }
+    headers = {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": api_key,
+        "X-Goog-FieldMask": "places.displayName,places.formattedAddress,places.location,places.websiteUri,places.businessStatus",
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15, context=ctx) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            return data.get("places", [])
+    except Exception as e:
+        print(f"Warning: Google Places query failed for {ja_name} ({en_name}): {e}")
+        return []
+
+
 def is_excluded(name, denomination=""):
     combined = f"{name} {denomination}".lower()
     return any(kw.lower() in combined for kw in EXCLUDE_KEYWORDS)
 
 
 def normalize_name(name):
-    return "".join(ch for ch in name.lower() if ch.isalnum() or "぀" <= ch <= "鿿")
+    return "".join(ch for ch in name.lower() if ch.isalnum() or "\u3040" <= ch <= "\u9fff")
 
 
 # 1. Load existing CSV & run URL audit
@@ -171,10 +203,44 @@ for el in osm_elements:
     lon = el.get("lon") or el.get("center", {}).get("lon", "")
     city_tag = tags.get("addr:city") or tags.get("addr:town") or "Unknown"
     website = tags.get("website") or tags.get("contact:website") or "—"
-    candidates.append((name, city_tag, denom or "—", f"{lat}, {lon}" if lat and lon else "—", website))
+    candidates.append(("OSM", name, city_tag, denom or "—", f"{lat}, {lon}" if lat and lon else "—", website))
 
-# 4. Write Monthly Diff Report
+# 4. Query Google Places API (New) across all 26 municipalities (if API key is configured)
+google_candidates = []
+if GOOGLE_PLACES_API_KEY:
+    print(f"GOOGLE_PLACES_API_KEY detected. Sweeping {len(MIYAZAKI_MUNICIPALITIES)} municipalities...")
+    for ja_name, en_name in MIYAZAKI_MUNICIPALITIES.items():
+        places = fetch_google_places_for_town(ja_name, en_name, GOOGLE_PLACES_API_KEY)
+        for p in places:
+            if p.get("businessStatus") == "CLOSED_PERMANENTLY":
+                continue
+            name = (p.get("displayName") or {}).get("text", "").strip()
+            if not name or is_excluded(name):
+                continue
+
+            norm = normalize_name(name)
+            if norm in existing_names or norm in seen_candidates:
+                continue
+            seen_candidates.add(norm)
+
+            loc = p.get("location") or {}
+            lat = loc.get("latitude", "")
+            lon = loc.get("longitude", "")
+            address = p.get("formattedAddress", "—")
+            website = p.get("websiteUri", "—")
+            google_candidates.append(("Google Maps", name, en_name, address, f"{lat}, {lon}" if lat and lon else "—", website))
+        time.sleep(0.15)  # Polite pacing between municipality queries
+else:
+    print("GOOGLE_PLACES_API_KEY not set — skipping Google Places API sweep (running OSM + URL check only).")
+
+# 5. Write Monthly Diff Report
 today = datetime.date.today().isoformat()
+google_status_note = (
+    f"{len(google_candidates)} new candidates"
+    if GOOGLE_PLACES_API_KEY
+    else "Skipped (`GOOGLE_PLACES_API_KEY` secret not configured)"
+)
+
 lines = [
     f"# Monthly Church Directory Audit ({today})",
     "",
@@ -182,6 +248,7 @@ lines = [
     f"- **URL issues flagged for review:** {len(issues)}",
     f"- **Empty municipalities (0 churches in CSV):** {len(empty_municipalities)} / {len(MIYAZAKI_MUNICIPALITIES)}",
     f"- **New candidate churches found via OpenStreetMap:** {len(candidates)}",
+    f"- **New candidate churches found via Google Maps:** {google_status_note}",
     "",
     "## 1. URL Health Check",
     "",
@@ -197,21 +264,40 @@ if not issues:
 
 lines.extend([
     "",
-    "## 2. Candidate Churches Found (OpenStreetMap Overpass API)",
+    "## 2. Candidate Churches Found (Google Maps Places API)",
     "",
-    "| Name | Municipality Tag | Denomination | Coordinates | Website |",
-    "| :--- | :--- | :--- | :--- | :--- |",
+    "| Source | Name | Municipality | Address | Coordinates | Website |",
+    "| :--- | :--- | :--- | :--- | :--- | :--- |",
 ])
 
-for name, city_tag, denom, coords, website in candidates:
-    lines.append(f"| {name} | {city_tag} | {denom} | `{coords}` | {website} |")
+for source, name, en_name, address, coords, website in google_candidates:
+    lines.append(f"| {source} | {name} | {en_name} | {address} | `{coords}` | {website} |")
 
-if not candidates:
-    lines.append("| — | No new unlisted candidates found this run (or Overpass API was unreachable). | — | — | — |")
+if not google_candidates:
+    msg = (
+        "No new unlisted Google Maps candidates found this run."
+        if GOOGLE_PLACES_API_KEY
+        else "Set the `GOOGLE_PLACES_API_KEY` secret in GitHub repo settings to enable automatic Google Maps discovery."
+    )
+    lines.append(f"| — | {msg} | — | — | — | — |")
 
 lines.extend([
     "",
-    "## 3. Empty Municipality Research Checklist",
+    "## 3. Candidate Churches Found (OpenStreetMap Overpass API)",
+    "",
+    "| Source | Name | Municipality Tag | Denomination | Coordinates | Website |",
+    "| :--- | :--- | :--- | :--- | :--- | :--- |",
+])
+
+for source, name, city_tag, denom, coords, website in candidates:
+    lines.append(f"| {source} | {name} | {city_tag} | {denom} | `{coords}` | {website} |")
+
+if not candidates:
+    lines.append("| — | No new unlisted OSM candidates found this run (or Overpass API was unreachable). | — | — | — | — |")
+
+lines.extend([
+    "",
+    "## 4. Empty Municipality Research Checklist",
     "",
     "Any town or village with **0 churches** in your CSV is listed below with ready-to-click Google Maps searches using Japanese keywords:",
     "",
@@ -235,6 +321,7 @@ with open(REPORT_PATH, "w", encoding="utf-8") as f:
 
 print(
     f"Audit complete. Checked {checked_count} URLs ({len(issues)} issues), "
-    f"found {len(candidates)} OSM candidates, "
+    f"found {len(google_candidates)} Google Maps candidates, "
+    f"{len(candidates)} OSM candidates, "
     f"flagged {len(empty_municipalities)} empty municipalities."
 )
