@@ -578,7 +578,7 @@
       <div class="empty-state">
         <h2>Inspector</h2>
         <p style="margin-top:8px;">Click any <strong>glowing 3D peg</strong> to view church details, or click a <strong>city/town name</strong> to see population, growth trend, and churches per capita.</p>
-        <p style="margin-top:10px; font-size:0.78rem;">Municipalities with no tracked church are highlighted with a subtle red tint.</p>
+        <p style="margin-top:10px; font-size:0.78rem;">Municipalities with no tracked church are highlighted with a subtle dark tint.</p>
       </div>
       <div class="footer-meta">
         <span id="loadStatus">Loading CSV…</span>
@@ -895,7 +895,7 @@
           <div class="empty-state">
             <h2>Inspector</h2>
             <p style="margin-top:8px;">Click any <strong>glowing 3D peg</strong> to view church details, or click a <strong>city/town name</strong> to see population, growth trend, and churches per capita.</p>
-            <p style="margin-top:10px; font-size:0.78rem;">Municipalities with no tracked church are highlighted with a subtle red tint.</p>
+            <p style="margin-top:10px; font-size:0.78rem;">Municipalities with no tracked church are highlighted with a subtle dark tint.</p>
           </div>
           <div class="footer-meta">
             <span>Loaded ${CHURCHES.length} churches</span>
@@ -1105,7 +1105,7 @@
           if (popRes.ok) popData = await popRes.json();
         } catch (_) {}
 
-        // 3. City & town borders (5% red overlay if no tracked church) + clickable labels
+        // 3. City & town borders (10% black overlay if no tracked church) + clickable labels
         const muniRes = await fetch('./data/miyazaki_municipalities.geojson');
         if (muniRes.ok) {
           const muniGeojson = await muniRes.json();
@@ -1130,11 +1130,11 @@
               );
 
               return {
-                color: '#000000',
+                color: '#cbd5e1',
                 weight: 1.2,
                 dashArray: null,
-                fillColor: hasChurch ? 'transparent' : '#ef4444',
-                fillOpacity: hasChurch ? 0 : 0.1
+                fillColor: hasChurch ? 'transparent' : '#000000',
+                fillOpacity: hasChurch ? 0 : 0.10
               };
             },
             onEachFeature: (feature, layer) => {
