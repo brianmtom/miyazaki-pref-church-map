@@ -171,7 +171,6 @@
     .dot.verified { background: var(--peg-verified); box-shadow: 0 0 8px var(--peg-verified-glow); }
     .dot.recent { background: var(--peg-recent); box-shadow: 0 0 8px var(--peg-recent-glow); animation: pulse 1.8s infinite; }
     .dot.likely { background: var(--peg-likely); box-shadow: 0 0 6px var(--peg-likely-glow); }
-    .dot.pop-center { background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 6px rgba(255, 255, 255, 0.75); width: 7px; height: 7px; }
 
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
@@ -241,7 +240,7 @@
       opacity: 0 !important;
     }
 
-    /* Clean centered Japanese kanji + English + Pink Population labels (no dot attached) */
+    /* Clean centered Japanese kanji + English + White Population labels (no dot attached) */
     .muni-kanji-label {
       background: transparent !important;
       border: none !important;
@@ -278,8 +277,8 @@
       display: block;
       font-size: 8px;
       font-weight: 500;
-      color: var(--accent-pink);
-      text-shadow: 0 0 5px rgba(255, 110, 199, 0.7), 0 0 10px rgba(255, 110, 199, 0.45);
+      color: #ffffff;
+      text-shadow: 0 0 4px #000, 0 0 8px #000;
       letter-spacing: 0.02em;
       margin-top: 1px;
     }
@@ -568,7 +567,6 @@
       <span class="legend-item"><i class="dot verified"></i> Verified Active (<span id="countVerified">0</span>)</span>
       <span class="legend-item"><i class="dot recent"></i> Recently Planted/Moved (<span id="countRecent">0</span>)</span>
       <span class="legend-item"><i class="dot likely"></i> Likely Active (<span id="countLikely">0</span>)</span>
-      <span class="legend-item"><i class="dot pop-center"></i> Populated Area</span>
       <span class="legend-item" style="color: var(--text-main);">Total: <strong id="countTotal">0</strong></span>
     </div>
   </div>
@@ -580,7 +578,7 @@
       <div class="empty-state">
         <h2>Inspector</h2>
         <p style="margin-top:8px;">Click any <strong>glowing 3D peg</strong> to view church details, or click a <strong>city/town name</strong> to see population, growth trend, and churches per capita.</p>
-        <p style="margin-top:10px; font-size:0.78rem;">Small <strong>white dots</strong> mark populated residential/urban centers across each city and town. Municipalities with no tracked church are highlighted with a subtle red tint.</p>
+        <p style="margin-top:10px; font-size:0.78rem;">Municipalities with no tracked church are highlighted with a subtle red tint.</p>
       </div>
       <div class="footer-meta">
         <span id="loadStatus">Loading CSV…</span>
@@ -611,7 +609,7 @@
     }).addTo(map);
 
     // Custom panes for crisp layering:
-    // tiles (200) < relief (250) < municipalities (400) < liteBriteGridPane (450) < prefBorderPane (500) < popCentersPane (540) < markers/pegs (600) < tooltipPane (650)
+    // tiles (200) < relief (250) < municipalities (400) < liteBriteGridPane (450) < prefBorderPane (500) < markers/pegs (600) < tooltipPane (650)
     map.createPane('reliefPane');
     map.getPane('reliefPane').style.zIndex = 250;
     map.getPane('reliefPane').style.pointerEvents = 'none';
@@ -623,9 +621,6 @@
     map.createPane('prefBorderPane');
     map.getPane('prefBorderPane').style.zIndex = 500;
     map.getPane('prefBorderPane').style.pointerEvents = 'none';
-
-    map.createPane('popCentersPane');
-    map.getPane('popCentersPane').style.zIndex = 540;
 
     // Tightly packed, map-fixed Lite-Brite dot grid
     const LiteBriteGrid = L.GridLayer.extend({
@@ -666,13 +661,10 @@
 
     const pegsLayer = L.layerGroup().addTo(map);
     const bordersLayer = L.layerGroup().addTo(map);
-    // Separate toggleable layers (both start ON)
     const cityLabelsLayer = L.layerGroup().addTo(map);
-    const popCentersLayer = L.layerGroup().addTo(map);
 
     L.control.layers(null, {
       'City/Town Names & Population': cityLabelsLayer,
-      'Population Centers (White Dots)': popCentersLayer,
       'Mountain Relief (Hillshade)': reliefLayer
     }, {
       position: 'topright',
@@ -694,72 +686,6 @@
           iconSize: [0, 0]
         })
       }).addTo(map);
-    });
-
-    // Actual populated residential / urban centers across Miyazaki Prefecture
-    // (Replace this array with the output of extract_top_mesh.py for exact MLIT 500m census peaks)
-    const POPULATED_AREAS = [
-      // Miyazaki City clusters
-      [31.9158, 131.4319, 4.5, 'Miyazaki Station / Downtown'],
-      [31.8942, 131.4227, 4.0, 'Minami-Miyazaki / Oyodo'],
-      [31.8601, 131.4146, 3.2, 'Kiyotake / Kano'],
-      [31.8427, 131.4169, 2.8, 'Gakuen-Kibanadai'],
-      [31.9885, 131.4660, 3.2, 'Sadowara / Hirose'],
-      [31.9110, 131.3870, 3.0, 'Otsuka / Ikime'],
-      [31.7975, 131.4680, 2.5, 'Aoshima'],
-      // Miyakonojo clusters
-      [31.7200, 131.0620, 4.0, 'Miyakonojo Center'],
-      [31.7375, 131.0745, 3.0, 'Nishi-Miyakonojo / Takagi'],
-      [31.7320, 131.1160, 2.6, 'Mimata'],
-      // Nobeoka clusters
-      [32.5820, 131.6650, 3.8, 'Nobeoka Station / Downtown'],
-      [32.5565, 131.6730, 2.8, 'Minami-Nobeoka'],
-      [32.6950, 131.8010, 2.0, 'Kitaura'],
-      // Hyuga / Kadogawa
-      [32.4240, 131.6240, 3.2, 'Hyugashi Station / Center'],
-      [32.4730, 131.6560, 2.4, 'Kadogawa'],
-      // Nichinan / Kushima
-      [31.6005, 131.3705, 3.0, 'Nichinan / Agata'],
-      [31.5775, 131.3990, 2.6, 'Aburatsu'],
-      [31.4650, 131.2280, 2.4, 'Kushima'],
-      // Kobayashi / Ebino / Takaharu
-      [31.9970, 130.9750, 3.0, 'Kobayashi Center'],
-      [32.0420, 130.8160, 2.4, 'Ebino / Iino'],
-      [31.9300, 131.0060, 2.0, 'Takaharu'],
-      // Saito & Koyu coastal plain towns
-      [32.1030, 131.3940, 2.8, 'Saito / Tsuma'],
-      [32.1260, 131.4680, 2.6, 'Takanabe'],
-      [32.0780, 131.4720, 2.4, 'Shintomi'],
-      [32.1960, 131.5220, 2.2, 'Kawaminami'],
-      [32.2560, 131.5620, 2.0, 'Tsuno'],
-      [32.0080, 131.3260, 2.2, 'Kunitomi'],
-      [31.9940, 131.2570, 2.0, 'Aya'],
-      // Mountain towns / villages (smaller dots)
-      [32.7110, 131.3070, 2.0, 'Takachiho'],
-      [32.6550, 131.3780, 1.8, 'Hinokage'],
-      [32.6680, 131.2030, 1.8, 'Gokase'],
-      [32.4560, 131.1580, 1.8, 'Shiiba'],
-      [32.5170, 131.3440, 1.8, 'Morotsuka'],
-      [32.3930, 131.3420, 1.8, 'Misato'],
-      [32.2260, 131.1520, 1.8, 'Nishimera'],
-      [32.1640, 131.4120, 1.8, 'Kijo']
-    ];
-
-    POPULATED_AREAS.forEach(([lat, lng, radius, label]) => {
-      L.circleMarker([lat, lng], {
-        pane: 'popCentersPane',
-        radius: radius,
-        color: 'rgba(255, 255, 255, 0.85)',
-        weight: 1,
-        fillColor: '#ffffff',
-        fillOpacity: 0.72
-      })
-        .bindTooltip(`<strong>${label}</strong><br/><span style="color:#cbd5e1;">Populated Area</span>`, {
-          direction: 'top',
-          offset: [0, -4],
-          className: 'church-tip'
-        })
-        .addTo(popCentersLayer);
     });
 
     // Main cities shown at default zoom (zoom 9); smaller towns/villages reveal at zoom 10+
@@ -969,7 +895,7 @@
           <div class="empty-state">
             <h2>Inspector</h2>
             <p style="margin-top:8px;">Click any <strong>glowing 3D peg</strong> to view church details, or click a <strong>city/town name</strong> to see population, growth trend, and churches per capita.</p>
-            <p style="margin-top:10px; font-size:0.78rem;">Small <strong>white dots</strong> mark populated residential/urban centers across each city and town. Municipalities with no tracked church are highlighted with a subtle red tint.</p>
+            <p style="margin-top:10px; font-size:0.78rem;">Municipalities with no tracked church are highlighted with a subtle red tint.</p>
           </div>
           <div class="footer-meta">
             <span>Loaded ${CHURCHES.length} churches</span>
@@ -1179,7 +1105,7 @@
           if (popRes.ok) popData = await popRes.json();
         } catch (_) {}
 
-        // 3. City & town borders (20% red overlay if no tracked church) + clickable labels
+        // 3. City & town borders (5% red overlay if no tracked church) + clickable labels
         const muniRes = await fetch('./data/miyazaki_municipalities.geojson');
         if (muniRes.ok) {
           const muniGeojson = await muniRes.json();
@@ -1208,7 +1134,7 @@
                 weight: 1.2,
                 dashArray: null,
                 fillColor: hasChurch ? 'transparent' : '#ef4444',
-                fillOpacity: hasChurch ? 0 : 0.20
+                fillOpacity: hasChurch ? 0 : 0.05
               };
             },
             onEachFeature: (feature, layer) => {
