@@ -284,43 +284,103 @@
       margin-top: 1px;
     }
 
-    /* Glowing Leaflet Peg Markers (anchored dead-center, zero drift) */
+    /* 3D Translucent Lite-Brite Peg Markers (anchored dead-center, zero drift) */
     .church-peg-wrapper {
       background: transparent;
       border: none;
     }
 
     .church-peg {
+      position: relative;
       width: 100%;
       height: 100%;
       border-radius: 50%;
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      border: 0.75px solid rgba(255, 255, 255, 0.35);
+    }
+
+    /* Glossy specular highlight on top-left of plastic peg */
+    .church-peg::after {
+      content: "";
+      position: absolute;
+      top: 14%;
+      left: 18%;
+      width: 34%;
+      height: 26%;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(255, 255, 255, 0.25) 60%,
+        transparent 100%
+      );
+      transform: rotate(-30deg);
+      pointer-events: none;
     }
 
     .church-peg:hover,
     .church-peg.selected {
-      transform: scale(1.5);
-      outline: 2px solid #ffffff;
+      transform: scale(1.55);
+      filter: brightness(1.2);
+      outline: 1.5px solid #ffffff;
       outline-offset: 2px;
       z-index: 1000 !important;
     }
 
+    /* Verified Active — 3D Emerald Green Plastic Peg */
     .church-peg.verified {
-      background: radial-gradient(circle at 35% 35%, #dcfce7, var(--peg-verified) 65%, #15803d);
-      box-shadow: 0 0 8px var(--peg-verified-glow), 0 0 18px rgba(34, 197, 94, 0.45);
+      background: radial-gradient(
+        circle at 35% 32%,
+        #f0fdf4 0%,
+        #86efac 20%,
+        #22c55e 52%,
+        #15803d 82%,
+        #052e16 100%
+      );
+      box-shadow:
+        inset 0 -2px 3px rgba(5, 46, 22, 0.85),
+        inset 0 1px 2px rgba(255, 255, 255, 0.7),
+        0 2px 3px rgba(0, 0, 0, 0.85),
+        0 0 8px var(--peg-verified-glow),
+        0 0 18px rgba(34, 197, 94, 0.45);
     }
 
+    /* Recently Planted/Moved — 3D Cyan Plastic Peg */
     .church-peg.recent {
-      background: radial-gradient(circle at 35% 35%, #e0ffff, var(--peg-recent) 65%, #0891b2);
-      box-shadow: 0 0 10px var(--peg-recent-glow), 0 0 22px rgba(34, 211, 238, 0.55);
+      background: radial-gradient(
+        circle at 35% 32%,
+        #ecfeff 0%,
+        #a5f3fc 20%,
+        #22d3ee 52%,
+        #0891b2 82%,
+        #083344 100%
+      );
+      box-shadow:
+        inset 0 -2px 3px rgba(8, 51, 68, 0.85),
+        inset 0 1px 2px rgba(255, 255, 255, 0.8),
+        0 2px 3px rgba(0, 0, 0, 0.85),
+        0 0 10px var(--peg-recent-glow),
+        0 0 22px rgba(34, 211, 238, 0.55);
       animation: pulse 1.8s infinite;
     }
 
+    /* Likely Active — 3D Amber Plastic Peg */
     .church-peg.likely {
-      background: radial-gradient(circle at 35% 35%, #fef3c7, var(--peg-likely) 70%, #78350f);
-      box-shadow: 0 0 7px var(--peg-likely-glow);
-      opacity: 0.9;
+      background: radial-gradient(
+        circle at 35% 32%,
+        #fffbeb 0%,
+        #fde68a 22%,
+        #d97706 58%,
+        #78350f 86%,
+        #451a03 100%
+      );
+      box-shadow:
+        inset 0 -2px 3px rgba(69, 26, 3, 0.85),
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.55),
+        0 2px 3px rgba(0, 0, 0, 0.85),
+        0 0 7px var(--peg-likely-glow);
+      opacity: 0.94;
     }
 
     /* Inspector Sidebar */
@@ -519,8 +579,8 @@
     <aside id="inspector">
       <div class="empty-state">
         <h2>Inspector</h2>
-        <p style="margin-top:8px;">Click any <strong>glowing peg</strong> to view church details, or click a <strong>city/town name</strong> to see population, growth trend, and churches per capita.</p>
-        <p style="margin-top:10px; font-size:0.78rem;">Small <strong>white dots</strong> mark populated residential/urban centers across each city and town. Zoom in to reveal all smaller towns and villages.</p>
+        <p style="margin-top:8px;">Click any <strong>glowing 3D peg</strong> to view church details, or click a <strong>city/town name</strong> to see population, growth trend, and churches per capita.</p>
+        <p style="margin-top:10px; font-size:0.78rem;">Small <strong>white dots</strong> mark populated residential/urban centers across each city and town. Municipalities with no tracked church are highlighted with a subtle red tint.</p>
       </div>
       <div class="footer-meta">
         <span id="loadStatus">Loading CSV…</span>
@@ -622,9 +682,6 @@
     // Scalable Prefecture Labels (placed off-shore to the side; shown at zoom 9 or zoomed out)
     const PREF_LABELS = [
       { ja: '宮崎県', en: 'Miyazaki Prefecture', coords: [31.95, 131.85] }
-      // Add future prefectures here with one line each:
-      // { ja: '大分県', en: 'Oita Prefecture', coords: [33.25, 132.15] },
-      // { ja: '鹿児島県', en: 'Kagoshima Prefecture', coords: [31.35, 130.05] },
     ];
 
     PREF_LABELS.forEach(pref => {
@@ -640,6 +697,7 @@
     });
 
     // Actual populated residential / urban centers across Miyazaki Prefecture
+    // (Replace this array with the output of extract_top_mesh.py for exact MLIT 500m census peaks)
     const POPULATED_AREAS = [
       // Miyazaki City clusters
       [31.9158, 131.4319, 4.5, 'Miyazaki Station / Downtown'],
@@ -715,14 +773,12 @@
       const mapEl = document.getElementById('map');
       const z = map.getZoom();
 
-      // City/town labels: show main cities at zoom 9, all towns/villages at 10+
       const showAll = z >= 10;
       document.querySelectorAll('.muni-kanji-label').forEach(el => {
         const isMain = el.dataset.isMain === 'true';
         el.style.display = (isMain || showAll) ? 'block' : 'none';
       });
 
-      // Prefecture label: show only when zoomed out to 9 or lower
       if (z <= MAX_PREF_LABEL_ZOOM) {
         mapEl.classList.remove('hide-pref-label');
       } else {
@@ -792,7 +848,6 @@
       '五ヶ瀬町': 'Gokase'
     };
 
-    // Manual center override for Nobeoka's irregular MultiPolygon
     const LABEL_OVERRIDES = {
       '延岡市': [32.582, 131.600]
     };
@@ -913,8 +968,8 @@
         aside.innerHTML = `
           <div class="empty-state">
             <h2>Inspector</h2>
-            <p style="margin-top:8px;">Click any <strong>glowing peg</strong> to view church details, or click a <strong>city/town name</strong> to see population, growth trend, and churches per capita.</p>
-            <p style="margin-top:10px; font-size:0.78rem;">Small <strong>white dots</strong> mark populated residential/urban centers across each city and town. Zoom in to reveal all smaller towns and villages.</p>
+            <p style="margin-top:8px;">Click any <strong>glowing 3D peg</strong> to view church details, or click a <strong>city/town name</strong> to see population, growth trend, and churches per capita.</p>
+            <p style="margin-top:10px; font-size:0.78rem;">Small <strong>white dots</strong> mark populated residential/urban centers across each city and town. Municipalities with no tracked church are highlighted with a subtle red tint.</p>
           </div>
           <div class="footer-meta">
             <span>Loaded ${CHURCHES.length} churches</span>
@@ -980,14 +1035,12 @@
       const popEntry = popData && popData[kanjiName] ? popData[kanjiName] : null;
       const pop = popEntry && popEntry.pop ? Number(popEntry.pop) : null;
 
-      // Count churches in this municipality from live CSV
       const cityChurches = CHURCHES.filter(c => {
         const cName = String(c.city || '').toLowerCase().trim();
         return cName && (cName.includes(enName.toLowerCase()) || enName.toLowerCase().includes(cName));
       });
       const count = cityChurches.length;
 
-      // Trend calculation (supports optional `trend: "up"|"down"` or `prev_pop` field in population.json)
       let trendHtml = '<span style="color:#94a3b8;">Trend data not yet available</span>';
       if (popEntry && popEntry.trend) {
         const isUp = popEntry.trend === 'up';
@@ -1001,7 +1054,6 @@
           : `<span style="color:#f87171; font-weight:600;">▼ Decreasing (${diff.toLocaleString()})</span>`;
       }
 
-      // "Unreached" ratio: 1 church for every X people
       let ratioHtml = '—';
       if (pop && count > 0) {
         const perChurch = Math.round(pop / count);
@@ -1062,7 +1114,7 @@
       filtered.forEach(c => {
         const sCls = statusClass(c.status);
         const isSel = c.id === selectedChurchId ? 'selected' : '';
-        const pegSize = 9;
+        const pegSize = 11;
 
         const icon = L.divIcon({
           className: 'church-peg-wrapper',
@@ -1127,7 +1179,7 @@
           if (popRes.ok) popData = await popRes.json();
         } catch (_) {}
 
-        // 3. City & town borders + clickable Japanese/English/population labels (NO dot attached)
+        // 3. City & town borders (20% red overlay if no tracked church) + clickable labels
         const muniRes = await fetch('./data/miyazaki_municipalities.geojson');
         if (muniRes.ok) {
           const muniGeojson = await muniRes.json();
@@ -1143,20 +1195,20 @@
           L.geoJSON(muniGeojson, {
             style: feature => {
               const p = feature.properties || {};
-              const rawName = String(
-                p.N03_004 || p.N03_003 || p.nam || p.name || p.name_en || p.city || ''
-              ).toLowerCase().trim();
+              const kanjiName =
+                p.N03_004 || p.N03_003 || p.nam || p.name || p.name_en || p.city || '';
+              const enName = (MUNI_EN[kanjiName] || kanjiName).toLowerCase().trim();
 
               const hasChurch = [...citiesWithChurches].some(
-                city => rawName && (rawName.includes(city) || city.includes(rawName))
+                city => enName && (enName.includes(city) || city.includes(enName))
               );
 
               return {
                 color: '#cbd5e1',
                 weight: 1.2,
                 dashArray: null,
-                fillColor: hasChurch ? 'transparent' : '#000000',
-                fillOpacity: hasChurch ? 0 : 0.25
+                fillColor: hasChurch ? 'transparent' : '#ef4444',
+                fillOpacity: hasChurch ? 0 : 0.20
               };
             },
             onEachFeature: (feature, layer) => {
@@ -1279,7 +1331,7 @@
       URL.revokeObjectURL(url);
     });
 
-    // Load CSV first so CHURCHES is populated before municipality checks run
+    // Load CSV first so CHURCHES is populated before municipality red-fill check runs
     loadChurchesFromCSV().then(() => {
       loadOptionalGeoJSON();
     });
