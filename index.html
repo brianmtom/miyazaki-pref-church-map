@@ -171,6 +171,7 @@
     .dot.verified { background: var(--peg-verified); box-shadow: 0 0 8px var(--peg-verified-glow); }
     .dot.recent { background: var(--peg-recent); box-shadow: 0 0 8px var(--peg-recent-glow); animation: pulse 1.8s infinite; }
     .dot.likely { background: var(--peg-likely); box-shadow: 0 0 6px var(--peg-likely-glow); }
+    .dot.pop-center { background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 6px rgba(255, 255, 255, 0.75); width: 7px; height: 7px; }
 
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
@@ -209,60 +210,77 @@
       stroke-opacity: 1 !important;
     }
 
-    /* City / Town Dot + Bilingual Name + Population Marker (Toggleable) */
-    .muni-city-marker {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transform: translate(-50%, -6px);
-      pointer-events: auto;
-      cursor: pointer;
-    }
-
-    .muni-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #f8fafc;
-      border: 1.5px solid #0f172a;
-      box-shadow: 0 0 6px rgba(248, 250, 252, 0.75);
-      margin-bottom: 3px;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .muni-city-marker:hover .muni-dot {
-      transform: scale(1.45);
-      background: var(--accent-pink);
-      box-shadow: 0 0 8px rgba(255, 110, 199, 0.9);
-    }
-
-    .muni-text-wrap {
-      text-align: center;
+    /* Prefecture label placed to the side of Miyazaki (off the east coast over the sea) */
+    .pref-label {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      color: #4ade80;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 8px rgba(74, 222, 128, 0.55), 0 0 4px #000;
+      pointer-events: none;
       white-space: nowrap;
-      line-height: 1.15;
-      text-shadow: 0 0 4px #000, 0 0 8px #000;
+      text-align: center;
+      line-height: 1.25;
+      opacity: 1;
+      transition: opacity 0.2s ease;
     }
 
-    .muni-ja {
+    .pref-en-sublabel {
       display: block;
       font-size: 11px;
-      font-weight: 700;
-      color: #f8fafc;
+      font-weight: 500;
+      color: #cbd5e1;
+      letter-spacing: 0.04em;
     }
 
-    .muni-en {
+    /* Hide prefecture label when zoomed in past zoom 9 */
+    #map.hide-pref-label .pref-label {
+      opacity: 0 !important;
+    }
+
+    /* Clean centered Japanese kanji + English + Pink Population labels (no dot attached) */
+    .muni-kanji-label {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      color: #f8fafc !important;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 4px #000, 0 0 8px #000;
+      pointer-events: auto;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+      line-height: 1.15;
+      opacity: 1 !important;
+      z-index: 650 !important;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease;
+    }
+
+    .muni-kanji-label:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .muni-en-sublabel {
       display: block;
       font-size: 9px;
       font-weight: 500;
       color: #cbd5e1;
+      letter-spacing: 0.03em;
     }
 
-    .muni-pop {
+    .muni-pop-sublabel {
       display: block;
       font-size: 8px;
       font-weight: 500;
       color: var(--accent-pink);
-      text-shadow: 0 0 5px rgba(255, 110, 199, 0.7);
+      text-shadow: 0 0 5px rgba(255, 110, 199, 0.7), 0 0 10px rgba(255, 110, 199, 0.45);
+      letter-spacing: 0.02em;
       margin-top: 1px;
     }
 
@@ -490,6 +508,7 @@
       <span class="legend-item"><i class="dot verified"></i> Verified Active (<span id="countVerified">0</span>)</span>
       <span class="legend-item"><i class="dot recent"></i> Recently Planted/Moved (<span id="countRecent">0</span>)</span>
       <span class="legend-item"><i class="dot likely"></i> Likely Active (<span id="countLikely">0</span>)</span>
+      <span class="legend-item"><i class="dot pop-center"></i> Populated Area</span>
       <span class="legend-item" style="color: var(--text-main);">Total: <strong id="countTotal">0</strong></span>
     </div>
   </div>
@@ -500,8 +519,8 @@
     <aside id="inspector">
       <div class="empty-state">
         <h2>Inspector</h2>
-        <p style="margin-top:8px;">Click any <strong>glowing peg</strong> to view church details, or click a <strong>city/town dot</strong> to see population, growth trend, and churches per capita.</p>
-        <p style="margin-top:10px; font-size:0.78rem;">Zoom in to reveal all smaller towns and villages across Miyazaki Prefecture.</p>
+        <p style="margin-top:8px;">Click any <strong>glowing peg</strong> to view church details, or click a <strong>city/town name</strong> to see population, growth trend, and churches per capita.</p>
+        <p style="margin-top:10px; font-size:0.78rem;">Small <strong>white dots</strong> mark populated residential/urban centers across each city and town. Zoom in to reveal all smaller towns and villages.</p>
       </div>
       <div class="footer-meta">
         <span id="loadStatus">Loading CSV…</span>
@@ -532,7 +551,7 @@
     }).addTo(map);
 
     // Custom panes for crisp layering:
-    // tiles (200) < relief (250) < municipalities (400) < liteBriteGridPane (450) < prefBorderPane (500) < markers/pegs (600) < tooltipPane (650)
+    // tiles (200) < relief (250) < municipalities (400) < liteBriteGridPane (450) < prefBorderPane (500) < popCentersPane (540) < markers/pegs (600) < tooltipPane (650)
     map.createPane('reliefPane');
     map.getPane('reliefPane').style.zIndex = 250;
     map.getPane('reliefPane').style.pointerEvents = 'none';
@@ -544,6 +563,9 @@
     map.createPane('prefBorderPane');
     map.getPane('prefBorderPane').style.zIndex = 500;
     map.getPane('prefBorderPane').style.pointerEvents = 'none';
+
+    map.createPane('popCentersPane');
+    map.getPane('popCentersPane').style.zIndex = 540;
 
     // Tightly packed, map-fixed Lite-Brite dot grid
     const LiteBriteGrid = L.GridLayer.extend({
@@ -584,30 +606,132 @@
 
     const pegsLayer = L.layerGroup().addTo(map);
     const bordersLayer = L.layerGroup().addTo(map);
-    // Toggleable layer for city/town dots + Japanese/English names + population (starts ON)
+    // Separate toggleable layers (both start ON)
     const cityLabelsLayer = L.layerGroup().addTo(map);
+    const popCentersLayer = L.layerGroup().addTo(map);
 
     L.control.layers(null, {
       'City/Town Names & Population': cityLabelsLayer,
+      'Population Centers (White Dots)': popCentersLayer,
       'Mountain Relief (Hillshade)': reliefLayer
     }, {
       position: 'topright',
       collapsed: false
     }).addTo(map);
 
+    // Scalable Prefecture Labels (placed off-shore to the side; shown at zoom 9 or zoomed out)
+    const PREF_LABELS = [
+      { ja: '宮崎県', en: 'Miyazaki Prefecture', coords: [31.95, 131.85] }
+      // Add future prefectures here with one line each:
+      // { ja: '大分県', en: 'Oita Prefecture', coords: [33.25, 132.15] },
+      // { ja: '鹿児島県', en: 'Kagoshima Prefecture', coords: [31.35, 130.05] },
+    ];
+
+    PREF_LABELS.forEach(pref => {
+      L.marker(pref.coords, {
+        interactive: false,
+        pane: 'tooltipPane',
+        icon: L.divIcon({
+          className: 'pref-label',
+          html: `<div>${pref.ja}<span class="pref-en-sublabel">${pref.en}</span></div>`,
+          iconSize: [0, 0]
+        })
+      }).addTo(map);
+    });
+
+    // Actual populated residential / urban centers across Miyazaki Prefecture
+    const POPULATED_AREAS = [
+      // Miyazaki City clusters
+      [31.9158, 131.4319, 4.5, 'Miyazaki Station / Downtown'],
+      [31.8942, 131.4227, 4.0, 'Minami-Miyazaki / Oyodo'],
+      [31.8601, 131.4146, 3.2, 'Kiyotake / Kano'],
+      [31.8427, 131.4169, 2.8, 'Gakuen-Kibanadai'],
+      [31.9885, 131.4660, 3.2, 'Sadowara / Hirose'],
+      [31.9110, 131.3870, 3.0, 'Otsuka / Ikime'],
+      [31.7975, 131.4680, 2.5, 'Aoshima'],
+      // Miyakonojo clusters
+      [31.7200, 131.0620, 4.0, 'Miyakonojo Center'],
+      [31.7375, 131.0745, 3.0, 'Nishi-Miyakonojo / Takagi'],
+      [31.7320, 131.1160, 2.6, 'Mimata'],
+      // Nobeoka clusters
+      [32.5820, 131.6650, 3.8, 'Nobeoka Station / Downtown'],
+      [32.5565, 131.6730, 2.8, 'Minami-Nobeoka'],
+      [32.6950, 131.8010, 2.0, 'Kitaura'],
+      // Hyuga / Kadogawa
+      [32.4240, 131.6240, 3.2, 'Hyugashi Station / Center'],
+      [32.4730, 131.6560, 2.4, 'Kadogawa'],
+      // Nichinan / Kushima
+      [31.6005, 131.3705, 3.0, 'Nichinan / Agata'],
+      [31.5775, 131.3990, 2.6, 'Aburatsu'],
+      [31.4650, 131.2280, 2.4, 'Kushima'],
+      // Kobayashi / Ebino / Takaharu
+      [31.9970, 130.9750, 3.0, 'Kobayashi Center'],
+      [32.0420, 130.8160, 2.4, 'Ebino / Iino'],
+      [31.9300, 131.0060, 2.0, 'Takaharu'],
+      // Saito & Koyu coastal plain towns
+      [32.1030, 131.3940, 2.8, 'Saito / Tsuma'],
+      [32.1260, 131.4680, 2.6, 'Takanabe'],
+      [32.0780, 131.4720, 2.4, 'Shintomi'],
+      [32.1960, 131.5220, 2.2, 'Kawaminami'],
+      [32.2560, 131.5620, 2.0, 'Tsuno'],
+      [32.0080, 131.3260, 2.2, 'Kunitomi'],
+      [31.9940, 131.2570, 2.0, 'Aya'],
+      // Mountain towns / villages (smaller dots)
+      [32.7110, 131.3070, 2.0, 'Takachiho'],
+      [32.6550, 131.3780, 1.8, 'Hinokage'],
+      [32.6680, 131.2030, 1.8, 'Gokase'],
+      [32.4560, 131.1580, 1.8, 'Shiiba'],
+      [32.5170, 131.3440, 1.8, 'Morotsuka'],
+      [32.3930, 131.3420, 1.8, 'Misato'],
+      [32.2260, 131.1520, 1.8, 'Nishimera'],
+      [32.1640, 131.4120, 1.8, 'Kijo']
+    ];
+
+    POPULATED_AREAS.forEach(([lat, lng, radius, label]) => {
+      L.circleMarker([lat, lng], {
+        pane: 'popCentersPane',
+        radius: radius,
+        color: 'rgba(255, 255, 255, 0.85)',
+        weight: 1,
+        fillColor: '#ffffff',
+        fillOpacity: 0.72
+      })
+        .bindTooltip(`<strong>${label}</strong><br/><span style="color:#cbd5e1;">Populated Area</span>`, {
+          direction: 'top',
+          offset: [0, -4],
+          className: 'church-tip'
+        })
+        .addTo(popCentersLayer);
+    });
+
     // Main cities shown at default zoom (zoom 9); smaller towns/villages reveal at zoom 10+
     const MAIN_CITIES = new Set([
       '宮崎市', '都城市', '延岡市', '日南市', '小林市', '日向市', '串間市', '西都市', 'えびの市'
     ]);
 
-    function updateCityDotVisibility() {
-      const showAll = map.getZoom() >= 10;
-      document.querySelectorAll('.muni-city-marker').forEach(el => {
+    const MAX_PREF_LABEL_ZOOM = 9;
+
+    function updateLabelVisibility() {
+      const mapEl = document.getElementById('map');
+      const z = map.getZoom();
+
+      // City/town labels: show main cities at zoom 9, all towns/villages at 10+
+      const showAll = z >= 10;
+      document.querySelectorAll('.muni-kanji-label').forEach(el => {
         const isMain = el.dataset.isMain === 'true';
-        el.style.display = (isMain || showAll) ? 'flex' : 'none';
+        el.style.display = (isMain || showAll) ? 'block' : 'none';
       });
+
+      // Prefecture label: show only when zoomed out to 9 or lower
+      if (z <= MAX_PREF_LABEL_ZOOM) {
+        mapEl.classList.remove('hide-pref-label');
+      } else {
+        mapEl.classList.add('hide-pref-label');
+      }
     }
-    map.on('zoomend', updateCityDotVisibility);
+
+    map.on('zoomend', updateLabelVisibility);
+    updateLabelVisibility();
 
     const CITY_VIEWS = {
       'ALL': { center: [32.02, 131.38], zoom: 9 },
@@ -666,6 +790,11 @@
       '高千穂町': 'Takachiho',
       '日之影町': 'Hinokage',
       '五ヶ瀬町': 'Gokase'
+    };
+
+    // Manual center override for Nobeoka's irregular MultiPolygon
+    const LABEL_OVERRIDES = {
+      '延岡市': [32.582, 131.600]
     };
 
     function getCoordinates(row, idx, cityCounter) {
@@ -784,8 +913,8 @@
         aside.innerHTML = `
           <div class="empty-state">
             <h2>Inspector</h2>
-            <p style="margin-top:8px;">Click any <strong>glowing peg</strong> to view church details, or click a <strong>city/town dot</strong> to see population, growth trend, and churches per capita.</p>
-            <p style="margin-top:10px; font-size:0.78rem;">Zoom in to reveal all smaller towns and villages across Miyazaki Prefecture.</p>
+            <p style="margin-top:8px;">Click any <strong>glowing peg</strong> to view church details, or click a <strong>city/town name</strong> to see population, growth trend, and churches per capita.</p>
+            <p style="margin-top:10px; font-size:0.78rem;">Small <strong>white dots</strong> mark populated residential/urban centers across each city and town. Zoom in to reveal all smaller towns and villages.</p>
           </div>
           <div class="footer-meta">
             <span>Loaded ${CHURCHES.length} churches</span>
@@ -844,7 +973,7 @@
       `;
     }
 
-    // Right column when clicking a city/town dot
+    // Right column when clicking a city/town name label
     function showCityInspector(kanjiName) {
       const aside = document.getElementById('inspector');
       const enName = MUNI_EN[kanjiName] || kanjiName;
@@ -998,7 +1127,7 @@
           if (popRes.ok) popData = await popRes.json();
         } catch (_) {}
 
-        // 3. City & town borders + clickable city dots in toggleable cityLabelsLayer
+        // 3. City & town borders + clickable Japanese/English/population labels (NO dot attached)
         const muniRes = await fetch('./data/miyazaki_municipalities.geojson');
         if (muniRes.ok) {
           const muniGeojson = await muniRes.json();
@@ -1051,32 +1180,29 @@
                   : '';
                 const isMain = MAIN_CITIES.has(kanjiName);
 
-                const center = layer.getBounds().getCenter();
-                const dotMarker = L.marker(center, {
+                const center = LABEL_OVERRIDES[kanjiName] || layer.getBounds().getCenter();
+                const labelMarker = L.marker(center, {
                   pane: 'tooltipPane',
                   icon: L.divIcon({
                     className: '',
                     html: `
-                      <div class="muni-city-marker" data-is-main="${isMain}">
-                        <span class="muni-dot"></span>
-                        <div class="muni-text-wrap">
-                          <span class="muni-ja">${kanjiName}</span>
-                          ${enName ? `<span class="muni-en">${enName}</span>` : ''}
-                          ${popText ? `<span class="muni-pop">${popText}</span>` : ''}
-                        </div>
+                      <div class="muni-kanji-label" data-is-main="${isMain}">
+                        ${kanjiName}
+                        ${enName ? `<span class="muni-en-sublabel">${enName}</span>` : ''}
+                        ${popText ? `<span class="muni-pop-sublabel">${popText}</span>` : ''}
                       </div>
                     `,
                     iconSize: [0, 0]
                   })
                 });
 
-                dotMarker.on('click', () => showCityInspector(kanjiName));
-                dotMarker.addTo(cityLabelsLayer);
+                labelMarker.on('click', () => showCityInspector(kanjiName));
+                labelMarker.addTo(cityLabelsLayer);
               }
             }
           }).addTo(bordersLayer);
 
-          updateCityDotVisibility();
+          updateLabelVisibility();
         }
       } catch (err) {
         console.error('Error loading GeoJSON borders:', err);
