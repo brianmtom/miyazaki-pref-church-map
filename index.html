@@ -26,6 +26,7 @@
       --peg-recent-glow: rgba(34, 211, 238, 0.85);
       --peg-likely: #d97706;
       --peg-likely-glow: rgba(217, 119, 6, 0.55);
+      --accent-pink: #ff6ec7;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -40,49 +41,6 @@
       overflow: hidden;
     }
 
-    
-    
-    /* Prefecture label placed to the side of Miyazaki */
-.pref-label {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #4ade80;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-shadow: 0 0 8px rgba(74, 222, 128, 0.55), 0 0 4px #000;
-  pointer-events: none;
-  white-space: nowrap;
-  text-align: center;
-  line-height: 1.25;
-  opacity: 1;
-  transition: opacity 0.2s ease;
-}
-
-.pref-en-sublabel {
-  display: block;
-  font-size: 11px;
-  font-weight: 500;
-  color: #cbd5e1;
-  letter-spacing: 0.04em;
-}
-
-/* Hide prefecture label when zoomed in past zoom 9 */
-#map.hide-pref-label .pref-label {
-  opacity: 0 !important;
-}
-    
-    /* Hide all city/town labels when zoomed out */
-    #map.hide-muni-labels .muni-kanji-label {
-      opacity: 0 !important;
-      transition: opacity 0.2s ease;
-    }
-    
-    .muni-kanji-label {
-      transition: opacity 0.2s ease;
-    }
-        
     /* Header */
     header {
       background: var(--bg-panel);
@@ -239,48 +197,72 @@
       opacity: 0.78;
     }
 
+    /* Subtle GSI hillshade mountain relief layer */
+    .relief-tile-layer {
+      filter: grayscale(100%) contrast(1.2) brightness(0.75);
+      mix-blend-mode: screen;
+    }
+
     /* Force crisp, solid prefectural border strokes above dot grid & cities */
     .leaflet-prefBorderPane-pane path {
       stroke-dasharray: none !important;
       stroke-opacity: 1 !important;
     }
 
-    /* Clean centered Japanese kanji + English + Population labels for cities & towns */
-    .muni-kanji-label {
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      color: #f8fafc !important;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-shadow: 0 0 4px #000, 0 0 8px #000;
-      pointer-events: none;
-      white-space: nowrap;
+    /* City / Town Dot + Bilingual Name + Population Marker (Toggleable) */
+    .muni-city-marker {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate(-50%, -6px);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .muni-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 1.5px solid #0f172a;
+      box-shadow: 0 0 6px rgba(248, 250, 252, 0.75);
+      margin-bottom: 3px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .muni-city-marker:hover .muni-dot {
+      transform: scale(1.45);
+      background: var(--accent-pink);
+      box-shadow: 0 0 8px rgba(255, 110, 199, 0.9);
+    }
+
+    .muni-text-wrap {
       text-align: center;
+      white-space: nowrap;
       line-height: 1.15;
-      opacity: 1 !important;
-      z-index: 650 !important;
+      text-shadow: 0 0 4px #000, 0 0 8px #000;
     }
 
-    .muni-kanji-label::before {
-      display: none;
+    .muni-ja {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f8fafc;
     }
 
-    .muni-en-sublabel {
+    .muni-en {
       display: block;
       font-size: 9px;
       font-weight: 500;
       color: #cbd5e1;
-      letter-spacing: 0.03em;
     }
 
-    .muni-pop-sublabel {
+    .muni-pop {
       display: block;
       font-size: 8px;
-      font-weight: 400;
-      color: #ff6ec7;
-      letter-spacing: 0.02em;
+      font-weight: 500;
+      color: var(--accent-pink);
+      text-shadow: 0 0 5px rgba(255, 110, 199, 0.7);
       margin-top: 1px;
     }
 
@@ -338,8 +320,8 @@
     }
 
     aside h2 {
-      font-size: 0.98rem;
-      font-weight: 600;
+      font-size: 1.05rem;
+      font-weight: 700;
       color: var(--peg-verified);
       margin-bottom: 4px;
       line-height: 1.35;
@@ -360,7 +342,7 @@
 
     .detail-row {
       margin-bottom: 10px;
-      font-size: 0.83rem;
+      font-size: 0.84rem;
       line-height: 1.45;
     }
 
@@ -382,6 +364,28 @@
       text-decoration: underline;
     }
 
+    .ratio-card {
+      padding: 12px;
+      background: rgba(255, 110, 199, 0.08);
+      border: 1px solid rgba(255, 110, 199, 0.35);
+      border-radius: 8px;
+      margin-top: 6px;
+    }
+
+    .ratio-card-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-pink);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .ratio-card-value {
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
     .empty-state {
       color: var(--text-muted);
       font-size: 0.85rem;
@@ -400,7 +404,8 @@
     }
 
     /* Leaflet Dark UI Overrides */
-    .leaflet-control-zoom a {
+    .leaflet-control-zoom a,
+    .leaflet-control-layers {
       background: #1e293b !important;
       color: var(--text-main) !important;
       border-color: var(--border) !important;
@@ -408,6 +413,20 @@
 
     .leaflet-control-zoom a:hover {
       background: #283548 !important;
+    }
+
+    .leaflet-control-layers-expanded {
+      padding: 8px 12px !important;
+      font-size: 0.8rem !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    .leaflet-control-layers label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 4px 0;
+      cursor: pointer;
     }
 
     .leaflet-control-attribution {
@@ -420,33 +439,6 @@
       color: #cbd5e1 !important;
     }
 
-    /* Dark-mode styling for the Relief layer toggle */
-    .leaflet-control-layers {
-      background: #1e293b !important;
-      color: var(--text-main) !important;
-      border: 1px solid var(--border) !important;
-      border-radius: 6px !important;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
-      font-size: 0.8rem;
-    }
-
-    .leaflet-control-layers-expanded {
-      padding: 8px 12px !important;
-    }
-
-    .leaflet-control-layers label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-
-    /* Blend the hillshade softly into the dark slate basemap */
-    .relief-tile-layer {
-      mix-blend-mode: screen;
-      filter: invert(100%);
-    }
-    
     .leaflet-tooltip.church-tip {
       background: #111827;
       color: #f1f5f9;
@@ -507,9 +499,9 @@
 
     <aside id="inspector">
       <div class="empty-state">
-        <h2>Congregation Inspector</h2>
-        <p style="margin-top:8px;">Click any glowing peg on the map to inspect its denomination, street address, service times, website, and verification notes.</p>
-        <p style="margin-top:10px; font-size:0.78rem;">Zoom in to street level in Miyazaki City, Nobeoka, or Miyakonojo to see exact stations and neighborhoods.</p>
+        <h2>Inspector</h2>
+        <p style="margin-top:8px;">Click any <strong>glowing peg</strong> to view church details, or click a <strong>city/town dot</strong> to see population, growth trend, and churches per capita.</p>
+        <p style="margin-top:10px; font-size:0.78rem;">Zoom in to reveal all smaller towns and villages across Miyazaki Prefecture.</p>
       </div>
       <div class="footer-meta">
         <span id="loadStatus">Loading CSV…</span>
@@ -526,49 +518,12 @@
 
   <script>
     const map = L.map('map', {
-      center: [32.02, 131.32],
+      center: [32.02, 131.38],
       zoom: 9,
       minZoom: 7,
       maxZoom: 18
     });
 
-// Add Miyazaki Prefecture label off to the east coast (over the sea)
-L.marker([31.95, 131.85], {
-  interactive: false,
-  pane: 'tooltipPane',
-  icon: L.divIcon({
-    className: 'pref-label',
-    html: '<div>宮崎県<span class="pref-en-sublabel">Miyazaki Prefecture</span></div>',
-    iconSize: [0, 0]
-  })
-}).addTo(map);
-    
-    // Toggle municipality labels based on zoom level
-const MIN_LABEL_ZOOM = 9; // City/town labels show at 10+
-const MAX_PREF_LABEL_ZOOM = 9; // Prefecture label shows at 9 or zoomed out
-
-function updateLabelVisibility() {
-  const mapEl = document.getElementById('map');
-  const z = map.getZoom();
-
-  // City/town labels
-  if (z >= MIN_LABEL_ZOOM) {
-    mapEl.classList.remove('hide-muni-labels');
-  } else {
-    mapEl.classList.add('hide-muni-labels');
-  }
-
-  // Prefecture label
-  if (z <= MAX_PREF_LABEL_ZOOM) {
-    mapEl.classList.remove('hide-pref-label');
-  } else {
-    mapEl.classList.add('hide-pref-label');
-  }
-}
-
-map.on('zoomend', updateLabelVisibility);
-updateLabelVisibility(); // Run once on initial load
-    
     // CARTO dark no-labels basemap
     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png?key=cb1_5sjx_1_3896c502454219c0a1739223', {
       maxZoom: 19,
@@ -576,45 +531,12 @@ updateLabelVisibility(); // Run once on initial load
       attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
     }).addTo(map);
 
-    // Create a dedicated pane for the relief layer (sits above basemap, below borders & pegs)
+    // Custom panes for crisp layering:
+    // tiles (200) < relief (250) < municipalities (400) < liteBriteGridPane (450) < prefBorderPane (500) < markers/pegs (600) < tooltipPane (650)
     map.createPane('reliefPane');
     map.getPane('reliefPane').style.zIndex = 250;
     map.getPane('reliefPane').style.pointerEvents = 'none';
 
-    // GSI Japan Shaded Relief (Hillshade) — NOT added to map by default so it starts OFF
-    const reliefLayer = L.tileLayer(
-      'https://cyberjapandata.gsi.go.jp/xyz/hillshademap/{z}/{x}/{y}.png',
-      {
-        pane: 'reliefPane',
-        className: 'relief-tile-layer',
-        maxZoom: 16,
-        opacity: 0.35,
-        attribution: '&copy; <a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院 (GSI)</a>'
-      }
-    ).addTo(map);
-
-    // Optional: color-coded elevation layer (green plains -> brown mountains)
-    const elevationLayer = L.tileLayer(
-      'https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png',
-      {
-        pane: 'reliefPane',
-        maxZoom: 15,
-        opacity: 0.38,
-        attribution: '&copy; <a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院 (GSI)</a>'
-      }
-    ).addTo(map);
-
-    // Add toggle control in the top-right corner of the map
-    L.control.layers(null, {
-      'Mountain Relief (Hillshade)': reliefLayer,
-      'Color Elevation (Plains vs. Peaks)': elevationLayer
-    }, {
-      position: 'topright',
-      collapsed: false // keeps the checkboxes visible without needing to hover
-    }).addTo(map);
-    
-    // Custom panes for crisp layering:
-    // tiles (200) < municipalities (400) < liteBriteGridPane (450) < prefBorderPane (500) < markers/pegs (600) < tooltipPane (650)
     map.createPane('liteBriteGridPane');
     map.getPane('liteBriteGridPane').style.zIndex = 450;
     map.getPane('liteBriteGridPane').style.pointerEvents = 'none';
@@ -623,7 +545,7 @@ updateLabelVisibility(); // Run once on initial load
     map.getPane('prefBorderPane').style.zIndex = 500;
     map.getPane('prefBorderPane').style.pointerEvents = 'none';
 
-    // Tightly packed, map-fixed Lite-Brite dot grid (subtle sheen on dark slate)
+    // Tightly packed, map-fixed Lite-Brite dot grid
     const LiteBriteGrid = L.GridLayer.extend({
       createTile: function () {
         const tile = document.createElement('canvas');
@@ -646,14 +568,49 @@ updateLabelVisibility(); // Run once on initial load
         return tile;
       }
     });
-
     new LiteBriteGrid({ pane: 'liteBriteGridPane' }).addTo(map);
+
+    // Subtle GSI Mountain Relief (Hillshade) — color elevation removed
+    const reliefLayer = L.tileLayer(
+      'https://cyberjapandata.gsi.go.jp/xyz/hillshademap/{z}/{x}/{y}.png',
+      {
+        pane: 'reliefPane',
+        className: 'relief-tile-layer',
+        maxZoom: 16,
+        opacity: 0.35,
+        attribution: '&copy; <a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院 (GSI)</a>'
+      }
+    );
 
     const pegsLayer = L.layerGroup().addTo(map);
     const bordersLayer = L.layerGroup().addTo(map);
+    // Toggleable layer for city/town dots + Japanese/English names + population (starts ON)
+    const cityLabelsLayer = L.layerGroup().addTo(map);
+
+    L.control.layers(null, {
+      'City/Town Names & Population': cityLabelsLayer,
+      'Mountain Relief (Hillshade)': reliefLayer
+    }, {
+      position: 'topright',
+      collapsed: false
+    }).addTo(map);
+
+    // Main cities shown at default zoom (zoom 9); smaller towns/villages reveal at zoom 10+
+    const MAIN_CITIES = new Set([
+      '宮崎市', '都城市', '延岡市', '日南市', '小林市', '日向市', '串間市', '西都市', 'えびの市'
+    ]);
+
+    function updateCityDotVisibility() {
+      const showAll = map.getZoom() >= 10;
+      document.querySelectorAll('.muni-city-marker').forEach(el => {
+        const isMain = el.dataset.isMain === 'true';
+        el.style.display = (isMain || showAll) ? 'flex' : 'none';
+      });
+    }
+    map.on('zoomend', updateCityDotVisibility);
 
     const CITY_VIEWS = {
-      'ALL': { center: [32.02, 131.32], zoom: 9 },
+      'ALL': { center: [32.02, 131.38], zoom: 9 },
       'Kyushu': { center: [32.65, 130.95], zoom: 8 },
       'Miyazaki': { center: [31.91, 131.42], zoom: 12 },
       'Nobeoka': { center: [32.58, 131.66], zoom: 12 },
@@ -711,11 +668,6 @@ updateLabelVisibility(); // Run once on initial load
       '五ヶ瀬町': 'Gokase'
     };
 
-    // Manual center overrides for irregular / MultiPolygon municipalities
-    const LABEL_OVERRIDES = {
-      '延岡市': [32.582, 131.600]
-    };
-
     function getCoordinates(row, idx, cityCounter) {
       const rawLat = parseFloat(row['Latitude'] || row['Lat'] || '');
       const rawLng = parseFloat(row['Longitude'] || row['Lng'] || row['Lon'] || '');
@@ -738,6 +690,7 @@ updateLabelVisibility(); // Run once on initial load
     }
 
     let CHURCHES = [];
+    let popData = {};
     let selectedChurchId = null;
 
     function parseCSV(text) {
@@ -824,14 +777,15 @@ updateLabelVisibility(); // Run once on initial load
         cities.map(city => `<option value="${city}">${city}</option>`).join('');
     }
 
+    // Right column when clicking a church peg (NO municipality info included)
     function renderInspector(church) {
       const aside = document.getElementById('inspector');
       if (!church) {
         aside.innerHTML = `
           <div class="empty-state">
-            <h2>Congregation Inspector</h2>
-            <p style="margin-top:8px;">Click any glowing peg on the map to inspect its denomination, street address, service times, website, and verification notes.</p>
-            <p style="margin-top:10px; font-size:0.78rem;">Zoom in to street level in Miyazaki City, Nobeoka, or Miyakonojo to see exact stations and neighborhoods.</p>
+            <h2>Inspector</h2>
+            <p style="margin-top:8px;">Click any <strong>glowing peg</strong> to view church details, or click a <strong>city/town dot</strong> to see population, growth trend, and churches per capita.</p>
+            <p style="margin-top:10px; font-size:0.78rem;">Zoom in to reveal all smaller towns and villages across Miyazaki Prefecture.</p>
           </div>
           <div class="footer-meta">
             <span>Loaded ${CHURCHES.length} churches</span>
@@ -857,10 +811,6 @@ updateLabelVisibility(); // Run once on initial load
           <div class="detail-row" style="margin-top:12px;">
             <div class="detail-label">Denomination / Affiliation</div>
             <div>${church.denomination}</div>
-          </div>
-          <div class="detail-row">
-            <div class="detail-label">Municipality</div>
-            <div>${church.city}, ${church.prefecture} (${church.postal})</div>
           </div>
           <div class="detail-row">
             <div class="detail-label">Street Address</div>
@@ -894,6 +844,80 @@ updateLabelVisibility(); // Run once on initial load
       `;
     }
 
+    // Right column when clicking a city/town dot
+    function showCityInspector(kanjiName) {
+      const aside = document.getElementById('inspector');
+      const enName = MUNI_EN[kanjiName] || kanjiName;
+      const popEntry = popData && popData[kanjiName] ? popData[kanjiName] : null;
+      const pop = popEntry && popEntry.pop ? Number(popEntry.pop) : null;
+
+      // Count churches in this municipality from live CSV
+      const cityChurches = CHURCHES.filter(c => {
+        const cName = String(c.city || '').toLowerCase().trim();
+        return cName && (cName.includes(enName.toLowerCase()) || enName.toLowerCase().includes(cName));
+      });
+      const count = cityChurches.length;
+
+      // Trend calculation (supports optional `trend: "up"|"down"` or `prev_pop` field in population.json)
+      let trendHtml = '<span style="color:#94a3b8;">Trend data not yet available</span>';
+      if (popEntry && popEntry.trend) {
+        const isUp = popEntry.trend === 'up';
+        trendHtml = isUp
+          ? '<span style="color:#4ade80; font-weight:600;">▲ Increasing</span>'
+          : '<span style="color:#f87171; font-weight:600;">▼ Decreasing</span>';
+      } else if (popEntry && popEntry.prev_pop && pop) {
+        const diff = pop - Number(popEntry.prev_pop);
+        trendHtml = diff >= 0
+          ? `<span style="color:#4ade80; font-weight:600;">▲ Increasing (+${diff.toLocaleString()})</span>`
+          : `<span style="color:#f87171; font-weight:600;">▼ Decreasing (${diff.toLocaleString()})</span>`;
+      }
+
+      // "Unreached" ratio: 1 church for every X people
+      let ratioHtml = '—';
+      if (pop && count > 0) {
+        const perChurch = Math.round(pop / count);
+        ratioHtml = `1 church for every <strong>${perChurch.toLocaleString()}</strong> people`;
+      } else if (pop && count === 0) {
+        ratioHtml = `<span style="color:#f87171; font-weight:600;">0 churches</span> (${pop.toLocaleString()} people with no tracked church)`;
+      }
+
+      selectedChurchId = null;
+      renderPegs();
+
+      aside.innerHTML = `
+        <div>
+          <div style="margin-bottom: 14px;">
+            <h2 style="color:#f8fafc; margin-bottom:2px;">${kanjiName}</h2>
+            <div style="color:#94a3b8; font-size:0.86rem;">${enName}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label">Population</div>
+            <div style="font-size:1.05rem; font-weight:600;">${pop ? pop.toLocaleString() : 'Unknown'}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label">Population Trend</div>
+            <div>${trendHtml}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label">Tracked Churches</div>
+            <div>${count}</div>
+          </div>
+
+          <div class="ratio-card">
+            <div class="ratio-card-label">Church-to-Population Ratio</div>
+            <div class="ratio-card-value">${ratioHtml}</div>
+          </div>
+        </div>
+        <div class="footer-meta">
+          <span>Municipality View</span>
+          <span>Live CSV Sync</span>
+        </div>
+      `;
+    }
+
     function renderPegs() {
       const filtered = getFiltered();
       const activeCity = document.getElementById('cityFilter').value;
@@ -919,7 +943,7 @@ updateLabelVisibility(); // Run once on initial load
         });
 
         const marker = L.marker([c.lat, c.lng], { icon })
-          .bindTooltip(`<strong>${c.name}</strong><br/>${c.city} · ${c.status}`, {
+          .bindTooltip(`<strong>${c.name}</strong><br/>${c.status}`, {
             direction: 'top',
             offset: [0, -8],
             className: 'church-tip'
@@ -938,7 +962,7 @@ updateLabelVisibility(); // Run once on initial load
 
     async function loadOptionalGeoJSON() {
       try {
-        // 1. Kyushu prefecture borders (solid, bright, above grid & municipalities)
+        // 1. Kyushu prefecture borders
         const res = await fetch('./data/kyushu_prefectures.geojson');
         if (res.ok) {
           const geojson = await res.json();
@@ -968,23 +992,24 @@ updateLabelVisibility(); // Run once on initial load
           }).addTo(bordersLayer);
         }
 
-        // 2. Fetch auto-updated population data (fails gracefully if file isn't added yet)
-        let popData = {};
+        // 2. Fetch auto-updated population data
         try {
           const popRes = await fetch('./data/population.json?v=' + Date.now());
           if (popRes.ok) popData = await popRes.json();
         } catch (_) {}
 
-        // 3. City & town borders (solid, lighter lines; black fill if no churches; centered kanji + English + population labels)
+        // 3. City & town borders + clickable city dots in toggleable cityLabelsLayer
         const muniRes = await fetch('./data/miyazaki_municipalities.geojson');
         if (muniRes.ok) {
           const muniGeojson = await muniRes.json();
 
           const citiesWithChurches = new Set(
-            (typeof CHURCHES !== 'undefined' ? CHURCHES : [])
-              .map(c => String(c.city || c.City || '').toLowerCase().trim())
+            CHURCHES
+              .map(c => String(c.city || '').toLowerCase().trim())
               .filter(Boolean)
           );
+
+          cityLabelsLayer.clearLayers();
 
           L.geoJSON(muniGeojson, {
             style: feature => {
@@ -1024,26 +1049,34 @@ updateLabelVisibility(); // Run once on initial load
                 const popText = popEntry && popEntry.pop
                   ? `Pop. ${Number(popEntry.pop).toLocaleString()}`
                   : '';
+                const isMain = MAIN_CITIES.has(kanjiName);
 
-                const html = [
-                  kanjiName,
-                  enName ? `<span class="muni-en-sublabel">${enName}</span>` : '',
-                  popText ? `<span class="muni-pop-sublabel">${popText}</span>` : ''
-                ].join('');
-
-                const center = LABEL_OVERRIDES[kanjiName] || layer.getBounds().getCenter();
-                L.marker(center, {
-                  interactive: false,
+                const center = layer.getBounds().getCenter();
+                const dotMarker = L.marker(center, {
                   pane: 'tooltipPane',
                   icon: L.divIcon({
-                    className: 'muni-kanji-label',
-                    html: `<div>${html}</div>`,
+                    className: '',
+                    html: `
+                      <div class="muni-city-marker" data-is-main="${isMain}">
+                        <span class="muni-dot"></span>
+                        <div class="muni-text-wrap">
+                          <span class="muni-ja">${kanjiName}</span>
+                          ${enName ? `<span class="muni-en">${enName}</span>` : ''}
+                          ${popText ? `<span class="muni-pop">${popText}</span>` : ''}
+                        </div>
+                      </div>
+                    `,
                     iconSize: [0, 0]
                   })
-                }).addTo(bordersLayer);
+                });
+
+                dotMarker.on('click', () => showCityInspector(kanjiName));
+                dotMarker.addTo(cityLabelsLayer);
               }
             }
           }).addTo(bordersLayer);
+
+          updateCityDotVisibility();
         }
       } catch (err) {
         console.error('Error loading GeoJSON borders:', err);
@@ -1120,7 +1153,7 @@ updateLabelVisibility(); // Run once on initial load
       URL.revokeObjectURL(url);
     });
 
-    // Load CSV first so CHURCHES is populated before municipality fill check runs
+    // Load CSV first so CHURCHES is populated before municipality checks run
     loadChurchesFromCSV().then(() => {
       loadOptionalGeoJSON();
     });
