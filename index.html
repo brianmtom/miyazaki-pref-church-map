@@ -146,6 +146,16 @@
       color: var(--peg-verified);
     }
 
+    .breadcrumbs select {
+      background: #1e293b;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
     .legend {
       display: flex;
       align-items: center;
@@ -542,9 +552,6 @@
     </div>
     <div class="controls">
       <input type="text" id="searchInput" placeholder="Search name, denom, city..." />
-      <select id="cityFilter">
-        <option value="ALL">All Cities &amp; Towns</option>
-      </select>
       <select id="statusFilter">
         <option value="ALL">All Statuses</option>
         <option value="Verified Active">Verified Active</option>
@@ -561,7 +568,9 @@
       <span>/</span>
       <button id="crumbMiyazaki" class="current">Miyazaki Prefecture</button>
       <span>/</span>
-      <span id="crumbCity">All Municipalities</span>
+      <select id="cityFilter" aria-label="All Cities and Towns">
+        <option value="ALL">All Cities &amp; Towns</option>
+      </select>
     </div>
     <div class="legend">
       <span class="legend-item"><i class="dot verified"></i> Verified Active (<span id="countVerified">0</span>)</span>
@@ -577,7 +586,7 @@
     <aside id="inspector">
       <div class="empty-state">
         <h2>Inspector</h2>
-        <p style="margin-top:8px;">Click any <strong>glowing 3D peg</strong> to view church details, or click a <strong>city/town name</strong> to see population, growth trend, and churches per capita.</p>
+        <p style="margin-top:8px;">Click any <strong>glowing 3D peg</strong> to view church details, or click a <strong>city/town name</strong> to see population and churches per capita.</p>
         <p style="margin-top:10px; font-size:0.78rem;">Municipalities with no tracked church are highlighted with a subtle dark tint.</p>
       </div>
       <div class="footer-meta">
@@ -647,7 +656,7 @@
     });
     new LiteBriteGrid({ pane: 'liteBriteGridPane' }).addTo(map);
 
-    // Subtle GSI Mountain Relief (Hillshade) — color elevation removed
+    // Subtle GSI Mountain Relief (Hillshade) — ON by default
     const reliefLayer = L.tileLayer(
       'https://cyberjapandata.gsi.go.jp/xyz/hillshademap/{z}/{x}/{y}.png',
       {
@@ -657,7 +666,7 @@
         opacity: 0.35,
         attribution: '&copy; <a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院 (GSI)</a>'
       }
-    );
+    ).addTo(map);
 
     const pegsLayer = L.layerGroup().addTo(map);
     const bordersLayer = L.layerGroup().addTo(map);
@@ -887,14 +896,14 @@
         cities.map(city => `<option value="${city}">${city}</option>`).join('');
     }
 
-    // Right column when clicking a church peg (NO municipality info included)
+    // Right column when clicking a church peg (NO municipality, service times, or notes)
     function renderInspector(church) {
       const aside = document.getElementById('inspector');
       if (!church) {
         aside.innerHTML = `
           <div class="empty-state">
             <h2>Inspector</h2>
-            <p style="margin-top:8px;">Click any <strong>glowing 3D peg</strong> to view church details, or click a <strong>city/town name</strong> to see population, growth trend, and churches per capita.</p>
+            <p style="margin-top:8px;">Click any <strong>glowing 3D peg</strong> to view church details, or click a <strong>city/town name</strong> to see population and churches per capita.</p>
             <p style="margin-top:10px; font-size:0.78rem;">Municipalities with no tracked church are highlighted with a subtle dark tint.</p>
           </div>
           <div class="footer-meta">
@@ -931,20 +940,12 @@
             <div><a href="https://www.google.com/maps/search/?api=1&query=${gmapsQuery}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>
           </div>
           <div class="detail-row">
-            <div class="detail-label">Service Times</div>
-            <div>${church.services}</div>
-          </div>
-          <div class="detail-row">
             <div class="detail-label">Website</div>
             <div>${webHtml}</div>
           </div>
           <div class="detail-row">
             <div class="detail-label">Social Media</div>
             <div>${socialHtml}</div>
-          </div>
-          <div class="detail-row">
-            <div class="detail-label">Notes</div>
-            <div>${church.notes || '—'}</div>
           </div>
         </div>
         <div class="footer-meta">
@@ -954,7 +955,7 @@
       `;
     }
 
-    // Right column when clicking a city/town name label
+    // Right column when clicking a city/town name label (NO pop trend info)
     function showCityInspector(kanjiName) {
       const aside = document.getElementById('inspector');
       const enName = MUNI_EN[kanjiName] || kanjiName;
@@ -966,19 +967,6 @@
         return cName && (cName.includes(enName.toLowerCase()) || enName.toLowerCase().includes(cName));
       });
       const count = cityChurches.length;
-
-      let trendHtml = '<span style="color:#94a3b8;">Trend data not yet available</span>';
-      if (popEntry && popEntry.trend) {
-        const isUp = popEntry.trend === 'up';
-        trendHtml = isUp
-          ? '<span style="color:#4ade80; font-weight:600;">▲ Increasing</span>'
-          : '<span style="color:#f87171; font-weight:600;">▼ Decreasing</span>';
-      } else if (popEntry && popEntry.prev_pop && pop) {
-        const diff = pop - Number(popEntry.prev_pop);
-        trendHtml = diff >= 0
-          ? `<span style="color:#4ade80; font-weight:600;">▲ Increasing (+${diff.toLocaleString()})</span>`
-          : `<span style="color:#f87171; font-weight:600;">▼ Decreasing (${diff.toLocaleString()})</span>`;
-      }
 
       let ratioHtml = '—';
       if (pop && count > 0) {
@@ -1004,11 +992,6 @@
           </div>
 
           <div class="detail-row">
-            <div class="detail-label">Population Trend</div>
-            <div>${trendHtml}</div>
-          </div>
-
-          <div class="detail-row">
             <div class="detail-label">Tracked Churches</div>
             <div>${count}</div>
           </div>
@@ -1027,9 +1010,7 @@
 
     function renderPegs() {
       const filtered = getFiltered();
-      const activeCity = document.getElementById('cityFilter').value;
 
-      document.getElementById('crumbCity').textContent = activeCity === 'ALL' ? 'All Municipalities' : activeCity;
       document.getElementById('countTotal').textContent = filtered.length;
       document.getElementById('countVerified').textContent = filtered.filter(c => c.status === 'Verified Active').length;
       document.getElementById('countRecent').textContent = filtered.filter(c => c.status === 'Recently Planted/Moved').length;
@@ -1257,7 +1238,7 @@
       URL.revokeObjectURL(url);
     });
 
-    // Load CSV first so CHURCHES is populated before municipality red-fill check runs
+    // Load CSV first so CHURCHES is populated before municipality dark-fill check runs
     loadChurchesFromCSV().then(() => {
       loadOptionalGeoJSON();
     });
