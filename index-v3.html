@@ -998,7 +998,7 @@ const popGlowLayer = L.heatLayer(POP_HEAT_POINTS, {
     0.92: '#f59e0b', // incandescent gold
     1.0:  '#fef3c7'  // hot white-amber core
   }
-}).addTo(map);
+});
     
     // Subtle map-fixed Lite-Brite dot grid (sits beneath municipality borders)
     const LiteBriteGrid = L.GridLayer.extend({
@@ -1714,7 +1714,7 @@ const popGlowLayer = L.heatLayer(POP_HEAT_POINTS, {
     });
 
 const togglePopGlowBtn = document.getElementById('togglePopGlowBtn');
-let popGlowVisible = true;
+let popGlowVisible = false;
 
 togglePopGlowBtn.addEventListener('click', () => {
   popGlowVisible = !popGlowVisible;
