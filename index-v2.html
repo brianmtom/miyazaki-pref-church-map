@@ -597,7 +597,11 @@
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.02em;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.85);
+      text-shadow: 
+        0 1px 2px #000,
+        0 0 4px #000,
+        0 0 10px rgba(0, 0, 0, 0.95),
+        0 0 16px rgba(0, 0, 0, 0.9);
       pointer-events: auto;
       cursor: pointer;
       white-space: nowrap;
@@ -616,14 +620,14 @@
       display: inline;
       font-size: 10px;
       font-weight: 500;
-      color: rgba(209, 213, 219, 0.85);
+      color: #ffffff;
     }
 
     .muni-pop-sublabel {
       display: block;
       font-size: 9px;
       font-weight: 500;
-      color: var(--pink);
+      color: rgba(209, 213, 219, 0.85);
       letter-spacing: 0.01em;
       margin-top: 1px;
       font-variant-numeric: tabular-nums;
@@ -1082,13 +1086,6 @@
           </div>`
         : '';
 
-      const notesHtml = church.notes
-        ? `<div class="meta-item">
-            <span class="meta-label">Notes</span>
-            <span class="meta-value">${church.notes}</span>
-          </div>`
-        : '';
-
       inspectorEl.innerHTML = `
         <div class="inspector-top">
           <span class="status-badge ${sCls}"><i class="pill-dot ${dotCls}"></i>${statusLabel}</span>
@@ -1107,12 +1104,8 @@
             <span class="meta-label">Address</span>
             <span class="meta-value">${church.address}</span>
           </div>
-          <div class="meta-item">
-            <span class="meta-label">Service Times</span>
-            <span class="meta-value">${church.services}</span>
-          </div>
+          
           ${webHtml}
-          ${notesHtml}
         </div>
 
         <div class="divider"></div>
