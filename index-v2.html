@@ -23,6 +23,7 @@
 
   <style>
     :root {
+      
       --bg-canvas: #0b0c10;
       --bg-surface: rgba(20, 21, 28, 0.78);
       --bg-surface-solid: #14151c;
@@ -602,8 +603,9 @@
       white-space: nowrap;
       text-align: center;
       line-height: 1.2;
-      transform: translate(-50%, -50%);
       transition: transform 0.14s ease, opacity 0.15s ease;
+      transform: translate(-50%, -50%) scale(var(--label-scale, 1));
+      transform-origin: center center;
     }
 
     .muni-kanji-label:hover {
@@ -1457,7 +1459,19 @@
       }
     });
 
-    map.on('zoomend', updateLabelVisibility);
+    function updateLabelScale() {
+  const z = map.getZoom();
+
+  let scale = 1;
+  if (z === 10) scale = 1.12;
+  else if (z === 11) scale = 1.24;
+  else if (z >= 12) scale = 1.36;
+
+  document.documentElement.style.setProperty('--label-scale', String(scale));
+}
+
+map.on('zoomend', updateLabelScale);
+updateLabelScale(); // Run once on initial load
 
     // Boot
     loadChurchesFromCSV().then(() => {
