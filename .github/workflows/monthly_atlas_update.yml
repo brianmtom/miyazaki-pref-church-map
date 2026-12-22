@@ -38,7 +38,10 @@ jobs:
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
         run: python scripts/geocode_churches.py
 
-      - name: 4. Open Pull Request with changes
+      - name: 4. Deduplicate and merge matching churches
+        run: python scripts/deduplicate_churches.py
+        
+      - name: 5. Open Pull Request with changes
         uses: peter-evans/create-pull-request@v6
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
