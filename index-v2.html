@@ -1468,6 +1468,7 @@
   else if (z >= 12) scale = 1.36;
 
   document.documentElement.style.setProperty('--label-scale', String(scale));
+  updateLabelVisibility(); // <-- Add this line
 }
 
 map.on('zoomend', updateLabelScale);
