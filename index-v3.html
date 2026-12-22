@@ -1478,8 +1478,11 @@
             },
             style: feature => {
               const p = feature.properties || {};
-              const isMiyazaki = Number(p.id || p.pref || p.code || 0) === 45 ||
-                String(p.nam || p.name || '').includes('Miyazaki');
+              const nameStr = String(p.nam || p.name || p.name_ja || p.N03_001 || '');
+              const isMiyazaki =
+                Number(p.id || p.pref || p.code || p.N03_001_code || 0) === 45 ||
+                nameStr.includes('Miyazaki') ||
+                nameStr.includes('宮崎');
               return {
                 color: isMiyazaki ? '#000000' : 'rgba(255, 255, 255, 0.18)',
                 weight: isMiyazaki ? 3.0 : 1.0,
