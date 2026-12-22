@@ -971,10 +971,10 @@ fetch('./data/miyazaki_pop_points.geojson')
 
     popGlowLayer = L.heatLayer(points, {
       pane: 'popGlowPane',
-      radius: 16,
-      blur: 18,
+      radius: 12,
+      blur: 14,
       maxZoom: 13,
-      minOpacity: 0.08,
+      minOpacity: 0.06,
       gradient: {
         0.0:  'rgba(0, 0, 0, 0)',
         0.25: '#451a03',
@@ -1752,6 +1752,17 @@ togglePopGlowBtn.addEventListener('click', () => {
     });
 
     map.on('zoomend', updateLabelScaleAndVisibility);
+
+    // Fade out the heatmap during zoom/pan so it never visibly lags behind the map
+    map.on('movestart zoomstart', () => {
+      const pane = map.getPane('popGlowPane');
+      if (pane) pane.style.opacity = '0';
+    });
+
+    map.on('moveend zoomend', () => {
+      const pane = map.getPane('popGlowPane');
+      if (pane && popGlowVisible) pane.style.opacity = '0.55'; // or '1' for full strength
+    });
 
     // Boot
     loadChurchesFromCSV().then(() => {
