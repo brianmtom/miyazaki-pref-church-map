@@ -949,7 +949,7 @@ map.getPane('popGlowPane').style.zIndex = 320;
 map.getPane('popGlowPane').style.pointerEvents = 'none';
 
 let popGlowLayer = null;
-let popGlowVisible = true;
+let popGlowVisible = false;
 
 fetch('./data/miyazaki_pop_heat.json')
   .then(r => r.json())
@@ -1702,20 +1702,6 @@ togglePopGlowBtn.addEventListener('click', () => {
         map.removeLayer(gsiStdLayer);
       }
     });
-
-const togglePopGlowBtn = document.getElementById('togglePopGlowBtn');
-let popGlowVisible = false;
-
-togglePopGlowBtn.addEventListener('click', () => {
-  popGlowVisible = !popGlowVisible;
-  if (popGlowVisible) {
-    popGlowLayer.addTo(map);
-    togglePopGlowBtn.classList.add('active');
-  } else {
-    map.removeLayer(popGlowLayer);
-    togglePopGlowBtn.classList.remove('active');
-  }
-});
     
     document.getElementById('zoomInBtn').addEventListener('click', () => map.zoomIn());
     document.getElementById('zoomOutBtn').addEventListener('click', () => map.zoomOut());
