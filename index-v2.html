@@ -23,7 +23,7 @@
 
   <style>
     :root {
-      
+      --label-scale: 1;
       --bg-canvas: #0b0c10;
       --bg-surface: rgba(20, 21, 28, 0.78);
       --bg-surface-solid: #14151c;
@@ -609,7 +609,7 @@
     }
 
     .muni-kanji-label:hover {
-      transform: translate(-50%, -50%) scale(1.06);
+      transform: translate(-50%, -50%) scale(calc(var(--label-scale, 1) * 1.06));
     }
 
     .muni-en-sublabel {
@@ -1308,8 +1308,8 @@
                 city => enName && (enName.includes(city) || city.includes(enName))
               );
               return {
-                color: 'rgba(255, 255, 255, 0.18)',
-                weight: 1.0,
+                color: 'rgba(255, 255, 255, 0.3)',
+                weight: 1.5,
                 dashArray: null,
                 fillColor: hasChurch ? 'transparent' : '#ef4444',
                 fillOpacity: hasChurch ? 0 : 0.1
