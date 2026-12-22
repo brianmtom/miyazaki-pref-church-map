@@ -84,7 +84,10 @@
       filter: grayscale(100%) contrast(1.22) brightness(0.82);
       mix-blend-mode: screen;
     }
-
+    .gsi-std-layer {
+      filter: grayscale(100%) invert(100%) contrast(1.1) brightness(0.85);
+      mix-blend-mode: screen;
+    }
     /* Crisp prefectural borders */
     .leaflet-prefBorderPane-pane path {
       stroke-dasharray: none !important;
@@ -781,6 +784,7 @@
     <div class="segmented-pill glass" role="group" aria-label="Map layers">
       <button class="toggle-chip active" id="toggleTerrainBtn" type="button">Terrain</button>
       <button class="toggle-chip active" id="toggleLabelsBtn" type="button">Labels</button>
+      <button class="toggle-chip" id="toggleGsiStdBtn" type="button">Streets</button>
     </div>
     <div class="zoom-pill glass" role="group" aria-label="Zoom controls">
       <button class="icon-btn" id="zoomOutBtn" type="button" aria-label="Zoom out">−</button>
@@ -880,6 +884,18 @@
     let terrainVisible = true;
     let labelsVisible = true;
 
+    // GSI Japan Standard Topographic Map (Districts, Neighborhoods, Roads) — OFF by default
+    const gsiStdLayer = L.tileLayer(
+      'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',
+      {
+        pane: 'reliefPane',
+        className: 'gsi-std-layer',
+        maxZoom: 18,
+        opacity: 0.55
+      }
+    );
+    let gsiStdVisible = false;
+   
     // Offshore prefecture label shown when zoomed out
     L.marker([31.95, 131.88], {
       interactive: false,
@@ -1419,6 +1435,16 @@
       updateLabelVisibility();
     });
 
+    document.getElementById('toggleGsiStdBtn').addEventListener('click', (e) => {
+      gsiStdVisible = !gsiStdVisible;
+      e.currentTarget.classList.toggle('active', gsiStdVisible);
+      if (gsiStdVisible) {
+        gsiStdLayer.addTo(map);
+      } else {
+        map.removeLayer(gsiStdLayer);
+      }
+    });
+    
     document.getElementById('zoomInBtn').addEventListener('click', () => map.zoomIn());
     document.getElementById('zoomOutBtn').addEventListener('click', () => map.zoomOut());
     document.getElementById('resetViewBtn').addEventListener('click', () => {
