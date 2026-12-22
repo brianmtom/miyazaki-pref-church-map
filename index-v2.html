@@ -900,21 +900,6 @@
       }
     );
     let gsiStdVisible = false;
-   
-   // White connector line from Miyazaki coast out to the offshore label
-    const prefConnectorLine = L.polyline(
-      [
-        [31.95, 131.46], // Mainland edge near Miyazaki City
-        [31.95, 131.59]  // Stops cleanly beside the label
-      ],
-      {
-        color: '#ffffff',
-        weight: 1.2,
-        opacity: 0.85,
-        interactive: false,
-        pane: 'prefBorderPane'
-      }
-    ).addTo(map);
 
     // Offshore prefecture label closer to the shore, clickable
     const prefLabelMarker = L.marker([31.95, 131.66], {
