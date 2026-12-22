@@ -573,11 +573,16 @@
       font-weight: 600;
       letter-spacing: 0.06em;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
-      pointer-events: none;
+      pointer-events: auto;
+      cursor: pointer;
       white-space: nowrap;
       text-align: center;
       line-height: 1.25;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.2s ease, transform 0.14s ease;
+    }
+
+    .pref-label:hover {
+      transform: scale(1.06);
     }
 
     .pref-en-sublabel {
@@ -896,9 +901,24 @@
     );
     let gsiStdVisible = false;
    
-    // Offshore prefecture label shown when zoomed out
-    L.marker([31.95, 131.88], {
-      interactive: false,
+   // White connector line from Miyazaki coast out to the offshore label
+    const prefConnectorLine = L.polyline(
+      [
+        [31.95, 131.46], // Mainland edge near Miyazaki City
+        [31.95, 131.59]  // Stops cleanly beside the label
+      ],
+      {
+        color: '#ffffff',
+        weight: 1.2,
+        opacity: 0.85,
+        interactive: false,
+        pane: 'prefBorderPane'
+      }
+    ).addTo(map);
+
+    // Offshore prefecture label closer to the shore, clickable
+    const prefLabelMarker = L.marker([31.95, 131.66], {
+      interactive: true,
       pane: 'tooltipPane',
       icon: L.divIcon({
         className: 'pref-label',
@@ -906,6 +926,11 @@
         iconSize: [0, 0]
       })
     }).addTo(map);
+
+    prefLabelMarker.on('click', (e) => {
+      L.DomEvent.stopPropagation(e);
+      openPrefectureInspector();
+    });
 
     // ============================================================
     // 2. DATA & MAPPINGS
@@ -1206,6 +1231,55 @@
       inspectorEl.classList.add('open');
     }
 
+    function openPrefectureInspector() {
+      const totalPop = Object.values(popData || {}).reduce(
+        (sum, entry) => sum + (entry && entry.pop ? Number(entry.pop) : 0),
+        0
+      );
+      const totalChurches = CHURCHES.length;
+
+      let ratioHtml = '—';
+      if (totalPop > 0 && totalChurches > 0) {
+        const perChurch = Math.round(totalPop / totalChurches);
+        ratioHtml = `1 church per <strong>${perChurch.toLocaleString()}</strong> people`;
+      }
+
+      selectedChurchId = null;
+      renderPegs();
+
+      inspectorEl.innerHTML = `
+        <div class="inspector-top">
+          <span class="status-badge verified" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.12); color:#d1d5db;">Prefecture</span>
+          <button class="close-btn" id="closeInspectorBtn" aria-label="Close inspector">×</button>
+        </div>
+
+        <div>
+          <h2 class="inspector-title">Miyazaki Prefecture <span style="color:var(--text-secondary); font-weight:400;">| 宮崎県</span></h2>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="meta-list">
+          <div class="meta-item">
+            <span class="meta-label">Total Population</span>
+            <span class="meta-value">${totalPop ? totalPop.toLocaleString() : 'Unknown'}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Total Tracked Churches</span>
+            <span class="meta-value">${totalChurches.toLocaleString()}</span>
+          </div>
+        </div>
+
+        <div class="ratio-box">
+          <div class="ratio-label">Church-to-Population Ratio</div>
+          <div class="ratio-value">${ratioHtml}</div>
+        </div>
+      `;
+
+      document.getElementById('closeInspectorBtn').addEventListener('click', closeInspector);
+      inspectorEl.classList.add('open');
+    }
+    
     // ============================================================
     // 4. RENDER PEGS & BORDERS
     // ============================================================
