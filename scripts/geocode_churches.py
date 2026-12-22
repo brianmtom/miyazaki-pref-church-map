@@ -1,79 +1,122 @@
 import csv
 import json
-import re
+import os
 import time
-import urllib.parse
 import urllib.request
 
 CSV_PATH = "data/miyazaki_churches.csv"
-HEADERS = {"User-Agent": "MiyazakiChurchMap/1.0 (github-actions-geocoder)"}
+GOOGLE_API_KEY = (
+    os.environ.get("GOOGLE_MAPS_API_KEY")
+    or os.environ.get("GOOGLE_PLACES_API_KEY")
+    or ""
+).strip()
+
+# Minimal Pro-tier field mask (5,000 free requests/month)
+FIELD_MASK = ",".join([
+    "places.id",
+    "places.displayName",
+    "places.formattedAddress",
+    "places.location",
+])
+
+LOCKED_SOURCES = {"manual", "manual (google)", "locked"}
 
 
-def clean_address(addr):
-    # Remove apartment/floor/room suffixes like "2F", "#101", "Rm 202", etc.
-    addr = re.sub(r"\s*(#\d+|\d+F|Rm\s*\d+).*", "", addr, flags=re.IGNORECASE)
-    return addr.strip()
+def geocode_with_google_places(name, city, address=""):
+    query = f"{name} 宮崎県 {city}".strip()
+    if address and address != "Unknown":
+        query = f"{name} {address} 宮崎県 {city}".strip()
 
+    url = "https://places.googleapis.com/v1/places:searchText"
+    body = json.dumps({
+        "textQuery": query,
+        "languageCode": "ja",
+        "maxResultCount": 1,
+    }).encode("utf-8")
 
-def geocode(query):
-    url = (
-        "https://nominatim.openstreetmap.org/search"
-        f"?format=json&limit=1&q={urllib.parse.quote(query)}"
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "X-Goog-Api-Key": GOOGLE_API_KEY,
+            "X-Goog-FieldMask": FIELD_MASK,
+        },
+        method="POST",
     )
-    req = urllib.request.Request(url, headers=HEADERS)
-    try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            if data:
-                return data[0]["lat"], data[0]["lon"]
-    except Exception as e:
-        print(f"  Error querying '{query}': {e}")
-    return "", ""
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        places = json.loads(resp.read().decode("utf-8")).get("places", [])
+        if places:
+            p = places[0]
+            loc = p.get("location", {})
+            lat = loc.get("latitude", "")
+            lng = loc.get("longitude", "")
+            place_id = p.get("id", "")
+            return lat, lng, place_id
+    return "", "", ""
 
 
-with open(CSV_PATH, mode="r", encoding="utf-8-sig", newline="") as f:
-    reader = csv.DictReader(f)
-    fieldnames = list(reader.fieldnames)
-    rows = list(reader)
+def main():
+    if not GOOGLE_API_KEY:
+        raise SystemExit(
+            "Error: Set GOOGLE_MAPS_API_KEY (or GOOGLE_PLACES_API_KEY) "
+            "in GitHub Settings -> Secrets and variables -> Actions."
+        )
 
-for col in ("Latitude", "Longitude"):
-    if col not in fieldnames:
-        fieldnames.append(col)
+    with open(CSV_PATH, mode="r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        fieldnames = list(reader.fieldnames)
+        rows = list(reader)
 
-for i, row in enumerate(rows, start=1):
-    if row.get("Latitude", "").strip() and row.get("Longitude", "").strip():
-        continue  # Skip already-geocoded rows
+    for col in ("Latitude", "Longitude", "Place_ID", "Coord_Source"):
+        if col not in fieldnames:
+            fieldnames.append(col)
 
-    name = row.get("Church Name", "").strip()
-    address = row.get("Street Address", "").strip()
-    city = row.get("City", "").strip()
-    print(f"[{i}/{len(rows)}] Geocoding: {name} ({city})...")
+    updated = 0
+    for i, row in enumerate(rows, start=1):
+        source = (row.get("Coord_Source") or "").strip().lower()
+        lat = (row.get("Latitude") or "").strip()
+        lng = (row.get("Longitude") or "").strip()
 
-    queries = [
-        f"{clean_address(address)}, {city}, Miyazaki, Japan",
-        f"{name}, {city}, Miyazaki, Japan",
-    ]
-
-    lat, lon = "", ""
-    for q in queries:
-        if not q.strip(", "):
+        # Protect hand-verified coordinates forever
+        if source in LOCKED_SOURCES:
             continue
-        lat, lon = geocode(q)
-        if lat and lon:
-            print(f"  -> Found ({q}): {lat}, {lon}")
-            break
-        time.sleep(1.1)  # Respect Nominatim's 1 request/sec rate limit
 
-    row["Latitude"] = lat
-    row["Longitude"] = lon
-    if not lat:
-        print("  -> Not found (left blank for manual entry)")
+        # Skip rows that already have both coordinates and a Place_ID
+        if lat and lng and (row.get("Place_ID") or "").strip():
+            continue
 
-    time.sleep(1.1)
+        name = (row.get("Church Name") or "").strip()
+        city = (row.get("City") or "").strip()
+        address = (row.get("Street Address") or "").strip()
+        if not name:
+            continue
 
-with open(CSV_PATH, mode="w", encoding="utf-8-sig", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=fieldnames)
-    writer.writeheader()
-    writer.writerows(rows)
+        print(f"[{i}/{len(rows)}] Looking up: {name} ({city})...")
+        try:
+            new_lat, new_lng, place_id = geocode_with_google_places(name, city, address)
+            if new_lat and new_lng:
+                row["Latitude"] = f"{float(new_lat):.6f}"
+                row["Longitude"] = f"{float(new_lng):.6f}"
+                if place_id:
+                    row["Place_ID"] = place_id
+                row["Coord_Source"] = "Places API"
+                updated += 1
+                print(f"  -> {row['Latitude']}, {row['Longitude']} (id: {place_id})")
+            else:
+                print("  -> Not found (left blank for manual review)")
+        except Exception as e:
+            print(f"  -> Error: {e}")
 
-print("Done! Updated data/miyazaki_churches.csv")
+        time.sleep(0.15)
+
+    with open(CSV_PATH, mode="w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
+    print(f"Done! Updated {updated} row(s) in {CSV_PATH}.")
+
+
+if __name__ == "__main__":
+    main()
