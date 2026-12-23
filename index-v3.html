@@ -857,7 +857,101 @@
       border-top-color: var(--bg-surface-solid);
     }
 
+.command-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-collapse-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.15s ease;
+}
+
+.card-collapse-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Rotate chevron when collapsed */
+.command-card.collapsed .card-collapse-btn svg {
+  transform: rotate(180deg);
+}
+
+/* Smooth collapse/expand */
+.command-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+  overflow: hidden;
+  max-height: 400px;
+  opacity: 1;
+  transition: max-height 0.25s ease, opacity 0.2s ease, margin-top 0.25s ease;
+}
+
+.command-card.collapsed .command-card-body {
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+  pointer-events: none;
+}
+    
     @media (max-width: 640px) {
+  .top-right-controls {
+    left: 10px;
+    right: 10px;
+    bottom: 12px;
+    top: auto;
+    width: auto;
+    max-width: calc(100vw - 20px);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  /* Keep the layer pills inside the screen and horizontally scrollable if needed */
+  .segmented-pill {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    display: flex;
+    flex-wrap: nowrap;
+  }
+
+  .segmented-pill::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Slightly tighten button padding so all 4 labels fit comfortably */
+  .toggle-chip {
+    padding: 6px 9px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Keep the zoom/locate cluster from shrinking */
+  .map-action-pill {
+    flex-shrink: 0;
+  }
       .command-card {
         top: 12px;
         left: 12px;
@@ -879,27 +973,35 @@
         display: none;
       }
     }
+
+    
   </style>
 </head>
 <body>
   <!-- Full-bleed Map -->
-  <div id="map"></div>
-
-  <!-- Top-Left Floating Command Pill -->
-  <section class="command-card glass" aria-label="Atlas controls">
-    <div class="command-header">
-      <div class="app-mark" aria-hidden="true">
-        <div class="app-mark-dot"></div>
+<div id="map"></div>
+  <div class="command-card glass" id="commandCard">
+    <div class="command-card-header">
+      <div class="brand-dot-box">
+        <span class="brand-dot"></span>
       </div>
-      <div class="app-titles">
-        <div class="app-title">Miyazaki Church Atlas</div>
-        <div class="breadcrumbs">
-          <button id="crumbKyushu" type="button">Kyushu</button>
-          <span>/</span>
-          <button id="crumbMiyazaki" class="current" type="button">Miyazaki Prefecture</button>
-        </div>
+      <div class="brand-titles">
+        <div class="brand-title">Miyazaki Church Atlas</div>
+        <div class="brand-sub">Kyushu / Miyazaki Prefecture</div>
       </div>
+      <button id="collapseCardBtn" class="card-collapse-btn" type="button" aria-expanded="true" aria-label="Toggle controls">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
     </div>
+
+    <div class="command-card-body">
+      <!-- Keep your existing search bar HTML here -->
+      <!-- Keep your existing All / Verified / Recent / Likely pills here -->
+      <!-- Keep your existing "12 towns with 0 tracked churches" banner here -->
+    </div>
+  </div>
 
     <div class="divider"></div>
 
@@ -969,7 +1071,7 @@
     crossorigin=""
   ></script>
   <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-
+  
   <script>
     // ============================================================
     // 1. CONFIG & MAP INITIALIZATION
@@ -1832,6 +1934,19 @@ togglePopGlowBtn.addEventListener('click', () => {
     loadChurchesFromCSV().then(() => {
       loadGeoJSONAndPop();
     });
+
+    const commandCard = document.getElementById('commandCard');
+const collapseCardBtn = document.getElementById('collapseCardBtn');
+
+if (collapseCardBtn && commandCard) {
+  // Optional: start collapsed on small phone screens
+  // if (window.innerWidth <= 640) commandCard.classList.add('collapsed');
+
+  collapseCardBtn.addEventListener('click', () => {
+    const isCollapsed = commandCard.classList.toggle('collapsed');
+    collapseCardBtn.setAttribute('aria-expanded', String(!isCollapsed));
+  });
+}
   </script>
 </body>
 </html>
