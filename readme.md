@@ -3,6 +3,8 @@
 An interactive, dark-mode **Lite-Brite–style atlas** tracking active Protestant, Anglican, and independent churches across all **26 municipalities (市・町・村)** of Miyazaki Prefecture, Japan.
 
 **Live Map:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/)
+**Live Map V2:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/index-v2.html)
+**Live Map V3:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/index-v3.html)
 
 ---
 
