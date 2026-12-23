@@ -20,7 +20,7 @@
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
     crossorigin=""
   />
-  
+
   <style>
     :root {
       --bg-canvas: #0b0c10;
@@ -93,87 +93,84 @@
     }
 
     /* Crisp prefectural borders */
-   .leaflet-prefBorderPane-pane path {
-  stroke-dasharray: none !important;
-  stroke-opacity: 1 !important;
-  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.65));
-}
+    .leaflet-prefBorderPane-pane path {
+      stroke-dasharray: none !important;
+      stroke-opacity: 1 !important;
+      filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.65));
+    }
 
-    /* Subtle floating glass surface utility */
-   /* Matte frosted-glass surface with gentle gradient + lit top edge */
-.glass {
-  position: relative;
-  background: linear-gradient(
-    145deg,
-    rgba(36, 40, 48, 0.72) 0%,
-    rgba(22, 24, 30, 0.62) 55%,
-    rgba(16, 18, 22, 0.76) 100%
-  ) !important;
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),   /* subtle lit top rim */
-    inset 0 0 24px rgba(255, 255, 255, 0.025), /* soft matte internal haze */
-    0 14px 36px rgba(0, 0, 0, 0.45);
-}
+    /* Matte frosted-glass surface with gentle gradient + lit top edge */
+    .glass {
+      position: relative;
+      background: linear-gradient(
+        145deg,
+        rgba(36, 40, 48, 0.72) 0%,
+        rgba(22, 24, 30, 0.62) 55%,
+        rgba(16, 18, 22, 0.76) 100%
+      ) !important;
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 0 24px rgba(255, 255, 255, 0.025),
+        0 14px 36px rgba(0, 0, 0, 0.45);
+    }
 
-/* Gradient outline overlay (brighter top-left, fading bottom-right) */
-.glass::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px; /* outline thickness */
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(255, 255, 255, 0.07) 45%,
-    rgba(255, 255, 255, 0.03) 75%,
-    rgba(255, 255, 255, 0.12) 100%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  z-index: 1;
-}
+    /* Gradient outline overlay (brighter top-left, fading bottom-right) */
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.07) 45%,
+        rgba(255, 255, 255, 0.03) 75%,
+        rgba(255, 255, 255, 0.12) 100%
+      );
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 1;
+    }
 
-/* Keep inner text/buttons interactive above the border overlay */
-.glass > * {
-  position: relative;
-  z-index: 2;
-}
+    /* Keep inner text/buttons interactive above the border overlay */
+    .glass > * {
+      position: relative;
+      z-index: 2;
+    }
 
-    .search-input-wrap,
-.card-collapse-btn,
-.filter-pill {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.06) 0%,
-    rgba(255, 255, 255, 0.025) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
+    .card-collapse-btn,
+    .filter-pill {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.06) 0%,
+        rgba(255, 255, 255, 0.025) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
 
-.filter-pill.active,
-.toggle-chip.active {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(255, 255, 255, 0.07) 100%
-  );
-  border-color: rgba(255, 255, 255, 0.22);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 2px 8px rgba(0, 0, 0, 0.25);
-}
+    .toggle-chip.active {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.07) 100%
+      );
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 2px 8px rgba(0, 0, 0, 0.25);
+    }
 
     /* ============================================================
-       TOP-LEFT FLOATING COMMAND PILL
+       TOP-LEFT FLOATING COMMAND CARD
        ============================================================ */
     .command-card {
       position: fixed;
@@ -186,10 +183,9 @@
       z-index: 800;
       display: flex;
       flex-direction: column;
-      gap: 11px;
     }
 
-    .command-header {
+    .command-card-header {
       display: flex;
       align-items: center;
       gap: 10px;
@@ -215,7 +211,8 @@
       box-shadow: 0 0 10px rgba(34, 197, 94, 0.75);
     }
 
-    .app-titles {
+    .brand-titles {
+      flex: 1;
       min-width: 0;
     }
 
@@ -249,6 +246,49 @@
     .breadcrumbs button:hover,
     .breadcrumbs button.current {
       color: var(--text-primary);
+    }
+
+    .card-collapse-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.15s ease;
+    }
+
+    .card-collapse-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .card-collapse-btn svg {
+      transition: transform 0.2s ease;
+    }
+
+    .command-card.collapsed .card-collapse-btn svg {
+      transform: rotate(180deg);
+    }
+
+    .command-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 11px;
+      overflow: hidden;
+      max-height: 400px;
+      opacity: 1;
+      transition: max-height 0.25s ease, opacity 0.2s ease, margin-top 0.25s ease;
+    }
+
+    .command-card.collapsed .command-card-body {
+      max-height: 0;
+      opacity: 0;
+      margin-top: 0;
+      pointer-events: none;
     }
 
     .divider {
@@ -394,6 +434,7 @@
       color: #fca5a5;
       cursor: pointer;
       transition: background 0.15s ease;
+      font-family: inherit;
     }
 
     .unchurched-bar:hover {
@@ -440,12 +481,6 @@
     }
 
     .toggle-chip:hover {
-      color: var(--text-primary);
-    }
-
-    .toggle-chip.active {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.08);
       color: var(--text-primary);
     }
 
@@ -766,7 +801,7 @@
     }
 
     .muni-kanji-label:hover {
-      transform: translate(-50%, -50%) scale(calc(var(--label-scale, 1) * 1.5));
+      transform: translate(-50%, -50%) scale(calc(var(--label-scale, 1) * 1.15));
     }
 
     .muni-en-sublabel {
@@ -786,10 +821,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Accessible Lite-Brite indicator pegs:
-       Verified = solid 9px emerald circle
-       Recent   = 10px cyan circle with crisp white ring + pulse
-       Likely   = smaller 7px warm amber dot */
+    /* Accessible Lite-Brite indicator pegs */
     .church-peg-wrapper {
       background: transparent;
       border: none;
@@ -857,111 +889,51 @@
       border-top-color: var(--bg-surface-solid);
     }
 
-.command-card-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand-titles {
-  flex: 1;
-  min-width: 0;
-}
-
-.card-collapse-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text-main);
-  cursor: pointer;
-  transition: transform 0.2s ease, background 0.15s ease;
-}
-
-.card-collapse-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-/* Rotate chevron when collapsed */
-.command-card.collapsed .card-collapse-btn svg {
-  transform: rotate(180deg);
-}
-
-/* Smooth collapse/expand */
-.command-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 14px;
-  overflow: hidden;
-  max-height: 400px;
-  opacity: 1;
-  transition: max-height 0.25s ease, opacity 0.2s ease, margin-top 0.25s ease;
-}
-
-.command-card.collapsed .command-card-body {
-  max-height: 0;
-  opacity: 0;
-  margin-top: 0;
-  pointer-events: none;
-}
-    
     @media (max-width: 640px) {
-  .top-right-controls {
-    left: 10px;
-    right: 10px;
-    bottom: 12px;
-    top: auto;
-    width: auto;
-    max-width: calc(100vw - 20px);
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 6px;
-  }
-
-  /* Keep the layer pills inside the screen and horizontally scrollable if needed */
-  .segmented-pill {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    display: flex;
-    flex-wrap: nowrap;
-  }
-
-  .segmented-pill::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Slightly tighten button padding so all 4 labels fit comfortably */
-  .toggle-chip {
-    padding: 6px 9px;
-    font-size: 0.72rem;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  /* Keep the zoom/locate cluster from shrinking */
-  .map-action-pill {
-    flex-shrink: 0;
-  }
       .command-card {
         top: 12px;
         left: 12px;
         width: calc(100vw - 24px);
       }
+
       .top-right-controls {
+        left: 10px;
+        right: 10px;
+        bottom: 12px;
         top: auto;
-        bottom: 16px;
-        right: 12px;
+        width: auto;
+        max-width: calc(100vw - 20px);
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 6px;
       }
+
+      .segmented-pill {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        display: flex;
+        flex-wrap: nowrap;
+      }
+
+      .segmented-pill::-webkit-scrollbar {
+        display: none;
+      }
+
+      .toggle-chip {
+        padding: 6px 9px;
+        font-size: 0.72rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .zoom-pill {
+        flex-shrink: 0;
+      }
+
       .inspector-card {
         right: 12px;
         left: 12px;
@@ -969,25 +941,30 @@
         width: auto;
         max-height: 55vh;
       }
+
       .map-footer {
         display: none;
       }
     }
-
-    
   </style>
 </head>
 <body>
   <!-- Full-bleed Map -->
-<div id="map"></div>
-  <div class="command-card glass" id="commandCard">
+  <div id="map"></div>
+
+  <!-- Top-Left Collapsible Command Card -->
+  <section class="command-card glass" id="commandCard" aria-label="Atlas controls">
     <div class="command-card-header">
-      <div class="brand-dot-box">
-        <span class="brand-dot"></span>
+      <div class="app-mark" aria-hidden="true">
+        <div class="app-mark-dot"></div>
       </div>
       <div class="brand-titles">
-        <div class="brand-title">Miyazaki Church Atlas</div>
-        <div class="brand-sub">Kyushu / Miyazaki Prefecture</div>
+        <div class="app-title">Miyazaki Church Atlas</div>
+        <div class="breadcrumbs">
+          <button id="crumbKyushu" type="button">Kyushu</button>
+          <span>/</span>
+          <button id="crumbMiyazaki" class="current" type="button">Miyazaki Prefecture</button>
+        </div>
       </div>
       <button id="collapseCardBtn" class="card-collapse-btn" type="button" aria-expanded="true" aria-label="Toggle controls">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -997,48 +974,43 @@
     </div>
 
     <div class="command-card-body">
-      <!-- Keep your existing search bar HTML here -->
-      <!-- Keep your existing All / Verified / Recent / Likely pills here -->
-      <!-- Keep your existing "12 towns with 0 tracked churches" banner here -->
+      <div class="divider"></div>
+
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search churches, denominations…"
+          autocomplete="off"
+        />
+        <span class="kbd-hint">⌘K</span>
+      </div>
+
+      <div class="filter-row" id="statusFilters">
+        <button class="pill-btn active" data-status="ALL" type="button">
+          All <span class="pill-count" id="countTotal">0</span>
+        </button>
+        <button class="pill-btn" data-status="Verified Active" type="button">
+          <i class="pill-dot emerald"></i> Verified <span class="pill-count" id="countVerified">0</span>
+        </button>
+        <button class="pill-btn" data-status="Recently Planted/Moved" type="button">
+          <i class="pill-dot cyan"></i> Recent <span class="pill-count" id="countRecent">0</span>
+        </button>
+        <button class="pill-btn" data-status="Likely Active" type="button">
+          <i class="pill-dot amber"></i> Likely <span class="pill-count" id="countLikely">0</span>
+        </button>
+      </div>
+
+      <button class="unchurched-bar" id="unchurchedSnapshotBtn" type="button" title="View prefecture snapshot">
+        <span><strong id="unchurchedCount">—</strong> towns with 0 tracked churches</span>
+        <span>View ↗</span>
+      </button>
     </div>
-  </div>
-
-    <div class="divider"></div>
-
-    <div class="search-box">
-      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="8"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      </svg>
-      <input
-        type="text"
-        id="searchInput"
-        class="search-input"
-        placeholder="Search churches, denominations…"
-        autocomplete="off"
-      />
-      <span class="kbd-hint">⌘K</span>
-    </div>
-
-    <div class="filter-row" id="statusFilters">
-      <button class="pill-btn active" data-status="ALL">
-        All <span class="pill-count" id="countTotal">0</span>
-      </button>
-      <button class="pill-btn" data-status="Verified Active">
-        <i class="pill-dot emerald"></i> Verified <span class="pill-count" id="countVerified">0</span>
-      </button>
-      <button class="pill-btn" data-status="Recently Planted/Moved">
-        <i class="pill-dot cyan"></i> Recent <span class="pill-count" id="countRecent">0</span>
-      </button>
-      <button class="pill-btn" data-status="Likely Active">
-        <i class="pill-dot amber"></i> Likely <span class="pill-count" id="countLikely">0</span>
-      </button>
-    </div>
-
-    <button class="unchurched-bar" id="unchurchedSnapshotBtn" type="button" title="View prefecture snapshot">
-      <span><strong id="unchurchedCount">—</strong> towns with 0 tracked churches</span>
-      <span>View ↗</span>
-    </button>
   </section>
 
   <!-- Top-Right Floating Layer & Zoom Cluster -->
@@ -1047,7 +1019,7 @@
       <button class="toggle-chip active" id="toggleTerrainBtn" type="button">Terrain</button>
       <button class="toggle-chip active" id="toggleLabelsBtn" type="button">Labels</button>
       <button class="toggle-chip" id="toggleGsiStdBtn" type="button">Streets</button>
-      <button id="togglePopGlowBtn" class="toggle-chip" type="button">Population</button>
+      <button class="toggle-chip" id="togglePopGlowBtn" type="button">Population</button>
     </div>
     <div class="zoom-pill glass" role="group" aria-label="Zoom controls">
       <button class="icon-btn" id="zoomInBtn" type="button" aria-label="Zoom in">+</button>
@@ -1071,7 +1043,7 @@
     crossorigin=""
   ></script>
   <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-  
+
   <script>
     // ============================================================
     // 1. CONFIG & MAP INITIALIZATION
@@ -1079,6 +1051,15 @@
     const GITHUB_REPO = 'brianmtom/miyazaki-pref-church-map';
     const DEFAULT_VIEW = { center: [32.02, 131.38], zoom: 9 };
     const KYUSHU_VIEW = { center: [32.65, 130.95], zoom: 8 };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     const map = L.map('map', {
       center: DEFAULT_VIEW.center,
@@ -1095,8 +1076,7 @@
       { maxZoom: 19, subdomains: 'abcd' }
     ).addTo(map);
 
-    // Custom layering panes:
-    // basemap (200) -> relief/streets (250) -> dot grid (300) -> municipalities (400) -> pref borders (500) -> pegs (600) -> labels (650)
+    // Custom layering panes
     map.createPane('reliefPane');
     map.getPane('reliefPane').style.zIndex = 250;
     map.getPane('reliefPane').style.pointerEvents = 'none';
@@ -1105,72 +1085,72 @@
     map.getPane('liteBriteGridPane').style.zIndex = 300;
     map.getPane('liteBriteGridPane').style.pointerEvents = 'none';
 
+    map.createPane('popGlowPane');
+    map.getPane('popGlowPane').style.zIndex = 320;
+    map.getPane('popGlowPane').style.pointerEvents = 'none';
+
     map.createPane('prefBorderPane');
     map.getPane('prefBorderPane').style.zIndex = 500;
     map.getPane('prefBorderPane').style.pointerEvents = 'none';
 
-// Dedicated pane for the fiery population glow (above hillshade, below borders & pegs)
-map.createPane('popGlowPane');
-map.getPane('popGlowPane').style.zIndex = 320;
-map.getPane('popGlowPane').style.pointerEvents = 'none';
+    let popGlowLayer = null;
+    let popGlowVisible = false;
 
-let popGlowLayer = null;
-let popGlowVisible = false;
+    fetch('./data/miyazaki_pop_points.geojson')
+      .then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(geo => {
+        const pops = geo.features.map(f => f.properties?.PTN_2020 || 0);
+        const maxPop = Math.max(...pops, 1);
 
-fetch('./data/miyazaki_pop_points.geojson')
-  .then(r => {
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return r.json();
-  })
-  .then(geo => {
-    const pops = geo.features.map(f => f.properties?.PTN_2020 || 0);
-    const maxPop = Math.max(...pops, 1);
+        const points = geo.features
+          .filter(f => (f.properties?.PTN_2020 || 0) > 0)
+          .map(f => {
+            const [lng, lat] = f.geometry.coordinates;
+            const pop = f.properties.PTN_2020;
+            const weight = Math.log1p(pop) / Math.log1p(maxPop);
+            return [lat, lng, weight];
+          });
 
-    const points = geo.features
-      .filter(f => (f.properties?.PTN_2020 || 0) > 0)
-      .map(f => {
-        const [lng, lat] = f.geometry.coordinates;
-        const pop = f.properties.PTN_2020;
-        const weight = Math.log1p(pop) / Math.log1p(maxPop);
-        return [lat, lng, weight];
-      });
+        popGlowLayer = L.heatLayer(points, {
+          pane: 'popGlowPane',
+          radius: 12,
+          blur: 14,
+          maxZoom: 13,
+          minOpacity: 0.06,
+          gradient: {
+            0.0:  'rgba(0, 0, 0, 0)',
+            0.25: '#451a03',
+            0.50: '#9a3412',
+            0.75: '#ea580c',
+            0.92: '#f59e0b',
+            1.0:  '#fef3c7'
+          }
+        });
 
-    popGlowLayer = L.heatLayer(points, {
-      pane: 'popGlowPane',
-      radius: 12,
-      blur: 14,
-      maxZoom: 13,
-      minOpacity: 0.06,
-      gradient: {
-        0.0:  'rgba(0, 0, 0, 0)',
-        0.25: '#451a03',
-        0.50: '#9a3412',
-        0.75: '#ea580c',
-        0.92: '#f59e0b',
-        1.0:  '#fef3c7'
+        if (popGlowVisible) {
+          popGlowLayer.addTo(map);
+          map.getPane('popGlowPane').style.opacity = '0.55';
+        }
+      })
+      .catch(err => console.error('Could not load population heatmap:', err));
+
+    const togglePopGlowBtn = document.getElementById('togglePopGlowBtn');
+    togglePopGlowBtn.addEventListener('click', () => {
+      popGlowVisible = !popGlowVisible;
+      togglePopGlowBtn.classList.toggle('active', popGlowVisible);
+      if (!popGlowLayer) return;
+
+      if (popGlowVisible) {
+        popGlowLayer.addTo(map);
+        map.getPane('popGlowPane').style.opacity = '0.55';
+      } else {
+        map.removeLayer(popGlowLayer);
       }
     });
 
-    if (popGlowVisible) {
-      popGlowLayer.addTo(map);
-    }
-  })
-  .catch(err => console.error('Could not load population heatmap:', err));
-
-const togglePopGlowBtn = document.getElementById('togglePopGlowBtn');
-togglePopGlowBtn.addEventListener('click', () => {
-  popGlowVisible = !popGlowVisible;
-  if (!popGlowLayer) return;
-
-  if (popGlowVisible) {
-    popGlowLayer.addTo(map);
-    togglePopGlowBtn.classList.add('active');
-  } else {
-    map.removeLayer(popGlowLayer);
-    togglePopGlowBtn.classList.remove('active');
-  }
-});
-    
     // Subtle map-fixed Lite-Brite dot grid (sits beneath municipality borders)
     const LiteBriteGrid = L.GridLayer.extend({
       createTile: function () {
@@ -1223,7 +1203,7 @@ togglePopGlowBtn.addEventListener('click', () => {
     let labelsVisible = true;
     let gsiStdVisible = false;
 
-    // Clickable offshore prefecture label placed closer to shore (no connector line)
+    // Clickable offshore prefecture label
     const prefLabelMarker = L.marker([31.95, 131.66], {
       interactive: true,
       pane: 'tooltipPane',
@@ -1456,19 +1436,19 @@ togglePopGlowBtn.addEventListener('click', () => {
       const webHtml = church.website && church.website !== 'Unknown'
         ? `<div class="meta-item">
             <span class="meta-label">Website</span>
-            <span class="meta-value"><a href="${church.website}" target="_blank" rel="noopener">${church.website.replace(/^https?:\/\//, '')} ↗</a></span>
+            <span class="meta-value"><a href="${escapeHtml(church.website)}" target="_blank" rel="noopener">${escapeHtml(church.website.replace(/^https?:\/\//, ''))} ↗</a></span>
           </div>`
         : '';
 
       inspectorEl.innerHTML = `
         <div class="inspector-top">
           <span class="status-badge ${sCls}"><i class="pill-dot ${dotCls}"></i>${statusLabel}</span>
-          <button class="close-btn" id="closeInspectorBtn" aria-label="Close inspector">×</button>
+          <button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close inspector">×</button>
         </div>
 
         <div>
-          <h2 class="inspector-title">${church.name}</h2>
-          <div class="inspector-subtitle">${church.denomination}</div>
+          <h2 class="inspector-title">${escapeHtml(church.name)}</h2>
+          <div class="inspector-subtitle">${escapeHtml(church.denomination)}</div>
         </div>
 
         <div class="divider"></div>
@@ -1476,7 +1456,7 @@ togglePopGlowBtn.addEventListener('click', () => {
         <div class="meta-list">
           <div class="meta-item">
             <span class="meta-label">Address</span>
-            <span class="meta-value">${church.address}</span>
+            <span class="meta-value">${escapeHtml(church.address)}</span>
           </div>
           ${webHtml}
         </div>
@@ -1522,11 +1502,11 @@ togglePopGlowBtn.addEventListener('click', () => {
       inspectorEl.innerHTML = `
         <div class="inspector-top">
           <span class="status-badge verified" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.12); color:#d1d5db;">Municipality</span>
-          <button class="close-btn" id="closeInspectorBtn" aria-label="Close inspector">×</button>
+          <button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close inspector">×</button>
         </div>
 
         <div>
-          <h2 class="inspector-title">${enName} <span style="color:var(--text-secondary); font-weight:400;">| ${kanjiName}</span></h2>
+          <h2 class="inspector-title">${escapeHtml(enName)} <span style="color:var(--text-secondary); font-weight:400;">| ${escapeHtml(kanjiName)}</span></h2>
         </div>
 
         <div class="divider"></div>
@@ -1568,8 +1548,8 @@ togglePopGlowBtn.addEventListener('click', () => {
 
       const chipsHtml = unchurched.length
         ? unchurched.map(t => `
-            <button class="town-chip" data-ja="${t.ja}" type="button">
-              ${t.en}${t.pop ? ` · ${t.pop.toLocaleString()}` : ''}
+            <button class="town-chip" data-ja="${escapeHtml(t.ja)}" type="button">
+              ${escapeHtml(t.en)}${t.pop ? ` · ${t.pop.toLocaleString()}` : ''}
             </button>
           `).join('')
         : '<span style="color:var(--text-secondary); font-size:0.78rem;">All 26 municipalities have tracked churches.</span>';
@@ -1580,7 +1560,7 @@ togglePopGlowBtn.addEventListener('click', () => {
       inspectorEl.innerHTML = `
         <div class="inspector-top">
           <span class="status-badge verified" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.12); color:#d1d5db;">Prefecture</span>
-          <button class="close-btn" id="closeInspectorBtn" aria-label="Close inspector">×</button>
+          <button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close inspector">×</button>
         </div>
 
         <div>
@@ -1637,8 +1617,6 @@ togglePopGlowBtn.addEventListener('click', () => {
       filtered.forEach(c => {
         const sCls = statusClass(c.status);
         const isSel = c.id === selectedChurchId ? 'selected' : '';
-
-        // Accessible size differentiation alongside color
         const pegSize = sCls === 'recent' ? 10 : sCls === 'likely' ? 7 : 9;
 
         const icon = L.divIcon({
@@ -1649,7 +1627,7 @@ togglePopGlowBtn.addEventListener('click', () => {
         });
 
         const marker = L.marker([c.lat, c.lng], { icon })
-          .bindTooltip(`<strong>${c.name}</strong>`, {
+          .bindTooltip(`<strong>${escapeHtml(c.name)}</strong>`, {
             direction: 'top',
             offset: [0, -8],
             className: 'church-tip'
@@ -1671,7 +1649,6 @@ togglePopGlowBtn.addEventListener('click', () => {
       const mapEl = document.getElementById('map');
       const z = map.getZoom();
 
-      // Zoom-scaling municipality labels
       let scale = 1;
       if (z === 10) scale = 1.12;
       else if (z === 11) scale = 1.24;
@@ -1778,7 +1755,7 @@ togglePopGlowBtn.addEventListener('click', () => {
                   className: '',
                   html: `
                     <div class="muni-kanji-label" data-is-main="${isMain}">
-                      ${enName ? `<span class="muni-en-sublabel">${enName}</span> | ` : ''}${kanjiName}
+                      ${enName ? `<span class="muni-en-sublabel">${escapeHtml(enName)}</span> | ` : ''}${escapeHtml(kanjiName)}
                       ${popText ? `<span class="muni-pop-sublabel">${popText}</span>` : ''}
                     </div>
                   `,
@@ -1883,7 +1860,7 @@ togglePopGlowBtn.addEventListener('click', () => {
         map.removeLayer(gsiStdLayer);
       }
     });
-    
+
     document.getElementById('zoomInBtn').addEventListener('click', () => map.zoomIn());
     document.getElementById('zoomOutBtn').addEventListener('click', () => map.zoomOut());
     document.getElementById('resetViewBtn').addEventListener('click', () => {
@@ -1927,26 +1904,23 @@ togglePopGlowBtn.addEventListener('click', () => {
 
     map.on('moveend zoomend', () => {
       const pane = map.getPane('popGlowPane');
-      if (pane && popGlowVisible) pane.style.opacity = '0.55'; // or '1' for full strength
+      if (pane && popGlowVisible) pane.style.opacity = '0.55';
     });
+
+    // Collapsible command card
+    const commandCard = document.getElementById('commandCard');
+    const collapseCardBtn = document.getElementById('collapseCardBtn');
+    if (collapseCardBtn && commandCard) {
+      collapseCardBtn.addEventListener('click', () => {
+        const isCollapsed = commandCard.classList.toggle('collapsed');
+        collapseCardBtn.setAttribute('aria-expanded', String(!isCollapsed));
+      });
+    }
 
     // Boot
     loadChurchesFromCSV().then(() => {
       loadGeoJSONAndPop();
     });
-
-    const commandCard = document.getElementById('commandCard');
-const collapseCardBtn = document.getElementById('collapseCardBtn');
-
-if (collapseCardBtn && commandCard) {
-  // Optional: start collapsed on small phone screens
-  // if (window.innerWidth <= 640) commandCard.classList.add('collapsed');
-
-  collapseCardBtn.addEventListener('click', () => {
-    const isCollapsed = commandCard.classList.toggle('collapsed');
-    collapseCardBtn.setAttribute('aria-expanded', String(!isCollapsed));
-  });
-}
   </script>
 </body>
 </html>
