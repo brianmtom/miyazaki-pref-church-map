@@ -1672,7 +1672,7 @@
     }
 
     function parseCSV(text) {
-      const cleanText = text.replace(/^﻿/, '');
+      const cleanText = text.replace(/^\uFEFF/, '');
       const rows = []; let row = []; let cell = ''; let inQuotes = false;
       for (let i = 0; i < cleanText.length; i++) {
         const ch = cleanText[i], next = cleanText[i + 1];
@@ -1683,11 +1683,9 @@
         } else {
           if (ch === '"') inQuotes = true;
           else if (ch === ',') { row.push(cell); cell = ''; }
-          else if (ch === '
-' || (ch === '' && next === '
-')) {
+          else if (ch === '\n' || (ch === '\r' && next === '\n')) {
             row.push(cell); rows.push(row); row = []; cell = '';
-            if (ch === '') i++;
+            if (ch === '\r') i++;
           } else cell += ch;
         }
       }
@@ -1747,12 +1745,7 @@
       const statusLabel = church.status === 'Verified Active' ? 'Active · Verified' : church.status === 'Recently Planted/Moved' ? 'Recently Planted' : 'Likely Active';
       const gmapsQuery = encodeURIComponent(`${church.name} ${church.address} ${church.city} Miyazaki`);
       const issueTitle = encodeURIComponent(`Correction: ${church.name} (${church.city})`);
-      const issueBody = encodeURIComponent(`**Church:** ${church.name}
-**City:** ${church.city}
-**Current Address:** ${church.address}
-
-**What needs updating?**
-`);
+      const issueBody = encodeURIComponent(`**Church:** ${church.name}\n**City:** ${church.city}\n**Current Address:** ${church.address}\n\n**What needs updating?**\n`);
       const reportUrl = `https://github.com/${GITHUB_REPO}/issues/new?title=${issueTitle}&body=${issueBody}`;
       const webHtml = church.website && church.website !== 'Unknown'
         ? `<div class="meta-item"><span class="meta-label">Website</span><span class="meta-value"><a href="${escapeHtml(church.website)}" target="_blank" rel="noopener">${escapeHtml(church.website.replace(/^https?:\/\//, ''))} ↗</a></span></div>`
