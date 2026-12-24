@@ -13,6 +13,9 @@ added population density layer.
 **Live Map V4:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/index-v4.html)
 adjusted population density visual to dots. added population trend markers. added print function.
 
+**Live Map V5:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/index-v5.html)
+changed pop density and peg colors. added top 10 "church desert" markers based off of population density and church proximity.
+
 ---
 
 ## Features
