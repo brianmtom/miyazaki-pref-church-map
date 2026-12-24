@@ -110,23 +110,43 @@ def try_fetch_table(stats_id):
     if isinstance(values, dict):
         values = [values]
 
-    # Track the latest time period AND take the largest value (Total Population) per municipality
-    latest_by_code = {}
+    # Store the largest value (Total Population) per municipality per time period
+    by_code_time = {}
     for entry in values:
         area_code = str(entry.get("@area", "")).strip()
         time_code = str(entry.get("@time", "")).strip()
         raw_val = str(entry.get("$", "")).replace(",", "").strip()
         if area_code not in MIYAZAKI_CODES or not raw_val.isdigit():
             continue
+
         val = int(raw_val)
-        prev = latest_by_code.get(area_code)
-        if (
-            prev is None
-            or time_code > prev["time"]
-            or (time_code == prev["time"] and val > prev["pop"])
-        ):
-            latest_by_code[area_code] = {"time": time_code, "pop": val}
-    return latest_by_code
+        by_code_time.setdefault(area_code, {})
+        if val > by_code_time[area_code].get(time_code, 0):
+            by_code_time[area_code][time_code] = val
+
+    result = {}
+    for area_code, time_map in by_code_time.items():
+        sorted_times = sorted(time_map.keys())
+        latest_t = sorted_times[-1]
+        latest_pop = time_map[latest_t]
+
+        prev_pop = time_map[sorted_times[-2]] if len(sorted_times) >= 2 else None
+        trend = None
+        if prev_pop is not None:
+            if latest_pop > prev_pop:
+                trend = "up"
+            elif latest_pop < prev_pop:
+                trend = "down"
+            else:
+                trend = "flat"
+
+        result[area_code] = {
+            "time": latest_t,
+            "pop": latest_pop,
+            "prev_pop": prev_pop,
+            "trend": trend,
+        }
+    return result
 
 
 def fetch_population():
@@ -167,6 +187,8 @@ def fetch_population():
     output = {
         kanji: {
             "pop": latest_by_code[code]["pop"],
+            "prev_pop": latest_by_code[code]["prev_pop"],
+            "trend": latest_by_code[code]["trend"],
             "code": code,
             "updated": updated_date,
         }
