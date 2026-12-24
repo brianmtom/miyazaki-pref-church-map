@@ -76,19 +76,19 @@
 
     /* Subtle dark slate basemap tuning */
     .leaflet-tile-pane {
-      filter: grayscale(80%) brightness(0.72) contrast(1.12);
+      filter: grayscale(50%) brightness(0.72) contrast(1.12);
       opacity: 0.72;
     }
 
     /* GSI Hillshade Mountain Relief (50% default opacity) */
     .relief-tile-layer {
-  filter: grayscale(80%) contrast(0.88) brightness(0.58);
+  filter: grayscale(50%) contrast(0.88) brightness(0.58);
   mix-blend-mode: screen;
     }
 
     /* GSI Standard Map (Districts, Neighborhoods, Roads) */
     .gsi-std-layer {
-      filter: grayscale(80%) invert(100%) contrast(1.1) brightness(0.85);
+      filter: grayscale(50%) invert(100%) contrast(1.1) brightness(0.85);
       mix-blend-mode: screen;
     }
 
@@ -988,13 +988,13 @@
     }
 
     #previewMap .preview-relief {
-      filter: grayscale(80%) contrast(1.05) brightness(1.12) !important;
+      filter: grayscale(50%) contrast(1.05) brightness(1.12) !important;
       mix-blend-mode: multiply !important;
       opacity: 0.22 !important;
     }
 
     #previewMap .preview-streets {
-      filter: grayscale(80%) contrast(1.05) !important;
+      filter: grayscale(50%) contrast(1.05) !important;
       mix-blend-mode: multiply !important;
       opacity: 0.48 !important;
     }
