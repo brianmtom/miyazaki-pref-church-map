@@ -1929,13 +1929,74 @@
 
       if (!items.length) {
         inspectorEl.innerHTML = `
-          <div class="inspector-top"><span class="status-badge desert">Top 10 · Church Deserts</span><button class="close-btn" id="closeInspectorBtn" type="button">×</button></div>
-          <div><h2 class="inspector-title">Top 10 Areas of Most Need</h2><div class="inspector-subtitle">Loading 500m population mesh data… Please try again in a moment.</div></div>
+          <div class="inspector-top"><span class="status-badge desert">Miyazaki Prefecture</span><button class="close-btn" id="closeInspectorBtn" type="button">×</button></div>
+          <div><h2 class="inspector-title">Top 10 Areas of Most Need</h2><div class="inspector-subtitle">Places in most need of a church based off of population density and church availability.</div></div>
         `;
         document.getElementById('closeInspectorBtn').addEventListener('click', closeInspector);
         inspectorEl.classList.add('open');
         return;
       }
+
+      const rowsHtml = items.slice(0, 10).map((item, idx) => {
+        const rank = item.rank || (idx + 1);
+        const locationTitle = escapeHtml(
+          item.locationEn ||
+          item.location ||
+          (item.nearestChurch && item.nearestChurch.city
+            ? `${item.nearestChurch.city} Area`
+            : `${item.lat.toFixed(4)}, ${item.lng.toFixed(4)}`)
+        );
+        const pop = Math.round(Number(item.pop || 0)).toLocaleString();
+        const dist = item.nearestDistKm != null ? `${Number(item.nearestDistKm).toFixed(2)} km` : '—';
+        const nearest = item.nearestChurch ? escapeHtml(item.nearestChurch.name || item.nearestChurch) : 'Unknown';
+        const nearestCity = item.nearestChurch && item.nearestChurch.city ? ` (${escapeHtml(item.nearestChurch.city)})` : '';
+        const score = Math.round(Number(item.score || 0)).toLocaleString();
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.lat},${item.lng}`)}`;
+
+        return `
+          <button type="button" class="need-item" data-idx="${idx}">
+            <span class="need-rank-badge">${rank}</span>
+            <div class="need-item-body">
+              <div class="need-item-title">${locationTitle}</div>
+              <div class="need-item-meta">
+                <strong>${pop}</strong> residents<br/>
+                Nearest church: <strong>${dist}</strong> away<br/>
+                ${nearest}${nearestCity}
+              </div>
+              <div class="need-item-score">
+                <span>Need score: ${score}</span>
+                <a href="${mapsUrl}" target="_blank" rel="noopener" style="color:#93c5fd;text-decoration:none;" onclick="event.stopPropagation();">Maps ↗</a>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      inspectorEl.innerHTML = `
+        <div class="inspector-top"><span class="status-badge desert">Miyazaki Prefecture</span><button class="close-btn" id="closeInspectorBtn" type="button">×</button></div>
+        <div>
+          <h2 class="inspector-title">Top 10 Areas of Most Need</h2>
+          <div class="inspector-subtitle">Places in most need of a church based off of population density and church availability.</div>
+        </div>
+        <div class="divider"></div>
+        <div class="need-list">${rowsHtml}</div>
+      `;
+
+      document.getElementById('closeInspectorBtn').addEventListener('click', closeInspector);
+      inspectorEl.querySelectorAll('.need-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = items[Number(btn.dataset.idx)];
+          if (!item) return;
+          if (!popGlowVisible) {
+            togglePopGlowBtn.click();
+          }
+          map.flyTo([item.lat, item.lng], Math.max(map.getZoom(), 12), { duration: 0.65 });
+          openDesertInspector(item);
+        });
+      });
+
+      inspectorEl.classList.add('open');
+    }
 
       const rowsHtml = items.slice(0, 10).map((item, idx) => {
         const rank = item.rank || (idx + 1);
@@ -1990,27 +2051,147 @@
       inspectorEl.classList.add('open');
     }
 
-    function openDesertInspector(d) {
-      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.lat},${d.lng}`)}`;
-      selectedChurchId = null; renderPegs();
-      inspectorEl.innerHTML = `
-        <div class="inspector-top"><span class="status-badge desert">Church Desert · #${d.rank} of 10</span><button class="close-btn" id="closeInspectorBtn" type="button">×</button></div>
-        <div><h2 class="inspector-title">#${d.rank} Highest Need Area</h2><div class="inspector-subtitle">500m Mesh · ${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}</div></div>
-        <div class="divider"></div>
-        <div class="meta-list">
-          <div class="meta-item"><span class="meta-label">500m Block Population</span><span class="meta-value">${d.pop.toLocaleString()} residents</span></div>
-          <div class="meta-item"><span class="meta-label">Distance to Nearest Church</span><span class="meta-value">${d.nearestDistKm.toFixed(2)} km</span></div>
-          <div class="meta-item"><span class="meta-label">Nearest Tracked Church</span><span class="meta-value">${escapeHtml(d.nearestChurch ? d.nearestChurch.name : 'Unknown')}${d.nearestChurch && d.nearestChurch.city ? ` (${escapeHtml(d.nearestChurch.city)})` : ''}</span></div>
-        </div>
-        <div class="ratio-box" style="background:rgba(239,68,68,0.09); border-color:rgba(239,68,68,0.32);">
-          <div class="ratio-label" style="color:#fca5a5;">Need Score (Pop × Distance, 5 km cap)</div>
-          <div class="ratio-value"><strong>${Math.round(d.score).toLocaleString()}</strong></div>
-        </div>
-        <div class="divider"></div>
-        <div class="action-links"><a class="action-link" href="${gmapsUrl}" target="_blank" rel="noopener">Open area in Google Maps ↗</a></div>
-      `;
-      document.getElementById('closeInspectorBtn').addEventListener('click', closeInspector);
-      inspectorEl.classList.add('open');
+    // Exact English / Japanese neighborhood names keyed by Top 10 rank.
+    // Fill in or tweak any rank anytime — any rank left out will auto-lookup via Nominatim.
+    const NEED_LOCATIONS = {
+      // Example:
+      // 4: { en: 'Sadowara Town, Tomidakita', ja: '佐土原町、富田北' },
+    };
+
+    const _geoLabelCache = (() => {
+      try { return JSON.parse(localStorage.getItem('desert_geo_cache_v1') || '{}'); }
+      catch { return {}; }
+    })();
+
+    async function fetchNeighborhoodLabel(lat, lng) {
+      const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+      if (_geoLabelCache[key]) return _geoLabelCache[key];
+
+      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=16&addressdetails=1&accept-language=en`;
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        const a = data.address || {};
+        const city = a.city || a.town || a.village || a.county || '';
+        const hood = a.neighbourhood || a.suburb || a.quarter || a.hamlet || a.locality || '';
+        const en = [city, hood].filter(Boolean).join(', ') || (data.display_name ? data.display_name.split(',').slice(0, 2).join(',').trim() : '');
+        if (!en) return null;
+        const result = { en, ja: '' };
+        _geoLabelCache[key] = result;
+        try { localStorage.setItem('desert_geo_cache_v1', JSON.stringify(_geoLabelCache)); } catch {}
+        return result;
+      } catch {
+        return null;
+      }
+    }
+
+    function renderTop10ChurchDeserts() {
+      desertPinsLayer.clearLayers();
+      if (!popRawPoints.length || !CHURCHES.length) return;
+
+      const scored = [];
+      for (const pt of popRawPoints) {
+        if (pt.pop < 50) continue;
+
+        let nearestDistKm = Infinity;
+        let nearestChurch = null;
+        for (const c of CHURCHES) {
+          if (!Number.isFinite(c.lat) || !Number.isFinite(c.lng)) continue;
+          const d = haversineKm(pt.lat, pt.lng, c.lat, c.lng);
+          if (d < nearestDistKm) {
+            nearestDistKm = d;
+            nearestChurch = c;
+          }
+        }
+        if (!nearestChurch) continue;
+
+        const cappedDist = Math.min(nearestDistKm, 5.0);
+        const score = pt.pop * cappedDist;
+        scored.push({ lat: pt.lat, lng: pt.lng, pop: pt.pop, nearestDistKm, nearestChurch, score });
+      }
+
+      scored.sort((a, b) => b.score - a.score);
+
+      const top10 = [];
+      for (const candidate of scored) {
+        const tooClose = top10.some(chosen => haversineKm(candidate.lat, candidate.lng, chosen.lat, chosen.lng) < 2.5);
+        if (!tooClose) {
+          top10.push(candidate);
+          if (top10.length === 10) break;
+        }
+      }
+
+      window.topNeedAreas = top10;
+
+      top10.forEach((d, idx) => {
+        d.rank = idx + 1;
+
+        // 1. Check manual lookup map first, then cached reverse-geocode, then nearest church city
+        const manual = NEED_LOCATIONS[d.rank];
+        const cacheKey = `${d.lat.toFixed(4)},${d.lng.toFixed(4)}`;
+        const cached = _geoLabelCache[cacheKey];
+
+        if (manual) {
+          d.locationEn = manual.en;
+          d.locationJa = manual.ja || '';
+        } else if (cached) {
+          d.locationEn = cached.en;
+          d.locationJa = cached.ja || '';
+        } else {
+          d.locationEn = d.nearestChurch && d.nearestChurch.city ? `${d.nearestChurch.city} Area` : `Area #${d.rank}`;
+          d.locationJa = '';
+        }
+
+        const icon = L.divIcon({
+          className: 'desert-pin-wrapper',
+          html: `<div class="desert-pin"><span>${d.rank}</span></div>`,
+          iconSize: [26, 26],
+          iconAnchor: [13, 26]
+        });
+
+        const marker = L.marker([d.lat, d.lng], { icon, pane: 'desertPane' })
+          .bindTooltip(
+            `<strong>#${d.rank} ${escapeHtml(d.locationEn)}</strong><br/>Pop: ${Math.round(d.pop).toLocaleString()} · Nearest: ${d.nearestDistKm.toFixed(2)} km`,
+            { direction: 'top', offset: [0, -26], className: 'church-tip' }
+          );
+
+        marker.on('click', (e) => {
+          L.DomEvent.stopPropagation(e);
+          openDesertInspector(d);
+        });
+
+        d._marker = marker;
+        marker.addTo(desertPinsLayer);
+      });
+
+      // 2. Background reverse-geocode for any rank not in NEED_LOCATIONS or localStorage cache
+      (async () => {
+        let updatedAny = false;
+        for (const d of top10) {
+          const cacheKey = `${d.lat.toFixed(4)},${d.lng.toFixed(4)}`;
+          if (NEED_LOCATIONS[d.rank] || _geoLabelCache[cacheKey]) continue;
+
+          const resolved = await fetchNeighborhoodLabel(d.lat, d.lng);
+          if (resolved && resolved.en) {
+            d.locationEn = resolved.en;
+            d.locationJa = resolved.ja || '';
+            if (d._marker) {
+              d._marker.setTooltipContent(
+                `<strong>#${d.rank} ${escapeHtml(d.locationEn)}</strong><br/>Pop: ${Math.round(d.pop).toLocaleString()} · Nearest: ${d.nearestDistKm.toFixed(2)} km`
+              );
+            }
+            updatedAny = true;
+          }
+          // Polite 1.1s spacing to respect Nominatim's 1 req/sec policy
+          await new Promise(r => setTimeout(r, 1100));
+        }
+
+        // If the Top 10 inspector is currently open, refresh it with the resolved neighborhood names
+        if (updatedAny && inspectorEl.classList.contains('open') && inspectorEl.querySelector('.need-list')) {
+          openTopNeedInspector();
+        }
+      })();
     }
 
     // ============================================================
