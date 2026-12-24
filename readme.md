@@ -10,9 +10,6 @@ updated map pins to be more accurate. added a terrain and streets layer.
 **Live Map V3:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/index-v3.html)
 added population density layer.
 
-**Live Map V4:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/index-v4.html)
-added print function.
-
 ---
 
 ## Features
