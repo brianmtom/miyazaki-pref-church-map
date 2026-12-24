@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Miyazaki Church Atlas — v3</title>
+  <title>Miyazaki Church Atlas — v3 (Print Studio)</title>
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -99,7 +99,7 @@
       filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.65));
     }
 
-    /* Matte frosted-glass surface with gentle gradient + lit top edge */
+    /* Matte frosted-glass surface */
     .glass {
       position: relative;
       background: linear-gradient(
@@ -117,7 +117,6 @@
         0 14px 36px rgba(0, 0, 0, 0.45);
     }
 
-    /* Gradient outline overlay (brighter top-left, fading bottom-right) */
     .glass::before {
       content: "";
       position: absolute;
@@ -140,7 +139,6 @@
       z-index: 1;
     }
 
-    /* Keep inner text/buttons interactive above the border overlay */
     .glass > * {
       position: relative;
       z-index: 2;
@@ -421,7 +419,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Subtle Unchurched Snapshot Pill */
     .unchurched-bar {
       display: flex;
       align-items: center;
@@ -493,6 +490,22 @@
       border-radius: 10px;
       padding: 3px;
       gap: 2px;
+    }
+
+    .print-pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .print-pill .toggle-chip {
+      color: var(--text-primary);
+      padding: 5px 11px;
+    }
+
+    .print-pill .toggle-chip:hover {
+      background: rgba(255, 255, 255, 0.1);
     }
 
     .icon-btn {
@@ -583,23 +596,9 @@
       border: 1px solid transparent;
     }
 
-    .status-badge.verified {
-      background: var(--emerald-soft);
-      border-color: var(--emerald-border);
-      color: #86efac;
-    }
-
-    .status-badge.recent {
-      background: var(--cyan-soft);
-      border-color: var(--cyan-border);
-      color: #67e8f9;
-    }
-
-    .status-badge.likely {
-      background: var(--amber-soft);
-      border-color: var(--amber-border);
-      color: #fcd34d;
-    }
+    .status-badge.verified { background: var(--emerald-soft); border-color: var(--emerald-border); color: #86efac; }
+    .status-badge.recent { background: var(--cyan-soft); border-color: var(--cyan-border); color: #67e8f9; }
+    .status-badge.likely { background: var(--amber-soft); border-color: var(--amber-border); color: #fcd34d; }
 
     .inspector-title {
       font-size: 1.04rem;
@@ -615,73 +614,17 @@
       margin-top: 3px;
     }
 
-    .meta-list {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
-    .meta-item {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .meta-label {
-      font-size: 0.67rem;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-tertiary);
-    }
-
-    .meta-value {
-      font-size: 0.81rem;
-      line-height: 1.45;
-      color: #e5e7eb;
-    }
-
-    .meta-value a {
-      color: #93c5fd;
-      text-decoration: none;
-      word-break: break-word;
-    }
-
-    .meta-value a:hover {
-      text-decoration: underline;
-    }
-
-    .action-links {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .action-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.79rem;
-      font-weight: 500;
-      color: #60a5fa;
-      text-decoration: none;
-      transition: color 0.15s;
-    }
-
-    .action-link:hover {
-      color: #93c5fd;
-      text-decoration: underline;
-    }
-
-    .action-link.subtle {
-      font-size: 0.73rem;
-      color: var(--text-secondary);
-      font-weight: 400;
-    }
-
-    .action-link.subtle:hover {
-      color: var(--text-primary);
-    }
+    .meta-list { display: flex; flex-direction: column; gap: 11px; }
+    .meta-item { display: flex; flex-direction: column; gap: 2px; }
+    .meta-label { font-size: 0.67rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-tertiary); }
+    .meta-value { font-size: 0.81rem; line-height: 1.45; color: #e5e7eb; }
+    .meta-value a { color: #93c5fd; text-decoration: none; word-break: break-word; }
+    .meta-value a:hover { text-decoration: underline; }
+    .action-links { display: flex; flex-direction: column; gap: 8px; }
+    .action-link { display: inline-flex; align-items: center; gap: 5px; font-size: 0.79rem; font-weight: 500; color: #60a5fa; text-decoration: none; }
+    .action-link:hover { color: #93c5fd; text-decoration: underline; }
+    .action-link.subtle { font-size: 0.73rem; color: var(--text-secondary); font-weight: 400; }
+    .action-link.subtle:hover { color: var(--text-primary); }
 
     .ratio-box {
       background: rgba(244, 114, 182, 0.08);
@@ -690,46 +633,12 @@
       padding: 11px 12px;
     }
 
-    .ratio-label {
-      font-size: 0.67rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--pink);
-      font-weight: 600;
-      margin-bottom: 3px;
-    }
+    .ratio-label { font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--pink); font-weight: 600; margin-bottom: 3px; }
+    .ratio-value { font-size: 0.84rem; color: var(--text-primary); line-height: 1.4; }
+    .town-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .town-chip { background: var(--red-soft); border: 1px solid var(--red-border); color: #fecaca; border-radius: 6px; padding: 3px 7px; font-size: 0.71rem; font-family: inherit; cursor: pointer; }
+    .town-chip:hover { background: rgba(239, 68, 68, 0.26); }
 
-    .ratio-value {
-      font-size: 0.84rem;
-      color: var(--text-primary);
-      line-height: 1.4;
-    }
-
-    /* Unchurched Towns Chip List inside Prefecture Inspector */
-    .town-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 6px;
-    }
-
-    .town-chip {
-      background: var(--red-soft);
-      border: 1px solid var(--red-border);
-      color: #fecaca;
-      border-radius: 6px;
-      padding: 3px 7px;
-      font-size: 0.71rem;
-      font-family: inherit;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    .town-chip:hover {
-      background: rgba(239, 68, 68, 0.26);
-    }
-
-    /* Bottom-left subtle attribution */
     .map-footer {
       position: fixed;
       left: 20px;
@@ -752,9 +661,7 @@
       font-size: 14px;
       font-weight: 600;
       letter-spacing: 0.06em;
-      text-shadow:
-        0 1px 3px #000,
-        0 0 8px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, 0.95);
       pointer-events: auto;
       cursor: pointer;
       white-space: nowrap;
@@ -763,22 +670,9 @@
       transition: opacity 0.2s ease, transform 0.14s ease;
     }
 
-    .pref-label:hover {
-      transform: scale(1.06);
-    }
-
-    .pref-en-sublabel {
-      display: block;
-      font-size: 10px;
-      font-weight: 500;
-      color: #ffffff;
-      letter-spacing: 0.04em;
-    }
-
-    #map.hide-pref-label .pref-label {
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
+    .pref-label:hover { transform: scale(1.06); }
+    .pref-en-sublabel { display: block; font-size: 10px; font-weight: 500; color: #ffffff; letter-spacing: 0.04em; }
+    #map.hide-pref-label .pref-label { opacity: 0 !important; pointer-events: none !important; }
 
     .muni-kanji-label {
       background: transparent !important;
@@ -788,11 +682,7 @@
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.02em;
-      text-shadow:
-        0 1px 2px #000,
-        0 0 4px #000,
-        0 0 10px rgba(0, 0, 0, 0.95),
-        0 0 16px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 1px 2px #000, 0 0 4px #000, 0 0 10px rgba(0, 0, 0, 0.95), 0 0 16px rgba(0, 0, 0, 0.9);
       pointer-events: auto;
       cursor: pointer;
       white-space: nowrap;
@@ -803,80 +693,25 @@
       transition: transform 0.14s ease, opacity 0.15s ease;
     }
 
-    .muni-kanji-label:hover {
-      transform: translate(-50%, -50%) scale(calc(var(--label-scale, 1) * 1.15));
-    }
+    .muni-kanji-label:hover { transform: translate(-50%, -50%) scale(calc(var(--label-scale, 1) * 1.15)); }
+    .muni-en-sublabel { display: inline; font-size: 10px; font-weight: 600; color: #ffffff; }
+    .muni-pop-sublabel { display: block; font-size: 9px; font-weight: 500; color: var(--pink); letter-spacing: 0.01em; margin-top: 1px; font-variant-numeric: tabular-nums; }
 
-    .muni-en-sublabel {
-      display: inline;
-      font-size: 10px;
-      font-weight: 600;
-      color: #ffffff;
-    }
-
-    .muni-pop-sublabel {
-      display: block;
-      font-size: 9px;
-      font-weight: 500;
-      color: var(--pink);
-      letter-spacing: 0.01em;
-      margin-top: 1px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Accessible Lite-Brite indicator pegs */
-    .church-peg-wrapper {
-      background: transparent;
-      border: none;
-    }
-
-    .church-peg {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .church-peg:hover,
-    .church-peg.selected {
-      transform: scale(1.65);
-      outline: 1.5px solid #ffffff;
-      outline-offset: 2px;
-      z-index: 1000 !important;
-    }
-
-    .church-peg.verified {
-      background: radial-gradient(circle at 35% 35%, #dcfce7 0%, #22c55e 65%, #15803d 100%);
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7), 0 0 16px rgba(34, 197, 94, 0.28);
-    }
-
-    .church-peg.recent {
-      background: radial-gradient(circle at 35% 35%, #ecfeff 0%, #22d3ee 65%, #0891b2 100%);
-      box-shadow: 0 0 9px rgba(34, 211, 238, 0.8), 0 0 18px rgba(34, 211, 238, 0.35);
-      outline: 1.5px solid rgba(255, 255, 255, 0.9);
-      outline-offset: 1px;
-      animation: pulse 2s ease-in-out infinite;
-    }
-
-    .church-peg.likely {
-      background: radial-gradient(circle at 35% 35%, #fef3c7 0%, #f59e0b 68%, #92400e 100%);
-      box-shadow: 0 0 6px rgba(245, 158, 11, 0.55);
-      opacity: 0.92;
-    }
+    .church-peg-wrapper { background: transparent; border: none; }
+    .church-peg { width: 100%; height: 100%; border-radius: 50%; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .church-peg:hover, .church-peg.selected { transform: scale(1.65); outline: 1.5px solid #ffffff; outline-offset: 2px; z-index: 1000 !important; }
+    .church-peg.verified { background: radial-gradient(circle at 35% 35%, #dcfce7 0%, #22c55e 65%, #15803d 100%); box-shadow: 0 0 8px rgba(34, 197, 94, 0.7), 0 0 16px rgba(34, 197, 94, 0.28); }
+    .church-peg.recent { background: radial-gradient(circle at 35% 35%, #ecfeff 0%, #22d3ee 65%, #0891b2 100%); box-shadow: 0 0 9px rgba(34, 211, 238, 0.8), 0 0 18px rgba(34, 211, 238, 0.35); outline: 1.5px solid rgba(255, 255, 255, 0.9); outline-offset: 1px; animation: pulse 2s ease-in-out infinite; }
+    .church-peg.likely { background: radial-gradient(circle at 35% 35%, #fef3c7 0%, #f59e0b 68%, #92400e 100%); box-shadow: 0 0 6px rgba(245, 158, 11, 0.55); opacity: 0.92; }
 
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.28); opacity: 0.78; }
     }
 
-    /* Hide Leaflet default UI chrome */
     .leaflet-control-zoom,
-    .leaflet-control-attribution {
-      display: none !important;
-    }
+    .leaflet-control-attribution { display: none !important; }
 
-    /* Clean Tooltip */
     .leaflet-tooltip.church-tip {
       background: var(--bg-surface-solid);
       color: var(--text-primary);
@@ -887,47 +722,209 @@
       font-size: 0.74rem;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
     }
-
-    .leaflet-tooltip.church-tip::before {
-      border-top-color: var(--bg-surface-solid);
-    }
+    .leaflet-tooltip.church-tip::before { border-top-color: var(--bg-surface-solid); }
 
     /* ============================================================
-       PRINT STUDIO MODAL (Matches v3 Frosted-Glass UI)
+       LIVE INTERACTIVE PRINT STUDIO (Google Maps-style Framing)
        ============================================================ */
-    .modal-backdrop {
+    .studio-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(5, 6, 10, 0.72);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(6, 7, 11, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: none;
+      z-index: 3000;
+      padding: 20px;
+      gap: 20px;
       align-items: center;
       justify-content: center;
-      z-index: 3000;
-      padding: 16px;
     }
 
-    .modal-backdrop.open {
+    .studio-overlay.open {
       display: flex;
     }
 
-    .modal-card {
-      width: 100%;
-      max-width: 440px;
-      border-radius: 16px;
-      padding: 20px 22px;
-      color: var(--text-primary);
+    /* Left: Live Paper Preview Stage */
+    .studio-stage {
+      flex: 1 1 auto;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      gap: 10px;
     }
 
-    .modal-header {
+    .studio-stage-hint {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .studio-paper {
+      position: relative;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 3px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px 10px;
+      transition: width 0.2s ease, height 0.2s ease;
+      overflow: hidden;
+    }
+
+    .paper-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1.5px solid #0f172a;
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+      gap: 10px;
+    }
+
+    .paper-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+
+    .paper-sub {
+      font-size: 9px;
+      color: #475569;
+      margin-top: 1px;
+    }
+
+    .paper-stats {
+      text-align: right;
+      font-size: 9px;
+      color: #1e293b;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .paper-map-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    #previewMap {
+      width: 100%;
+      height: 100%;
+      background: #ffffff !important;
+      cursor: grab;
+    }
+
+    #previewMap:active {
+      cursor: grabbing;
+    }
+
+    /* Crisp print-styled overlays INSIDE the live preview map */
+    #previewMap .leaflet-tile-pane {
+      filter: none !important;
+      opacity: 1 !important;
+    }
+
+    #previewMap .preview-relief {
+      filter: grayscale(100%) contrast(1.15) !important;
+      mix-blend-mode: multiply !important;
+      opacity: 0.4 !important;
+    }
+
+    #previewMap .preview-streets {
+      filter: grayscale(100%) contrast(1.05) !important;
+      mix-blend-mode: multiply !important;
+      opacity: 0.48 !important;
+    }
+
+    #previewMap .preview-peg {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 1.25px solid #ffffff;
+      box-shadow: 0 0 0 0.75px #0f172a;
+    }
+    #previewMap .preview-peg.verified { background: #15803d; }
+    #previewMap .preview-peg.recent { background: #0284c7; }
+    #previewMap .preview-peg.likely { background: #d97706; }
+
+    #previewMap .preview-muni-label {
+      color: #0f172a !important;
+      font-size: 9.5px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+      line-height: 1.15;
+      transform: translate(-50%, -50%);
+      text-shadow: 0 0 3px #ffffff, 0 0 5px #ffffff, 0 0 8px #ffffff;
+      pointer-events: none;
+    }
+    #previewMap .preview-muni-label .en { font-weight: 700; color: #0f172a; }
+    #previewMap .preview-muni-label .pop { display: block; font-size: 8px; color: #be185d; font-weight: 600; }
+
+    .paper-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      border-top: 1px solid #0f172a;
+      padding-top: 4px;
+      margin-top: 6px;
+      font-size: 8px;
+      color: #334155;
+      flex-shrink: 0;
+      gap: 8px;
     }
 
-    .modal-header h2 {
+    .paper-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .pf-swatch {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 3px;
+      vertical-align: middle;
+      border: 0.6px solid #0f172a;
+    }
+
+    /* Right: Studio Sidebar Controls */
+    .studio-sidebar {
+      width: 300px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+
+    .studio-sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .studio-sidebar-header h2 {
       font-size: 1rem;
       font-weight: 600;
       letter-spacing: -0.015em;
@@ -936,8 +933,7 @@
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 14px 0;
+      gap: 10px;
     }
 
     .form-group {
@@ -946,33 +942,20 @@
       gap: 5px;
     }
 
-    .form-group.full {
-      grid-column: 1 / -1;
-    }
-
-    .form-group label {
-      font-size: 0.69rem;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-secondary);
-    }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 0.67rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
 
     .form-select {
       width: 100%;
-      background: rgba(11, 12, 16, 0.7);
+      background: rgba(11, 12, 16, 0.72);
       border: 1px solid var(--border-hairline);
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 7px 9px;
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       outline: none;
       cursor: pointer;
-    }
-
-    .form-select:focus {
-      border-color: var(--border-strong);
     }
 
     .checkbox-stack {
@@ -983,14 +966,13 @@
       border: 1px solid var(--border-hairline);
       border-radius: 10px;
       padding: 11px 12px;
-      margin-bottom: 14px;
     }
 
     .checkbox-row {
       display: flex;
       align-items: center;
       gap: 9px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--text-primary);
       cursor: pointer;
     }
@@ -1002,320 +984,152 @@
       cursor: pointer;
     }
 
+    .preview-zoom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(11, 12, 16, 0.45);
+      border: 1px solid var(--border-hairline);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .preview-zoom-btns {
+      display: flex;
+      gap: 4px;
+    }
+
     .print-tip {
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       color: var(--text-secondary);
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border-hairline);
       border-radius: 9px;
       padding: 9px 11px;
       line-height: 1.45;
-      margin-bottom: 16px;
     }
 
-    .print-tip strong {
-      color: var(--text-primary);
-    }
+    .print-tip strong { color: var(--text-primary); }
 
-    .modal-actions {
+    .studio-actions {
       display: flex;
-      justify-content: flex-end;
       gap: 8px;
+      margin-top: auto;
     }
 
     .btn-secondary {
+      flex: 1;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border-hairline);
       color: var(--text-secondary);
       border-radius: 8px;
-      padding: 7px 14px;
+      padding: 8px 12px;
       font-family: inherit;
       font-size: 0.78rem;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.15s;
     }
 
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.11);
-      color: var(--text-primary);
-    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.11); color: var(--text-primary); }
 
     .btn-primary {
+      flex: 1.6;
       background: #16a34a;
       border: 1px solid rgba(34, 197, 94, 0.65);
       color: #ffffff;
       border-radius: 8px;
-      padding: 7px 15px;
+      padding: 8px 12px;
       font-family: inherit;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s;
     }
 
-    .btn-primary:hover {
-      background: #15803d;
-    }
-
-    /* Print-Only Header & Footer (hidden on screen) */
-    #printHeader,
-    #printFooter {
-      display: none;
-    }
+    .btn-primary:hover { background: #15803d; }
 
     /* ============================================================
-       PRINT MODE (Ink-Saving Light Prayer Map for A4 / A3 / A2)
+       @MEDIA PRINT — Print ONLY the Live Preview Paper Sheet!
        ============================================================ */
-    body.print-mode {
-      display: flex !important;
-      flex-direction: column !important;
-      width: 100vw !important;
-      height: 100vh !important;
-      background: #ffffff !important;
-      color: #0f172a !important;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-    }
-
-    body.print-mode .command-card,
-    body.print-mode .top-right-controls,
-    body.print-mode .inspector-card,
-    body.print-mode .map-footer,
-    body.print-mode .modal-backdrop {
-      display: none !important;
-    }
-
-    body.print-mode #printHeader {
-      display: flex !important;
-      justify-content: space-between;
-      align-items: flex-end;
-      padding: 10px 14px 7px;
-      border-bottom: 2px solid #0f172a;
-      background: #ffffff;
-      color: #0f172a;
-      flex-shrink: 0;
-    }
-
-    body.print-mode #printHeader .ph-title {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    body.print-mode #printHeader .ph-sub {
-      font-size: 10px;
-      color: #475569;
-      margin-top: 2px;
-    }
-
-    body.print-mode #printHeader .ph-stats {
-      text-align: right;
-      font-size: 10px;
-      color: #1e293b;
-      line-height: 1.4;
-    }
-
-    body.print-mode #map {
-      position: relative !important;
-      inset: auto !important;
-      flex: 1 1 auto !important;
-      width: 100% !important;
-      height: auto !important;
-      background: #ffffff !important;
-      border-left: 1px solid #cbd5e1;
-      border-right: 1px solid #cbd5e1;
-    }
-
-    body.print-mode .leaflet-tile-pane {
-      filter: none !important;
-      opacity: 1 !important;
-    }
-
-    body.print-mode .relief-tile-layer {
-      filter: grayscale(100%) contrast(1.15) !important;
-      mix-blend-mode: multiply !important;
-      opacity: 0.4 !important;
-    }
-
-    body.print-mode .gsi-std-layer {
-      filter: grayscale(100%) contrast(1.05) !important;
-      mix-blend-mode: multiply !important;
-      opacity: 0.48 !important;
-    }
-
-    body.print-mode .leaflet-liteBriteGridPane-pane {
-      display: none !important;
-    }
-
-    body.print-mode .leaflet-prefBorderPane-pane path {
-      filter: none !important;
-    }
-
-    /* High-contrast paper pegs */
-    body.print-mode .church-peg {
-      border: 1.25px solid #ffffff !important;
-      box-shadow: 0 0 0 0.75px #0f172a !important;
-      outline: none !important;
-      animation: none !important;
-    }
-
-    body.print-mode .church-peg.verified {
-      background: #15803d !important;
-    }
-
-    body.print-mode .church-peg.recent {
-      background: #0284c7 !important;
-    }
-
-    body.print-mode .church-peg.likely {
-      background: #d97706 !important;
-    }
-
-    /* Crisp dark text labels on white paper */
-    body.print-mode .pref-label {
-      color: #0f172a !important;
-      text-shadow: 0 0 4px #ffffff, 0 0 6px #ffffff !important;
-    }
-
-    body.print-mode .pref-en-sublabel {
-      color: #334155 !important;
-    }
-
-    body.print-mode .muni-kanji-label {
-      color: #0f172a !important;
-      text-shadow: 0 0 3px #ffffff, 0 0 5px #ffffff, 0 0 8px #ffffff !important;
-    }
-
-    body.print-mode .muni-en-sublabel {
-      color: #1e293b !important;
-    }
-
-    body.print-mode .muni-pop-sublabel {
-      color: #be185d !important;
-    }
-
-    body.print-mode #printFooter {
-      display: flex !important;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      padding: 7px 14px 8px;
-      border-top: 1px solid #0f172a;
-      background: #ffffff;
-      color: #1e293b;
-      font-size: 9.5px;
-      line-height: 1.45;
-      flex-shrink: 0;
-    }
-
-    .pf-legend {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 11px;
-      font-weight: 600;
-    }
-
-    .pf-swatch {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      margin-right: 4px;
-      vertical-align: middle;
-      border: 0.75px solid #0f172a;
-    }
-
-    .pf-unchurched {
-      max-width: 58%;
-      color: #334155;
-      text-align: right;
-    }
-
-    .pf-unchurched strong {
-      color: #991b1b;
-    }
-
     @media print {
+      html, body {
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: hidden !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      /* Hide the main dark-mode map and all app UI chrome */
+      #map,
       .command-card,
       .top-right-controls,
       .inspector-card,
       .map-footer,
-      .modal-backdrop {
+      .studio-sidebar,
+      .studio-stage-hint {
         display: none !important;
+      }
+
+      .studio-overlay {
+        position: fixed !important;
+        inset: 0 !important;
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        backdrop-filter: none !important;
+      }
+
+      .studio-stage {
+        width: 100% !important;
+        height: 100% !important;
+        display: block !important;
+      }
+
+      .studio-paper {
+        width: 100% !important;
+        height: 100% !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .studio-overlay {
+        flex-direction: column;
+        padding: 12px;
+        gap: 12px;
+      }
+      .studio-stage {
+        height: 56%;
+        width: 100%;
+      }
+      .studio-sidebar {
+        width: 100%;
+        max-height: 42%;
       }
     }
 
     @media (max-width: 640px) {
-      .command-card {
-        top: 12px;
-        left: 12px;
-        width: calc(100vw - 24px);
-      }
-
-      .top-right-controls {
-        left: 10px;
-        right: 10px;
-        bottom: 12px;
-        top: auto;
-        width: auto;
-        max-width: calc(100vw - 20px);
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 6px;
-      }
-
-      .segmented-pill {
-        flex: 1 1 auto;
-        min-width: 0;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        display: flex;
-        flex-wrap: nowrap;
-      }
-
-      .segmented-pill::-webkit-scrollbar {
-        display: none;
-      }
-
-      .toggle-chip {
-        padding: 6px 9px;
-        font-size: 0.72rem;
-        white-space: nowrap;
-        flex-shrink: 0;
-      }
-
-      .zoom-pill {
-        flex-shrink: 0;
-      }
-
-      .inspector-card {
-        right: 12px;
-        left: 12px;
-        bottom: 60px;
-        width: auto;
-        max-height: 55vh;
-      }
-
-      .map-footer {
-        display: none;
-      }
+      .command-card { top: 12px; left: 12px; width: calc(100vw - 24px); }
+      .top-right-controls { left: 10px; right: 10px; bottom: 12px; top: auto; width: auto; max-width: calc(100vw - 20px); }
+      .segmented-pill { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+      .segmented-pill::-webkit-scrollbar { display: none; }
+      .toggle-chip { padding: 6px 9px; font-size: 0.72rem; white-space: nowrap; flex-shrink: 0; }
+      .zoom-pill, .print-pill { flex-shrink: 0; }
+      .inspector-card { right: 12px; left: 12px; bottom: 60px; width: auto; max-height: 55vh; }
+      .map-footer { display: none; }
     }
   </style>
 </head>
 <body>
-  <!-- Print-only Header Banner -->
-  <div id="printHeader">
-    <div>
-      <div class="ph-title" id="printTitle">Miyazaki Prefecture Church Prayer Map</div>
-      <div class="ph-sub" id="printSubtitle">Format: A3 Portrait · Miyazaki Church Atlas</div>
-    </div>
-    <div class="ph-stats" id="printStats"></div>
-  </div>
-
   <!-- Full-bleed Map -->
   <div id="map"></div>
 
@@ -1342,35 +1156,20 @@
 
     <div class="command-card-body">
       <div class="divider"></div>
-
       <div class="search-box">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input
-          type="text"
-          id="searchInput"
-          class="search-input"
-          placeholder="Search churches, denominations…"
-          autocomplete="off"
-        />
+        <input type="text" id="searchInput" class="search-input" placeholder="Search churches, denominations…" autocomplete="off" />
         <span class="kbd-hint">⌘K</span>
       </div>
 
       <div class="filter-row" id="statusFilters">
-        <button class="pill-btn active" data-status="ALL" type="button">
-          All <span class="pill-count" id="countTotal">0</span>
-        </button>
-        <button class="pill-btn" data-status="Verified Active" type="button">
-          <i class="pill-dot emerald"></i> Verified <span class="pill-count" id="countVerified">0</span>
-        </button>
-        <button class="pill-btn" data-status="Recently Planted/Moved" type="button">
-          <i class="pill-dot cyan"></i> Recent <span class="pill-count" id="countRecent">0</span>
-        </button>
-        <button class="pill-btn" data-status="Likely Active" type="button">
-          <i class="pill-dot amber"></i> Likely <span class="pill-count" id="countLikely">0</span>
-        </button>
+        <button class="pill-btn active" data-status="ALL" type="button">All <span class="pill-count" id="countTotal">0</span></button>
+        <button class="pill-btn" data-status="Verified Active" type="button"><i class="pill-dot emerald"></i> Verified <span class="pill-count" id="countVerified">0</span></button>
+        <button class="pill-btn" data-status="Recently Planted/Moved" type="button"><i class="pill-dot cyan"></i> Recent <span class="pill-count" id="countRecent">0</span></button>
+        <button class="pill-btn" data-status="Likely Active" type="button"><i class="pill-dot amber"></i> Likely <span class="pill-count" id="countLikely">0</span></button>
       </div>
 
       <button class="unchurched-bar" id="unchurchedSnapshotBtn" type="button" title="View prefecture snapshot">
@@ -1387,8 +1186,15 @@
       <button class="toggle-chip active" id="toggleLabelsBtn" type="button">Labels</button>
       <button class="toggle-chip" id="toggleGsiStdBtn" type="button">Streets</button>
       <button class="toggle-chip" id="togglePopGlowBtn" type="button">Population</button>
-      <button class="toggle-chip" id="openPrintBtn" type="button" title="Print map or save as PDF">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    </div>
+    <div class="zoom-pill glass" role="group" aria-label="Zoom controls">
+      <button class="icon-btn" id="zoomInBtn" type="button" aria-label="Zoom in">+</button>
+      <button class="icon-btn" id="zoomOutBtn" type="button" aria-label="Zoom out">−</button>
+      <button class="icon-btn" id="resetViewBtn" type="button" aria-label="Reset view" title="Reset view">⌖</button>
+    </div>
+    <div class="print-pill glass" role="group" aria-label="Export and print">
+      <button class="toggle-chip" id="openPrintBtn" type="button" title="Open Live Print Studio">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="6 9 6 2 18 2 18 9"></polyline>
           <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
           <rect x="6" y="14" width="12" height="8"></rect>
@@ -1396,53 +1202,58 @@
         Print
       </button>
     </div>
-    <div class="zoom-pill glass" role="group" aria-label="Zoom controls">
-      <button class="icon-btn" id="zoomInBtn" type="button" aria-label="Zoom in">+</button>
-      <button class="icon-btn" id="zoomOutBtn" type="button" aria-label="Zoom out">−</button>
-      <button class="icon-btn" id="resetViewBtn" type="button" aria-label="Reset view" title="Reset view">⌖</button>
-    </div>
   </div>
 
   <!-- Contextual Bottom-Right Inspector Card -->
   <aside class="inspector-card glass" id="inspector" aria-live="polite"></aside>
 
   <!-- Subtle Map Attribution -->
-  <div class="map-footer">
-    OpenStreetMap · CARTO · GSI Japan (Hillshade &amp; Standard)
-  </div>
+  <div class="map-footer">OpenStreetMap · CARTO · GSI Japan (Hillshade &amp; Standard)</div>
 
-  <!-- Print-only Footer Banner -->
-  <div id="printFooter">
-    <div>
-      <div class="pf-legend">
-        <span><i class="pf-swatch" style="background:#15803d;"></i>Verified Active</span>
-        <span><i class="pf-swatch" style="background:#0284c7;"></i>Recently Planted/Moved</span>
-        <span><i class="pf-swatch" style="background:#d97706;"></i>Likely Active</span>
-        <span><i class="pf-swatch" style="background:rgba(239,68,68,0.22); border-color:#b91c1c;"></i>0 Tracked Churches</span>
+  <!-- ============================================================
+       LIVE INTERACTIVE PRINT STUDIO OVERLAY
+       ============================================================ -->
+  <div class="studio-overlay" id="printStudio" role="dialog" aria-modal="true" aria-labelledby="printStudioTitle">
+    <!-- Left: Live WYSIWYG Paper Preview -->
+    <div class="studio-stage" id="studioStage">
+      <div class="studio-stage-hint">
+        <span>Drag &amp; zoom inside the page below to frame the exact area to print</span>
       </div>
-      <div style="color:#64748b; margin-top:3px;" id="printTimestamp"></div>
-    </div>
-    <div class="pf-unchurched" id="printUnchurchedList"></div>
-  </div>
+      <div class="studio-paper" id="studioPaper">
+        <div class="paper-header">
+          <div>
+            <div class="paper-title">Miyazaki Church Prayer Map</div>
+            <div class="paper-sub" id="paperSub">A3 Portrait · Live Framed Area</div>
+          </div>
+          <div class="paper-stats" id="paperStats"><strong>0</strong> churches in view</div>
+        </div>
 
-  <!-- Print Studio Modal -->
-  <div class="modal-backdrop" id="printModal" role="dialog" aria-modal="true" aria-labelledby="printModalTitle">
-    <div class="modal-card glass">
-      <div class="modal-header">
-        <h2 id="printModalTitle">Print / Save as PDF</h2>
-        <button class="close-btn" id="closePrintModal" type="button" aria-label="Close">×</button>
+        <div class="paper-map-wrap">
+          <div id="previewMap"></div>
+        </div>
+
+        <div class="paper-footer">
+          <div class="paper-legend">
+            <span><i class="pf-swatch" style="background:#15803d;"></i>Verified</span>
+            <span><i class="pf-swatch" style="background:#0284c7;"></i>Recent</span>
+            <span><i class="pf-swatch" style="background:#d97706;"></i>Likely</span>
+            <span><i class="pf-swatch" style="background:rgba(239,68,68,0.22); border-color:#b91c1c;"></i>0 Tracked</span>
+          </div>
+          <div id="paperTimestamp">Miyazaki Church Atlas</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Studio Controls -->
+    <div class="studio-sidebar glass">
+      <div class="studio-sidebar-header">
+        <h2 id="printStudioTitle">Print / Save as PDF</h2>
+        <button class="close-btn" id="closeStudioBtn" type="button" aria-label="Close">×</button>
       </div>
 
       <div class="divider"></div>
 
       <div class="form-grid">
-        <div class="form-group full">
-          <label for="printArea">Map Area</label>
-          <select id="printArea" class="form-select">
-            <option value="PREF">Entire Miyazaki Prefecture (宮崎県)</option>
-          </select>
-        </div>
-
         <div class="form-group">
           <label for="printSize">Paper Size</label>
           <select id="printSize" class="form-select">
@@ -1451,7 +1262,6 @@
             <option value="A2">A2 (420 × 594 mm)</option>
           </select>
         </div>
-
         <div class="form-group">
           <label for="printOrientation">Orientation</label>
           <select id="printOrientation" class="form-select">
@@ -1461,28 +1271,45 @@
         </div>
       </div>
 
+      <div class="preview-zoom-bar">
+        <span>Preview Frame</span>
+        <div class="preview-zoom-btns">
+          <button class="icon-btn" id="previewZoomIn" type="button" title="Zoom in">+</button>
+          <button class="icon-btn" id="previewZoomOut" type="button" title="Zoom out">−</button>
+          <button class="icon-btn" id="previewFitPref" type="button" title="Fit whole prefecture">⌖</button>
+        </div>
+      </div>
+
       <div class="checkbox-stack">
         <label class="checkbox-row">
-          <input type="checkbox" id="printTerrain" checked />
-          <span>Include Terrain (Subtle Hillshade Relief)</span>
+          <input type="checkbox" id="optTerrain" checked />
+          <span>Terrain (Hillshade Relief)</span>
         </label>
         <label class="checkbox-row">
-          <input type="checkbox" id="printLabels" checked />
-          <span>Include City/Town Names &amp; Population</span>
+          <input type="checkbox" id="optLabels" checked />
+          <span>City/Town Names &amp; Population</span>
         </label>
         <label class="checkbox-row">
-          <input type="checkbox" id="printStreets" />
-          <span>Include Light Basemap Streets &amp; Coastline</span>
+          <input type="checkbox" id="optStreets" />
+          <span>Streets &amp; Coastline (GSI Standard)</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="optPopHeat" />
+          <span>Population Heatmap (Density)</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="optUnchurched" checked />
+          <span>Highlight 0-Church Towns</span>
         </label>
       </div>
 
       <div class="print-tip">
-        <strong>Tip:</strong> This switches to a clean white ink-saving prayer map before opening your browser's print dialog. Choose <strong>Save as PDF</strong> to save a file for print shops (e.g., 7-Eleven / Lawson / FamilyMart), and make sure <strong>Background graphics</strong> is checked.
+        <strong>Tip:</strong> Pan and zoom the white page on the left just like an offline map download. Toggle checkboxes to preview changes live. When printing, choose <strong>Save as PDF</strong> and enable <strong>Background graphics</strong>.
       </div>
 
-      <div class="modal-actions">
-        <button type="button" id="cancelPrintBtn" class="btn-secondary">Cancel</button>
-        <button type="button" id="executePrintBtn" class="btn-primary">Open Print Dialog</button>
+      <div class="studio-actions">
+        <button type="button" id="cancelStudioBtn" class="btn-secondary">Cancel</button>
+        <button type="button" id="executePrintBtn" class="btn-primary">Print / PDF</button>
       </div>
     </div>
   </div>
@@ -1497,7 +1324,7 @@
 
   <script>
     // ============================================================
-    // 1. CONFIG & MAP INITIALIZATION
+    // 1. CONFIG & MAIN MAP INITIALIZATION
     // ============================================================
     const GITHUB_REPO = 'brianmtom/miyazaki-pref-church-map';
     const DEFAULT_VIEW = { center: [32.02, 131.38], zoom: 9 };
@@ -1521,13 +1348,11 @@
       attributionControl: false
     });
 
-    // CARTO dark no-labels basemap (default screen view)
-    const darkBasemap = L.tileLayer(
+    L.tileLayer(
       'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png?key=cb1_5sjx_1_3896c502454219c0a1739223',
       { maxZoom: 19, subdomains: 'abcd' }
     ).addTo(map);
 
-    // Custom layering panes
     map.createPane('reliefPane');
     map.getPane('reliefPane').style.zIndex = 250;
     map.getPane('reliefPane').style.pointerEvents = 'none';
@@ -1546,24 +1371,21 @@
 
     let popGlowLayer = null;
     let popGlowVisible = false;
+    let popHeatPoints = [];
 
     fetch('./data/miyazaki_pop_points.geojson')
-      .then(r => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
-      })
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
       .then(geo => {
         const pops = geo.features.map(f => f.properties?.PTN_2020 || 0);
         const maxPop = Math.max(...pops, 1);
-
         const points = geo.features
-          .filter(f => (f.properties?.PTN_2020 || 0) > 0)
+          .filter(f => (f.properties?.PTN_2020 || 0) >= 20)
           .map(f => {
             const [lng, lat] = f.geometry.coordinates;
-            const pop = f.properties.PTN_2020;
-            const weight = Math.log1p(pop) / Math.log1p(maxPop);
+            const weight = Math.log1p(f.properties.PTN_2020) / Math.log1p(maxPop);
             return [lat, lng, weight];
           });
+        popHeatPoints = points;
 
         popGlowLayer = L.heatLayer(points, {
           pane: 'popGlowPane',
@@ -1571,14 +1393,7 @@
           blur: 14,
           maxZoom: 13,
           minOpacity: 0.06,
-          gradient: {
-            0.0:  'rgba(0, 0, 0, 0)',
-            0.25: '#451a03',
-            0.50: '#9a3412',
-            0.75: '#ea580c',
-            0.92: '#f59e0b',
-            1.0:  '#fef3c7'
-          }
+          gradient: { 0.0: 'rgba(0,0,0,0)', 0.25: '#451a03', 0.5: '#9a3412', 0.75: '#ea580c', 0.92: '#f59e0b', 1.0: '#fef3c7' }
         });
 
         if (popGlowVisible) {
@@ -1593,7 +1408,6 @@
       popGlowVisible = !popGlowVisible;
       togglePopGlowBtn.classList.toggle('active', popGlowVisible);
       if (!popGlowLayer) return;
-
       if (popGlowVisible) {
         popGlowLayer.addTo(map);
         map.getPane('popGlowPane').style.opacity = '0.55';
@@ -1602,7 +1416,6 @@
       }
     });
 
-    // Subtle map-fixed Lite-Brite dot grid (sits beneath municipality borders)
     const LiteBriteGrid = L.GridLayer.extend({
       createTile: function () {
         const tile = document.createElement('canvas');
@@ -1610,10 +1423,9 @@
         tile.width = size.x;
         tile.height = size.y;
         const ctx = tile.getContext('2d');
-        const spacing = 10;
         ctx.fillStyle = 'rgba(255, 255, 255, 0.032)';
-        for (let x = spacing / 2; x < size.x; x += spacing) {
-          for (let y = spacing / 2; y < size.y; y += spacing) {
+        for (let x = 5; x < size.x; x += 10) {
+          for (let y = 5; y < size.y; y += 10) {
             ctx.beginPath();
             ctx.arc(x, y, 1, 0, Math.PI * 2);
             ctx.fill();
@@ -1624,27 +1436,19 @@
     });
     new LiteBriteGrid({ pane: 'liteBriteGridPane' }).addTo(map);
 
-    // GSI Japan Mountain Relief (Hillshade) — ON by default at 50% opacity
-    const reliefLayer = L.tileLayer(
-      'https://cyberjapandata.gsi.go.jp/xyz/hillshademap/{z}/{x}/{y}.png',
-      {
-        pane: 'reliefPane',
-        className: 'relief-tile-layer',
-        maxZoom: 16,
-        opacity: 0.50
-      }
-    ).addTo(map);
+    const reliefLayer = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/hillshademap/{z}/{x}/{y}.png', {
+      pane: 'reliefPane',
+      className: 'relief-tile-layer',
+      maxZoom: 16,
+      opacity: 0.50
+    }).addTo(map);
 
-    // GSI Japan Standard Map (Districts, Neighborhoods, Roads) — OFF by default
-    const gsiStdLayer = L.tileLayer(
-      'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',
-      {
-        pane: 'reliefPane',
-        className: 'gsi-std-layer',
-        maxZoom: 18,
-        opacity: 0.55
-      }
-    );
+    const gsiStdLayer = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', {
+      pane: 'reliefPane',
+      className: 'gsi-std-layer',
+      maxZoom: 18,
+      opacity: 0.55
+    });
 
     const pegsLayer = L.layerGroup().addTo(map);
     const bordersLayer = L.layerGroup().addTo(map);
@@ -1654,7 +1458,6 @@
     let labelsVisible = true;
     let gsiStdVisible = false;
 
-    // Clickable offshore prefecture label
     const prefLabelMarker = L.marker([31.95, 131.66], {
       interactive: true,
       pane: 'tooltipPane',
@@ -1664,82 +1467,41 @@
         iconSize: [0, 0]
       })
     }).addTo(map);
-
-    prefLabelMarker.on('click', (e) => {
-      L.DomEvent.stopPropagation(e);
-      openPrefectureInspector();
-    });
+    prefLabelMarker.on('click', (e) => { L.DomEvent.stopPropagation(e); openPrefectureInspector(); });
 
     // ============================================================
     // 2. DATA & MAPPINGS
     // ============================================================
-    const MAIN_CITIES = new Set([
-      '宮崎市', '都城市', '延岡市', '日南市', '小林市', '日向市', '串間市', '西都市', 'えびの市'
-    ]);
-
+    const MAIN_CITIES = new Set(['宮崎市', '都城市', '延岡市', '日南市', '小林市', '日向市', '串間市', '西都市', 'えびの市']);
     const CITY_CENTERS = {
-      'Miyazaki': [31.912, 131.423],
-      'Nobeoka': [32.582, 131.665],
-      'Miyakonojo': [31.720, 131.062],
-      'Hyuga': [32.424, 131.624],
-      'Nichinan': [31.600, 131.370],
-      'Saito': [32.103, 131.394],
-      'Kobayashi': [31.997, 130.975],
-      'Ebino': [32.042, 130.816],
-      'Hinokage': [32.655, 131.378],
-      'Kushima': [31.465, 131.228],
-      'Tsuno': [32.256, 131.562],
-      'Kawaminami': [32.203, 131.512]
+      'Miyazaki': [31.912, 131.423], 'Nobeoka': [32.582, 131.665], 'Miyakonojo': [31.720, 131.062],
+      'Hyuga': [32.424, 131.624], 'Nichinan': [31.600, 131.370], 'Saito': [32.103, 131.394],
+      'Kobayashi': [31.997, 130.975], 'Ebino': [32.042, 130.816], 'Hinokage': [32.655, 131.378],
+      'Kushima': [31.465, 131.228], 'Tsuno': [32.256, 131.562], 'Kawaminami': [32.203, 131.512]
     };
-
     const MUNI_EN = {
-      '宮崎市': 'Miyazaki',
-      '都城市': 'Miyakonojo',
-      '延岡市': 'Nobeoka',
-      '日南市': 'Nichinan',
-      '小林市': 'Kobayashi',
-      '日向市': 'Hyuga',
-      '串間市': 'Kushima',
-      '西都市': 'Saito',
-      'えびの市': 'Ebino',
-      '三股町': 'Mimata',
-      '高原町': 'Takaharu',
-      '国富町': 'Kunitomi',
-      '綾町': 'Aya',
-      '高鍋町': 'Takanabe',
-      '新富町': 'Shintomi',
-      '西米良村': 'Nishimera',
-      '木城町': 'Kijo',
-      '川南町': 'Kawaminami',
-      '都農町': 'Tsuno',
-      '門川町': 'Kadogawa',
-      '諸塚村': 'Morotsuka',
-      '椎葉村': 'Shiiba',
-      '美郷町': 'Misato',
-      '高千穂町': 'Takachiho',
-      '日之影町': 'Hinokage',
-      '五ヶ瀬町': 'Gokase'
+      '宮崎市': 'Miyazaki', '都城市': 'Miyakonojo', '延岡市': 'Nobeoka', '日南市': 'Nichinan',
+      '小林市': 'Kobayashi', '日向市': 'Hyuga', '串間市': 'Kushima', '西都市': 'Saito',
+      'えびの市': 'Ebino', '三股町': 'Mimata', '高原町': 'Takaharu', '国富町': 'Kunitomi',
+      '綾町': 'Aya', '高鍋町': 'Takanabe', '新富町': 'Shintomi', '西米良村': 'Nishimera',
+      '木城町': 'Kijo', '川南町': 'Kawaminami', '都農町': 'Tsuno', '門川町': 'Kadogawa',
+      '諸塚村': 'Morotsuka', '椎葉村': 'Shiiba', '美郷町': 'Misato', '高千穂町': 'Takachiho',
+      '日之影町': 'Hinokage', '五ヶ瀬町': 'Gokase'
     };
-
-    const LABEL_OVERRIDES = {
-      '延岡市': [32.582, 131.600]
-    };
+    const LABEL_OVERRIDES = { '延岡市': [32.582, 131.600] };
 
     let CHURCHES = [];
     let popData = {};
+    let prefGeojsonRaw = null;
+    let muniGeojsonRaw = null;
     let muniCenters = {};
-    let muniBoundsByKanji = {};
-    let prefBorderLayerRef = null;
-    let muniGeoLayerRef = null;
     let activeStatus = 'ALL';
     let selectedChurchId = null;
 
     function getCoordinates(row, cityCounter) {
       const rawLat = parseFloat(row['Latitude'] || row['Lat'] || '');
       const rawLng = parseFloat(row['Longitude'] || row['Lng'] || row['Lon'] || '');
-      if (!isNaN(rawLat) && !isNaN(rawLng)) {
-        return [rawLat, rawLng];
-      }
+      if (!isNaN(rawLat) && !isNaN(rawLng)) return [rawLat, rawLng];
       const city = row['City'] || 'Miyazaki';
       const base = CITY_CENTERS[city] || [31.912, 131.423];
       const n = cityCounter[city] || 0;
@@ -1747,61 +1509,33 @@
       if (n === 0) return base;
       const angle = n * 2.39996;
       const radius = 0.008 * Math.sqrt(n);
-      return [
-        base[0] + Math.sin(angle) * radius * 0.85,
-        base[1] + Math.cos(angle) * radius * 1.05
-      ];
+      return [base[0] + Math.sin(angle) * radius * 0.85, base[1] + Math.cos(angle) * radius * 1.05];
     }
 
     function parseCSV(text) {
       const cleanText = text.replace(/^\uFEFF/, '');
-      const rows = [];
-      let row = [];
-      let cell = '';
-      let inQuotes = false;
-
+      const rows = []; let row = []; let cell = ''; let inQuotes = false;
       for (let i = 0; i < cleanText.length; i++) {
-        const ch = cleanText[i];
-        const next = cleanText[i + 1];
+        const ch = cleanText[i], next = cleanText[i + 1];
         if (inQuotes) {
-          if (ch === '"' && next === '"') {
-            cell += '"';
-            i++;
-          } else if (ch === '"') {
-            inQuotes = false;
-          } else {
-            cell += ch;
-          }
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cell += ch;
         } else {
-          if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === ',') {
-            row.push(cell);
-            cell = '';
-          } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
-            row.push(cell);
-            rows.push(row);
-            row = [];
-            cell = '';
+          if (ch === '"') inQuotes = true;
+          else if (ch === ',') { row.push(cell); cell = ''; }
+          else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+            row.push(cell); rows.push(row); row = []; cell = '';
             if (ch === '\r') i++;
-          } else {
-            cell += ch;
-          }
+          } else cell += ch;
         }
       }
-      if (cell || row.length) {
-        row.push(cell);
-        rows.push(row);
-      }
+      if (cell || row.length) { row.push(cell); rows.push(row); }
       if (!rows.length) return [];
       const headers = rows.shift().map(h => h.trim());
-      return rows
-        .filter(r => r.some(val => val.trim() !== ''))
-        .map(r => {
-          const obj = {};
-          headers.forEach((h, idx) => { obj[h] = (r[idx] || '').trim(); });
-          return obj;
-        });
+      return rows.filter(r => r.some(val => val.trim() !== '')).map(r => {
+        const obj = {}; headers.forEach((h, idx) => { obj[h] = (r[idx] || '').trim(); }); return obj;
+      });
     }
 
     function statusClass(status) {
@@ -1811,49 +1545,29 @@
     }
 
     function getUnchurchedMunicipalities() {
-      const citiesWithChurches = new Set(
-        CHURCHES.map(c => String(c.city || '').toLowerCase().trim()).filter(Boolean)
-      );
-
+      const citiesWithChurches = new Set(CHURCHES.map(c => String(c.city || '').toLowerCase().trim()).filter(Boolean));
       return Object.entries(MUNI_EN)
-        .filter(([, enName]) => {
-          const lower = enName.toLowerCase();
-          return ![...citiesWithChurches].some(
-            city => lower.includes(city) || city.includes(lower)
-          );
-        })
-        .map(([ja, en]) => ({
-          ja,
-          en,
-          pop: popData[ja] && popData[ja].pop ? Number(popData[ja].pop) : 0
-        }))
+        .filter(([, enName]) => ![...citiesWithChurches].some(city => enName.toLowerCase().includes(city) || city.includes(enName.toLowerCase())))
+        .map(([ja, en]) => ({ ja, en, pop: popData[ja]?.pop ? Number(popData[ja].pop) : 0 }))
         .sort((a, b) => b.pop - a.pop);
     }
 
     function updateUnchurchedSummary() {
-      const unchurched = getUnchurchedMunicipalities();
-      document.getElementById('unchurchedCount').textContent = unchurched.length;
+      document.getElementById('unchurchedCount').textContent = getUnchurchedMunicipalities().length;
     }
 
     function getFiltered() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       return CHURCHES.filter(c => {
         if (activeStatus !== 'ALL' && c.status !== activeStatus) return false;
-        if (q) {
-          const hay = `${c.name} ${c.city} ${c.denomination} ${c.address}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        if (q && !`${c.name} ${c.city} ${c.denomination} ${c.address}`.toLowerCase().includes(q)) return false;
         return true;
       });
     }
 
     function updateCounts() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const baseList = CHURCHES.filter(c => {
-        if (!q) return true;
-        const hay = `${c.name} ${c.city} ${c.denomination} ${c.address}`.toLowerCase();
-        return hay.includes(q);
-      });
+      const baseList = CHURCHES.filter(c => !q || `${c.name} ${c.city} ${c.denomination} ${c.address}`.toLowerCase().includes(q));
       document.getElementById('countTotal').textContent = baseList.length;
       document.getElementById('countVerified').textContent = baseList.filter(c => c.status === 'Verified Active').length;
       document.getElementById('countRecent').textContent = baseList.filter(c => c.status === 'Recently Planted/Moved').length;
@@ -1864,199 +1578,76 @@
     // 3. CONTEXTUAL INSPECTOR
     // ============================================================
     const inspectorEl = document.getElementById('inspector');
-
-    function closeInspector() {
-      inspectorEl.classList.remove('open');
-      selectedChurchId = null;
-      renderPegs();
-    }
+    function closeInspector() { inspectorEl.classList.remove('open'); selectedChurchId = null; renderPegs(); }
 
     function openChurchInspector(church) {
       const sCls = statusClass(church.status);
       const dotCls = sCls === 'verified' ? 'emerald' : sCls === 'recent' ? 'cyan' : 'amber';
-      const statusLabel = church.status === 'Verified Active'
-        ? 'Active · Verified'
-        : church.status === 'Recently Planted/Moved'
-          ? 'Recently Planted'
-          : 'Likely Active';
-
+      const statusLabel = church.status === 'Verified Active' ? 'Active · Verified' : church.status === 'Recently Planted/Moved' ? 'Recently Planted' : 'Likely Active';
       const gmapsQuery = encodeURIComponent(`${church.name} ${church.address} ${church.city} Miyazaki`);
       const issueTitle = encodeURIComponent(`Correction: ${church.name} (${church.city})`);
-      const issueBody = encodeURIComponent(
-        `**Church:** ${church.name}\n**City:** ${church.city}\n**Current Address:** ${church.address}\n\n**What needs updating?** (location pin, closure, website, denomination, etc.)\n`
-      );
+      const issueBody = encodeURIComponent(`**Church:** ${church.name}\n**City:** ${church.city}\n**Current Address:** ${church.address}\n\n**What needs updating?**\n`);
       const reportUrl = `https://github.com/${GITHUB_REPO}/issues/new?title=${issueTitle}&body=${issueBody}`;
-
       const webHtml = church.website && church.website !== 'Unknown'
-        ? `<div class="meta-item">
-            <span class="meta-label">Website</span>
-            <span class="meta-value"><a href="${escapeHtml(church.website)}" target="_blank" rel="noopener">${escapeHtml(church.website.replace(/^https?:\/\//, ''))} ↗</a></span>
-          </div>`
+        ? `<div class="meta-item"><span class="meta-label">Website</span><span class="meta-value"><a href="${escapeHtml(church.website)}" target="_blank" rel="noopener">${escapeHtml(church.website.replace(/^https?:\/\//, ''))} ↗</a></span></div>`
         : '';
 
       inspectorEl.innerHTML = `
-        <div class="inspector-top">
-          <span class="status-badge ${sCls}"><i class="pill-dot ${dotCls}"></i>${statusLabel}</span>
-          <button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close inspector">×</button>
-        </div>
-
-        <div>
-          <h2 class="inspector-title">${escapeHtml(church.name)}</h2>
-          <div class="inspector-subtitle">${escapeHtml(church.denomination)}</div>
-        </div>
-
+        <div class="inspector-top"><span class="status-badge ${sCls}"><i class="pill-dot ${dotCls}"></i>${statusLabel}</span><button class="close-btn" id="closeInspectorBtn" type="button">×</button></div>
+        <div><h2 class="inspector-title">${escapeHtml(church.name)}</h2><div class="inspector-subtitle">${escapeHtml(church.denomination)}</div></div>
         <div class="divider"></div>
-
-        <div class="meta-list">
-          <div class="meta-item">
-            <span class="meta-label">Address</span>
-            <span class="meta-value">${escapeHtml(church.address)}</span>
-          </div>
-          ${webHtml}
-        </div>
-
+        <div class="meta-list"><div class="meta-item"><span class="meta-label">Address</span><span class="meta-value">${escapeHtml(church.address)}</span></div>${webHtml}</div>
         <div class="divider"></div>
-
-        <div class="action-links">
-          <a class="action-link" href="https://www.google.com/maps/search/?api=1&query=${gmapsQuery}" target="_blank" rel="noopener">
-            Open in Google Maps ↗
-          </a>
-          <a class="action-link subtle" href="${reportUrl}" target="_blank" rel="noopener">
-            Report move or correction ↗
-          </a>
-        </div>
+        <div class="action-links"><a class="action-link" href="https://www.google.com/maps/search/?api=1&query=${gmapsQuery}" target="_blank" rel="noopener">Open in Google Maps ↗</a><a class="action-link subtle" href="${reportUrl}" target="_blank" rel="noopener">Report move or correction ↗</a></div>
       `;
-
       document.getElementById('closeInspectorBtn').addEventListener('click', closeInspector);
       inspectorEl.classList.add('open');
     }
 
     function openCityInspector(kanjiName) {
       const enName = MUNI_EN[kanjiName] || kanjiName;
-      const popEntry = popData && popData[kanjiName] ? popData[kanjiName] : null;
-      const pop = popEntry && popEntry.pop ? Number(popEntry.pop) : null;
-
-      const cityChurches = CHURCHES.filter(c => {
-        const cName = String(c.city || '').toLowerCase().trim();
-        return cName && (cName.includes(enName.toLowerCase()) || enName.toLowerCase().includes(cName));
-      });
-      const count = cityChurches.length;
-
-      let ratioHtml = '—';
-      if (pop && count > 0) {
-        const perChurch = Math.round(pop / count);
-        ratioHtml = `1 church per <strong>${perChurch.toLocaleString()}</strong> people`;
-      } else if (pop && count === 0) {
-        ratioHtml = `0 tracked churches for ${pop.toLocaleString()} residents`;
-      }
-
-      selectedChurchId = null;
-      renderPegs();
-
+      const pop = popData[kanjiName]?.pop ? Number(popData[kanjiName].pop) : null;
+      const count = CHURCHES.filter(c => {
+        const cn = String(c.city || '').toLowerCase().trim();
+        return cn && (cn.includes(enName.toLowerCase()) || enName.toLowerCase().includes(cn));
+      }).length;
+      const ratioHtml = pop && count > 0 ? `1 church per <strong>${Math.round(pop / count).toLocaleString()}</strong> people` : pop && count === 0 ? `0 tracked churches for ${pop.toLocaleString()} residents` : '—';
+      selectedChurchId = null; renderPegs();
       inspectorEl.innerHTML = `
-        <div class="inspector-top">
-          <span class="status-badge verified" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.12); color:#d1d5db;">Municipality</span>
-          <button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close inspector">×</button>
-        </div>
-
-        <div>
-          <h2 class="inspector-title">${escapeHtml(enName)} <span style="color:var(--text-secondary); font-weight:400;">| ${escapeHtml(kanjiName)}</span></h2>
-        </div>
-
+        <div class="inspector-top"><span class="status-badge verified" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.12); color:#d1d5db;">Municipality</span><button class="close-btn" id="closeInspectorBtn" type="button">×</button></div>
+        <div><h2 class="inspector-title">${escapeHtml(enName)} <span style="color:var(--text-secondary); font-weight:400;">| ${escapeHtml(kanjiName)}</span></h2></div>
         <div class="divider"></div>
-
-        <div class="meta-list">
-          <div class="meta-item">
-            <span class="meta-label">Population</span>
-            <span class="meta-value">${pop ? pop.toLocaleString() : 'Unknown'}</span>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">Tracked Churches</span>
-            <span class="meta-value">${count}</span>
-          </div>
-        </div>
-
-        <div class="ratio-box">
-          <div class="ratio-label">Church-to-Population Ratio</div>
-          <div class="ratio-value">${ratioHtml}</div>
-        </div>
+        <div class="meta-list"><div class="meta-item"><span class="meta-label">Population</span><span class="meta-value">${pop ? pop.toLocaleString() : 'Unknown'}</span></div><div class="meta-item"><span class="meta-label">Tracked Churches</span><span class="meta-value">${count}</span></div></div>
+        <div class="ratio-box"><div class="ratio-label">Church-to-Population Ratio</div><div class="ratio-value">${ratioHtml}</div></div>
       `;
-
       document.getElementById('closeInspectorBtn').addEventListener('click', closeInspector);
       inspectorEl.classList.add('open');
     }
 
     function openPrefectureInspector() {
-      const totalPop = Object.values(popData || {}).reduce(
-        (sum, entry) => sum + (entry && entry.pop ? Number(entry.pop) : 0),
-        0
-      );
-      const totalChurches = CHURCHES.length;
+      const totalPop = Object.values(popData || {}).reduce((sum, entry) => sum + (entry?.pop ? Number(entry.pop) : 0), 0);
       const unchurched = getUnchurchedMunicipalities();
-
-      let ratioHtml = '—';
-      if (totalPop > 0 && totalChurches > 0) {
-        const perChurch = Math.round(totalPop / totalChurches);
-        ratioHtml = `1 church per <strong>${perChurch.toLocaleString()}</strong> people`;
-      }
-
+      const ratioHtml = totalPop > 0 && CHURCHES.length > 0 ? `1 church per <strong>${Math.round(totalPop / CHURCHES.length).toLocaleString()}</strong> people` : '—';
       const chipsHtml = unchurched.length
-        ? unchurched.map(t => `
-            <button class="town-chip" data-ja="${escapeHtml(t.ja)}" type="button">
-              ${escapeHtml(t.en)}${t.pop ? ` · ${t.pop.toLocaleString()}` : ''}
-            </button>
-          `).join('')
+        ? unchurched.map(t => `<button class="town-chip" data-ja="${escapeHtml(t.ja)}" type="button">${escapeHtml(t.en)}${t.pop ? ` · ${t.pop.toLocaleString()}` : ''}</button>`).join('')
         : '<span style="color:var(--text-secondary); font-size:0.78rem;">All 26 municipalities have tracked churches.</span>';
-
-      selectedChurchId = null;
-      renderPegs();
-
+      selectedChurchId = null; renderPegs();
       inspectorEl.innerHTML = `
-        <div class="inspector-top">
-          <span class="status-badge verified" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.12); color:#d1d5db;">Prefecture</span>
-          <button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close inspector">×</button>
-        </div>
-
-        <div>
-          <h2 class="inspector-title">Miyazaki Prefecture <span style="color:var(--text-secondary); font-weight:400;">| 宮崎県</span></h2>
-        </div>
-
+        <div class="inspector-top"><span class="status-badge verified" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.12); color:#d1d5db;">Prefecture</span><button class="close-btn" id="closeInspectorBtn" type="button">×</button></div>
+        <div><h2 class="inspector-title">Miyazaki Prefecture <span style="color:var(--text-secondary); font-weight:400;">| 宮崎県</span></h2></div>
         <div class="divider"></div>
-
-        <div class="meta-list">
-          <div class="meta-item">
-            <span class="meta-label">Total Population</span>
-            <span class="meta-value">${totalPop ? totalPop.toLocaleString() : 'Unknown'}</span>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">Total Tracked Churches</span>
-            <span class="meta-value">${totalChurches.toLocaleString()}</span>
-          </div>
-        </div>
-
-        <div class="ratio-box">
-          <div class="ratio-label">Church-to-Population Ratio</div>
-          <div class="ratio-value">${ratioHtml}</div>
-        </div>
-
-        <div class="meta-item">
-          <span class="meta-label">0 Tracked Churches (${unchurched.length} towns)</span>
-          <div class="town-chips">${chipsHtml}</div>
-        </div>
+        <div class="meta-list"><div class="meta-item"><span class="meta-label">Total Population</span><span class="meta-value">${totalPop ? totalPop.toLocaleString() : 'Unknown'}</span></div><div class="meta-item"><span class="meta-label">Total Tracked Churches</span><span class="meta-value">${CHURCHES.length.toLocaleString()}</span></div></div>
+        <div class="ratio-box"><div class="ratio-label">Church-to-Population Ratio</div><div class="ratio-value">${ratioHtml}</div></div>
+        <div class="meta-item"><span class="meta-label">0 Tracked Churches (${unchurched.length} towns)</span><div class="town-chips">${chipsHtml}</div></div>
       `;
-
       document.getElementById('closeInspectorBtn').addEventListener('click', closeInspector);
-
       inspectorEl.querySelectorAll('.town-chip').forEach(btn => {
         btn.addEventListener('click', () => {
           const ja = btn.dataset.ja;
-          if (muniCenters[ja]) {
-            map.flyTo(muniCenters[ja], 11, { duration: 0.6 });
-          }
+          if (muniCenters[ja]) map.flyTo(muniCenters[ja], 11, { duration: 0.6 });
           openCityInspector(ja);
         });
       });
-
       inspectorEl.classList.add('open');
     }
 
@@ -2067,213 +1658,102 @@
       updateCounts();
       const filtered = getFiltered();
       pegsLayer.clearLayers();
-
       filtered.forEach(c => {
         const sCls = statusClass(c.status);
-        const isSel = c.id === selectedChurchId ? 'selected' : '';
         const pegSize = sCls === 'recent' ? 10 : sCls === 'likely' ? 7 : 9;
-
         const icon = L.divIcon({
           className: 'church-peg-wrapper',
-          html: `<div class="church-peg ${sCls} ${isSel}"></div>`,
+          html: `<div class="church-peg ${sCls} ${c.id === selectedChurchId ? 'selected' : ''}"></div>`,
           iconSize: [pegSize, pegSize],
           iconAnchor: [pegSize / 2, pegSize / 2]
         });
-
-        const marker = L.marker([c.lat, c.lng], { icon })
-          .bindTooltip(`<strong>${escapeHtml(c.name)}</strong>`, {
-            direction: 'top',
-            offset: [0, -8],
-            className: 'church-tip'
-          });
-
-        marker.on('click', (e) => {
-          L.DomEvent.stopPropagation(e);
-          selectedChurchId = c.id;
-          renderPegs();
-          openChurchInspector(c);
-          map.flyTo([c.lat, c.lng], Math.max(map.getZoom(), 12), { duration: 0.55 });
-        });
-
+        const marker = L.marker([c.lat, c.lng], { icon }).bindTooltip(`<strong>${escapeHtml(c.name)}</strong>`, { direction: 'top', offset: [0, -8], className: 'church-tip' });
+        marker.on('click', (e) => { L.DomEvent.stopPropagation(e); selectedChurchId = c.id; renderPegs(); openChurchInspector(c); map.flyTo([c.lat, c.lng], Math.max(map.getZoom(), 12), { duration: 0.55 }); });
         marker.addTo(pegsLayer);
       });
     }
 
     function updateLabelScaleAndVisibility() {
-      const mapEl = document.getElementById('map');
       const z = map.getZoom();
-
-      let scale = 1;
-      if (z === 10) scale = 1.12;
-      else if (z === 11) scale = 1.24;
-      else if (z >= 12) scale = 1.36;
-      document.documentElement.style.setProperty('--label-scale', String(scale));
-
-      const showAll = z >= 10;
+      document.documentElement.style.setProperty('--label-scale', String(z >= 12 ? 1.36 : z === 11 ? 1.24 : z === 10 ? 1.12 : 1));
       document.querySelectorAll('.muni-kanji-label').forEach(el => {
-        const isMain = el.dataset.isMain === 'true';
-        el.style.display = (labelsVisible && (isMain || showAll)) ? 'block' : 'none';
+        el.style.display = (labelsVisible && (el.dataset.isMain === 'true' || z >= 10)) ? 'block' : 'none';
       });
-
-      if (z <= 9 && labelsVisible) {
-        mapEl.classList.remove('hide-pref-label');
-      } else {
-        mapEl.classList.add('hide-pref-label');
-      }
-    }
-
-    function getGeoStyles(isPrint) {
-      const citiesWithChurches = new Set(
-        CHURCHES.map(c => String(c.city || '').toLowerCase().trim()).filter(Boolean)
-      );
-
-      return {
-        prefStyle: feature => {
-          const p = feature.properties || {};
-          const nameStr = String(p.nam || p.name || p.name_ja || p.N03_001 || '');
-          const isMiyazaki =
-            Number(p.id || p.pref || p.code || p.N03_001_code || 0) === 45 ||
-            nameStr.includes('Miyazaki') ||
-            nameStr.includes('宮崎');
-          if (isPrint) {
-            return {
-              color: isMiyazaki ? '#000000' : '#94a3b8',
-              weight: isMiyazaki ? 3.2 : 1.0,
-              opacity: 1,
-              dashArray: null,
-              fill: false
-            };
-          }
-          return {
-            color: isMiyazaki ? '#000000' : 'rgba(255, 255, 255, 0.18)',
-            weight: isMiyazaki ? 3.0 : 1.0,
-            opacity: 1,
-            dashArray: null,
-            fillColor: isMiyazaki ? 'transparent' : '#000000',
-            fillOpacity: isMiyazaki ? 0 : 0.22
-          };
-        },
-        muniStyle: feature => {
-          const p = feature.properties || {};
-          const kanjiName = p.N03_004 || p.N03_003 || p.nam || p.name || p.name_en || p.city || '';
-          const enName = (MUNI_EN[kanjiName] || kanjiName).toLowerCase().trim();
-          const hasChurch = [...citiesWithChurches].some(
-            city => enName && (enName.includes(city) || city.includes(enName))
-          );
-          if (isPrint) {
-            return {
-              color: '#334155',
-              weight: 1.0,
-              opacity: 1,
-              dashArray: null,
-              fillColor: hasChurch ? 'transparent' : '#ef4444',
-              fillOpacity: hasChurch ? 0 : 0.14
-            };
-          }
-          return {
-            color: '#f1f5f9',
-            weight: 1.0,
-            opacity: 1,
-            dashArray: null,
-            fillColor: hasChurch ? 'transparent' : '#ef4444',
-            fillOpacity: hasChurch ? 0 : 0.15
-          };
-        }
-      };
+      document.getElementById('map').classList.toggle('hide-pref-label', !(z <= 9 && labelsVisible));
     }
 
     async function loadGeoJSONAndPop() {
       try {
         const res = await fetch('./data/kyushu_prefectures.geojson');
         if (res.ok) {
-          const geojson = await res.json();
+          prefGeojsonRaw = await res.json();
           const kyushuNames = ['Fukuoka', 'Saga', 'Nagasaki', 'Kumamoto', 'Oita', 'Miyazaki', 'Kagoshima'];
           const kyushuCodes = [40, 41, 42, 43, 44, 45, 46];
-
-          prefBorderLayerRef = L.geoJSON(geojson, {
+          L.geoJSON(prefGeojsonRaw, {
             pane: 'prefBorderPane',
-            filter: feature => {
-              const p = feature.properties || {};
-              const name = p.nam || p.name || p.prefecture || '';
-              const code = Number(p.id || p.pref || p.code || p.N03_001_code || 0);
-              return kyushuCodes.includes(code) || kyushuNames.some(k => name.includes(k));
+            filter: f => {
+              const p = f.properties || {};
+              return kyushuCodes.includes(Number(p.id || p.pref || p.code || p.N03_001_code || 0)) || kyushuNames.some(k => String(p.nam || p.name || '').includes(k));
             },
-            style: getGeoStyles(false).prefStyle
+            style: f => {
+              const p = f.properties || {};
+              const isM = Number(p.id || p.pref || p.code || 0) === 45 || String(p.nam || p.name || '').includes('Miyazaki');
+              return { color: isM ? '#000000' : 'rgba(255,255,255,0.18)', weight: isM ? 3.0 : 1.0, opacity: 1, fillColor: isM ? 'transparent' : '#000000', fillOpacity: isM ? 0 : 0.22 };
+            }
           }).addTo(bordersLayer);
         }
 
-        try {
-          const popRes = await fetch('./data/population.json?v=' + Date.now());
-          if (popRes.ok) popData = await popRes.json();
-        } catch (_) {}
-
+        try { const popRes = await fetch('./data/population.json?v=' + Date.now()); if (popRes.ok) popData = await popRes.json(); } catch (_) {}
         updateUnchurchedSummary();
 
         const muniRes = await fetch('./data/miyazaki_municipalities.geojson');
         if (muniRes.ok) {
-          const muniGeojson = await muniRes.json();
+          muniGeojsonRaw = await muniRes.json();
+          const citiesWithChurches = new Set(CHURCHES.map(c => String(c.city || '').toLowerCase().trim()).filter(Boolean));
           cityLabelsLayer.clearLayers();
-          muniBoundsByKanji = {};
-
-          muniGeoLayerRef = L.geoJSON(muniGeojson, {
-            style: getGeoStyles(false).muniStyle,
-            onEachFeature: (feature, layer) => {
-              const p = feature.properties || {};
-              const kanjiName =
-                p.N03_004 || p.N03_003 || p.name_ja || p.nam_ja || p.ADM2_JA || p.city_ja || p.label || p.name || '';
-              if (!kanjiName) return;
-
-              const b = layer.getBounds();
-              if (muniBoundsByKanji[kanjiName]) {
-                muniBoundsByKanji[kanjiName].extend(b);
-              } else {
-                muniBoundsByKanji[kanjiName] = b;
-              }
-
-              const enName = MUNI_EN[kanjiName] || '';
-              const popEntry = popData[kanjiName];
-              const popText = popEntry && popEntry.pop ? Number(popEntry.pop).toLocaleString() : '';
-              const isMain = MAIN_CITIES.has(kanjiName);
-              const center = LABEL_OVERRIDES[kanjiName] || b.getCenter();
-              muniCenters[kanjiName] = center;
-
-              const labelMarker = L.marker(center, {
+          L.geoJSON(muniGeojsonRaw, {
+            style: f => {
+              const p = f.properties || {};
+              const kanji = p.N03_004 || p.N03_003 || p.nam || p.name || p.name_en || p.city || '';
+              const en = (MUNI_EN[kanji] || kanji).toLowerCase().trim();
+              const has = [...citiesWithChurches].some(city => en && (en.includes(city) || city.includes(en)));
+              return {
+                color: has ? '#f1f5f9' : 'rgba(248, 113, 113, 0.7)',
+                weight: has ? 1.0 : 1.3,
+                dashArray: has ? null : '4, 4',
+                opacity: 1,
+                fillColor: has ? 'transparent' : '#ef4444',
+                fillOpacity: has ? 0 : 0.08
+              };
+            },
+            onEachFeature: (f, layer) => {
+              const p = f.properties || {};
+              const kanji = p.N03_004 || p.N03_003 || p.name_ja || p.nam_ja || p.ADM2_JA || p.city_ja || p.label || p.name || '';
+              if (!kanji) return;
+              const en = MUNI_EN[kanji] || '';
+              const popText = popData[kanji]?.pop ? Number(popData[kanji].pop).toLocaleString() : '';
+              const center = LABEL_OVERRIDES[kanji] || layer.getBounds().getCenter();
+              muniCenters[kanji] = center;
+              L.marker(center, {
                 pane: 'tooltipPane',
                 icon: L.divIcon({
                   className: '',
-                  html: `
-                    <div class="muni-kanji-label" data-is-main="${isMain}">
-                      ${enName ? `<span class="muni-en-sublabel">${escapeHtml(enName)}</span> | ` : ''}${escapeHtml(kanjiName)}
-                      ${popText ? `<span class="muni-pop-sublabel">${popText}</span>` : ''}
-                    </div>
-                  `,
+                  html: `<div class="muni-kanji-label" data-is-main="${MAIN_CITIES.has(kanji)}">${en ? `<span class="muni-en-sublabel">${escapeHtml(en)}</span> | ` : ''}${escapeHtml(kanji)}${popText ? `<span class="muni-pop-sublabel">${popText}</span>` : ''}</div>`,
                   iconSize: [0, 0]
                 })
-              });
-
-              labelMarker.on('click', (e) => {
-                L.DomEvent.stopPropagation(e);
-                openCityInspector(kanjiName);
-              });
-
-              labelMarker.addTo(cityLabelsLayer);
+              }).on('click', e => { L.DomEvent.stopPropagation(e); openCityInspector(kanji); }).addTo(cityLabelsLayer);
             }
           }).addTo(bordersLayer);
-
           updateLabelScaleAndVisibility();
         }
-      } catch (err) {
-        console.error('Error loading GeoJSON borders:', err);
-      }
+      } catch (err) { console.error('Error loading GeoJSON borders:', err); }
     }
 
     async function loadChurchesFromCSV() {
       try {
         const res = await fetch('./data/miyazaki_churches.csv?v=' + Date.now());
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const csvText = await res.text();
-        const rawRows = parseCSV(csvText);
-
+        const rawRows = parseCSV(await res.text());
         const cityCounter = {};
         CHURCHES = rawRows.map((row, idx) => {
           const [lat, lng] = getCoordinates(row, cityCounter);
@@ -2288,111 +1768,35 @@
             website: row['Website URL'] || 'Unknown',
             social: row['Social Media URL'] || 'Unknown',
             status: row['Verification Status'] || 'Likely Active',
-            lat,
-            lng
+            lat, lng
           };
         });
-
         renderPegs();
         updateUnchurchedSummary();
-      } catch (err) {
-        console.error('Failed to load ./data/miyazaki_churches.csv:', err);
-      }
+      } catch (err) { console.error('Failed to load CSV:', err); }
     }
 
     // ============================================================
-    // 5. UI EVENT HANDLERS
+    // 5. LIVE INTERACTIVE PRINT STUDIO (Offline-Map-Style Framing)
     // ============================================================
-    document.getElementById('searchInput').addEventListener('input', renderPegs);
+    const printStudio = document.getElementById('printStudio');
+    const studioPaper = document.getElementById('studioPaper');
+    const studioStage = document.getElementById('studioStage');
 
-    document.querySelectorAll('#statusFilters .pill-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#statusFilters .pill-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeStatus = btn.dataset.status;
-        renderPegs();
-      });
-    });
+    const PAPER_RATIOS = {
+      A4: 210 / 297,
+      A3: 297 / 420,
+      A2: 420 / 594
+    };
 
-    document.getElementById('unchurchedSnapshotBtn').addEventListener('click', () => {
-      openPrefectureInspector();
-    });
-
-    document.getElementById('toggleTerrainBtn').addEventListener('click', (e) => {
-      terrainVisible = !terrainVisible;
-      e.currentTarget.classList.toggle('active', terrainVisible);
-      if (terrainVisible) {
-        reliefLayer.addTo(map);
-      } else {
-        map.removeLayer(reliefLayer);
-      }
-    });
-
-    document.getElementById('toggleLabelsBtn').addEventListener('click', (e) => {
-      labelsVisible = !labelsVisible;
-      e.currentTarget.classList.toggle('active', labelsVisible);
-      if (labelsVisible) {
-        cityLabelsLayer.addTo(map);
-      } else {
-        map.removeLayer(cityLabelsLayer);
-      }
-      updateLabelScaleAndVisibility();
-    });
-
-    document.getElementById('toggleGsiStdBtn').addEventListener('click', (e) => {
-      gsiStdVisible = !gsiStdVisible;
-      e.currentTarget.classList.toggle('active', gsiStdVisible);
-      if (gsiStdVisible) {
-        gsiStdLayer.addTo(map);
-      } else {
-        map.removeLayer(gsiStdLayer);
-      }
-    });
-
-    document.getElementById('zoomInBtn').addEventListener('click', () => map.zoomIn());
-    document.getElementById('zoomOutBtn').addEventListener('click', () => map.zoomOut());
-    document.getElementById('resetViewBtn').addEventListener('click', () => {
-      map.flyTo(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom, { duration: 0.65 });
-    });
-
-    document.getElementById('crumbKyushu').addEventListener('click', () => {
-      document.getElementById('crumbKyushu').classList.add('current');
-      document.getElementById('crumbMiyazaki').classList.remove('current');
-      map.flyTo(KYUSHU_VIEW.center, KYUSHU_VIEW.zoom, { duration: 0.7 });
-    });
-
-    document.getElementById('crumbMiyazaki').addEventListener('click', () => {
-      document.getElementById('crumbMiyazaki').classList.add('current');
-      document.getElementById('crumbKyushu').classList.remove('current');
-      map.flyTo(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom, { duration: 0.7 });
-    });
-
-    // Click empty map to close inspector
-    map.on('click', () => {
-      if (inspectorEl.classList.contains('open')) closeInspector();
-    });
-
-    // ============================================================
-    // 6. PRINT STUDIO LOGIC (A4 / A3 / A2 + Browser Print / PDF)
-    // ============================================================
-    const printModal = document.getElementById('printModal');
-    let savedPrintState = null;
-
-    function populatePrintAreaDropdown() {
-      const select = document.getElementById('printArea');
-      select.innerHTML = '<option value="PREF">Entire Miyazaki Prefecture (宮崎県)</option>' +
-        Object.entries(MUNI_EN)
-          .map(([ja, en]) => `<option value="${escapeHtml(ja)}">${escapeHtml(en)} | ${escapeHtml(ja)}</option>`)
-          .join('');
-    }
-
-    function openPrintModal() {
-      printModal.classList.add('open');
-    }
-
-    function closePrintModal() {
-      printModal.classList.remove('open');
-    }
+    let previewMap = null;
+    let previewRelief = null;
+    let previewStreets = null;
+    let previewPrefLayer = null;
+    let previewMuniLayer = null;
+    let previewPegsLayer = null;
+    let previewLabelsLayer = null;
+    let previewPopLayer = null;
 
     function injectDynamicPageRule(size, orientation) {
       let styleEl = document.getElementById('dynamic-page-size');
@@ -2404,186 +1808,298 @@
       styleEl.textContent = `@page { size: ${size} ${orientation}; margin: 8mm; }`;
     }
 
-    function restoreAfterPrint() {
-      if (!savedPrintState) return;
-      document.body.classList.remove('print-mode');
-
-      // Restore basemaps & layer visibility
-      if (!map.hasLayer(darkBasemap)) map.addLayer(darkBasemap);
-
-      if (savedPrintState.hadRelief && !map.hasLayer(reliefLayer)) map.addLayer(reliefLayer);
-      if (!savedPrintState.hadRelief && map.hasLayer(reliefLayer)) map.removeLayer(reliefLayer);
-
-      if (savedPrintState.hadGsiStd && !map.hasLayer(gsiStdLayer)) map.addLayer(gsiStdLayer);
-      if (!savedPrintState.hadGsiStd && map.hasLayer(gsiStdLayer)) map.removeLayer(gsiStdLayer);
-
-      if (savedPrintState.hadLabels && !map.hasLayer(cityLabelsLayer)) map.addLayer(cityLabelsLayer);
-      if (!savedPrintState.hadLabels && map.hasLayer(cityLabelsLayer)) map.removeLayer(cityLabelsLayer);
-      labelsVisible = savedPrintState.hadLabels;
-
-      // Restore dark-mode GeoJSON styles
-      const darkStyles = getGeoStyles(false);
-      if (prefBorderLayerRef) prefBorderLayerRef.setStyle(darkStyles.prefStyle);
-      if (muniGeoLayerRef) muniGeoLayerRef.setStyle(darkStyles.muniStyle);
-
-      map.invalidateSize({ animate: false });
-      map.setView(savedPrintState.center, savedPrintState.zoom, { animate: false });
-      updateLabelScaleAndVisibility();
-      savedPrintState = null;
-    }
-
-    window.addEventListener('afterprint', restoreAfterPrint);
-
-    function executePrint() {
-      const area = document.getElementById('printArea').value;
+    function sizePaperPreview() {
       const size = document.getElementById('printSize').value;
       const orientation = document.getElementById('printOrientation').value;
-      const useTerrain = document.getElementById('printTerrain').checked;
-      const useLabels = document.getElementById('printLabels').checked;
-      const useStreets = document.getElementById('printStreets').checked;
+      let ratio = PAPER_RATIOS[size] || PAPER_RATIOS.A3; // width / height for portrait
+      if (orientation === 'landscape') ratio = 1 / ratio;
 
-      savedPrintState = {
-        center: map.getCenter(),
-        zoom: map.getZoom(),
-        hadRelief: map.hasLayer(reliefLayer),
-        hadGsiStd: map.hasLayer(gsiStdLayer),
-        hadLabels: labelsVisible
-      };
+      const stageRect = studioStage.getBoundingClientRect();
+      const maxW = Math.max(240, stageRect.width - 24);
+      const maxH = Math.max(200, stageRect.height - 48);
 
+      let w = maxW;
+      let h = w / ratio;
+      if (h > maxH) {
+        h = maxH;
+        w = h * ratio;
+      }
+
+      studioPaper.style.width = `${Math.floor(w)}px`;
+      studioPaper.style.height = `${Math.floor(h)}px`;
+
+      document.getElementById('paperSub').textContent = `${size} ${orientation.charAt(0).toUpperCase() + orientation.slice(1)} · Live Framed Area`;
       injectDynamicPageRule(size, orientation);
 
-      // Build print header & footer metadata
-      const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-      let areaLabel = 'Miyazaki Prefecture | 宮崎県';
-      let areaChurches = CHURCHES;
-      let areaPop = null;
-
-      if (area !== 'PREF') {
-        const enName = MUNI_EN[area] || area;
-        areaLabel = `${enName} | ${area}`;
-        areaChurches = CHURCHES.filter(c => {
-          const city = String(c.city || '').toLowerCase().trim();
-          return city && (enName.toLowerCase().includes(city) || city.includes(enName.toLowerCase()));
-        });
-        if (popData[area] && popData[area].pop) {
-          areaPop = Number(popData[area].pop);
-        }
-      } else {
-        const total = Object.values(popData || {}).reduce(
-          (sum, entry) => sum + (entry && entry.pop ? Number(entry.pop) : 0),
-          0
-        );
-        if (total > 0) areaPop = total;
+      if (previewMap) {
+        setTimeout(() => { previewMap.invalidateSize({ animate: false }); updatePreviewStats(); }, 180);
       }
-
-      const ratioStr = areaPop && areaChurches.length > 0
-        ? `1 church per ${Math.round(areaPop / areaChurches.length).toLocaleString()} people`
-        : areaChurches.length === 0
-          ? '0 tracked churches'
-          : '—';
-
-      document.getElementById('printTitle').textContent = `${areaLabel} — Church Prayer Map`;
-      document.getElementById('printSubtitle').textContent =
-        `Format: ${size} ${orientation.charAt(0).toUpperCase() + orientation.slice(1)} · Terrain: ${useTerrain ? 'ON' : 'OFF'}`;
-      document.getElementById('printStats').innerHTML =
-        `<strong>${areaChurches.length}</strong> tracked churches` +
-        (areaPop ? ` · Pop. <strong>${areaPop.toLocaleString()}</strong>` : '') +
-        `<br/>${ratioStr}`;
-      document.getElementById('printTimestamp').textContent = `Updated: ${today} · Miyazaki Church Atlas`;
-
-      const unchurched = getUnchurchedMunicipalities();
-      if (area === 'PREF' && unchurched.length > 0) {
-        document.getElementById('printUnchurchedList').innerHTML =
-          `<strong>0 tracked churches (${unchurched.length}):</strong> ` +
-          unchurched.map(t => `${t.en} (${t.ja})`).join(', ');
-      } else {
-        document.getElementById('printUnchurchedList').innerHTML = '';
-      }
-
-      // Apply light ink-saving print theme
-      closePrintModal();
-      document.body.classList.add('print-mode');
-
-      if (map.hasLayer(darkBasemap)) map.removeLayer(darkBasemap);
-
-      if (useTerrain) {
-        if (!map.hasLayer(reliefLayer)) map.addLayer(reliefLayer);
-      } else {
-        if (map.hasLayer(reliefLayer)) map.removeLayer(reliefLayer);
-      }
-
-      if (useStreets) {
-        if (!map.hasLayer(gsiStdLayer)) map.addLayer(gsiStdLayer);
-      } else {
-        if (map.hasLayer(gsiStdLayer)) map.removeLayer(gsiStdLayer);
-      }
-
-      labelsVisible = useLabels;
-      if (useLabels) {
-        if (!map.hasLayer(cityLabelsLayer)) map.addLayer(cityLabelsLayer);
-      } else {
-        if (map.hasLayer(cityLabelsLayer)) map.removeLayer(cityLabelsLayer);
-      }
-
-      const printStyles = getGeoStyles(true);
-      if (prefBorderLayerRef) prefBorderLayerRef.setStyle(printStyles.prefStyle);
-      if (muniGeoLayerRef) muniGeoLayerRef.setStyle(printStyles.muniStyle);
-
-      map.invalidateSize({ animate: false });
-      if (area !== 'PREF' && muniBoundsByKanji[area]) {
-        map.fitBounds(muniBoundsByKanji[area], { padding: [26, 26], animate: false });
-      } else {
-        map.setView(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom, { animate: false });
-      }
-      updateLabelScaleAndVisibility();
-
-      // Give tiles a moment to load before opening the browser print dialog
-      setTimeout(() => {
-        window.print();
-        setTimeout(() => {
-          if (document.body.classList.contains('print-mode')) {
-            restoreAfterPrint();
-          }
-        }, 500);
-      }, 650);
     }
 
-    document.getElementById('openPrintBtn').addEventListener('click', openPrintModal);
-    document.getElementById('closePrintModal').addEventListener('click', closePrintModal);
-    document.getElementById('cancelPrintBtn').addEventListener('click', closePrintModal);
-    document.getElementById('executePrintBtn').addEventListener('click', executePrint);
-    printModal.addEventListener('click', (e) => {
-      if (e.target === printModal) closePrintModal();
+    function updatePreviewStats() {
+      if (!previewMap) return;
+      const bounds = previewMap.getBounds();
+      const visibleChurches = CHURCHES.filter(c => bounds.contains([c.lat, c.lng]));
+      document.getElementById('paperStats').innerHTML = `<strong>${visibleChurches.length}</strong> tracked churches in view`;
+      const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      document.getElementById('paperTimestamp').textContent = `Updated ${today} · Miyazaki Church Atlas`;
+    }
+
+    function initPreviewMap() {
+      if (previewMap) return;
+
+      previewMap = L.map('previewMap', {
+        center: map.getCenter(),
+        zoom: map.getZoom(),
+        minZoom: 7,
+        maxZoom: 18,
+        zoomControl: false,
+        attributionControl: false
+      });
+
+      previewRelief = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/hillshademap/{z}/{x}/{y}.png', {
+        className: 'preview-relief',
+        maxZoom: 16,
+        opacity: 0.42
+      });
+
+      previewStreets = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', {
+        className: 'preview-streets',
+        maxZoom: 18,
+        opacity: 0.48
+      });
+
+      previewMap.createPane('previewPopPane');
+      previewMap.getPane('previewPopPane').style.zIndex = 320;
+      previewMap.getPane('previewPopPane').style.pointerEvents = 'none';
+      previewMap.getPane('previewPopPane').style.opacity = '0.58';
+
+      previewPegsLayer = L.layerGroup().addTo(previewMap);
+      previewLabelsLayer = L.layerGroup().addTo(previewMap);
+
+      previewMap.on('moveend zoomend', () => {
+        updatePreviewStats();
+        syncPreviewLabelVisibility();
+      });
+    }
+
+    function rebuildPreviewLayers() {
+      if (!previewMap) return;
+      const showTerrain = document.getElementById('optTerrain').checked;
+      const showLabels = document.getElementById('optLabels').checked;
+      const showStreets = document.getElementById('optStreets').checked;
+      const showPopHeat = document.getElementById('optPopHeat').checked;
+      const showUnchurched = document.getElementById('optUnchurched').checked;
+
+      // Terrain
+      if (showTerrain) { if (!previewMap.hasLayer(previewRelief)) previewRelief.addTo(previewMap); }
+      else { if (previewMap.hasLayer(previewRelief)) previewMap.removeLayer(previewRelief); }
+
+      // Population Heatmap (cool-to-ink-friendly blue/indigo/amber density for white paper)
+      if (showPopHeat && popHeatPoints.length > 0) {
+        if (!previewPopLayer) {
+          previewPopLayer = L.heatLayer(popHeatPoints, {
+            pane: 'previewPopPane',
+            radius: 11,
+            blur: 13,
+            maxZoom: 13,
+            minOpacity: 0.08,
+            gradient: {
+              0.0:  'rgba(255, 255, 255, 0)',
+              0.25: '#93c5fd',
+              0.50: '#3b82f6',
+              0.75: '#1d4ed8',
+              0.92: '#f59e0b',
+              1.0:  '#b45309'
+            }
+          });
+        }
+        if (!previewMap.hasLayer(previewPopLayer)) previewPopLayer.addTo(previewMap);
+      } else if (previewPopLayer && previewMap.hasLayer(previewPopLayer)) {
+        previewMap.removeLayer(previewPopLayer);
+      }
+
+      // Streets
+      if (showStreets) { if (!previewMap.hasLayer(previewStreets)) previewStreets.addTo(previewMap); }
+      else { if (previewMap.hasLayer(previewStreets)) previewMap.removeLayer(previewStreets); }
+
+      // Prefecture Borders
+      if (previewPrefLayer) previewMap.removeLayer(previewPrefLayer);
+      if (prefGeojsonRaw) {
+        const kyushuNames = ['Fukuoka', 'Saga', 'Nagasaki', 'Kumamoto', 'Oita', 'Miyazaki', 'Kagoshima'];
+        const kyushuCodes = [40, 41, 42, 43, 44, 45, 46];
+        previewPrefLayer = L.geoJSON(prefGeojsonRaw, {
+          filter: f => {
+            const p = f.properties || {};
+            return kyushuCodes.includes(Number(p.id || p.pref || p.code || p.N03_001_code || 0)) || kyushuNames.some(k => String(p.nam || p.name || '').includes(k));
+          },
+          style: f => {
+            const p = f.properties || {};
+            const isM = Number(p.id || p.pref || p.code || 0) === 45 || String(p.nam || p.name || '').includes('Miyazaki');
+            return { color: isM ? '#000000' : '#94a3b8', weight: isM ? 2.6 : 0.8, opacity: 1, fill: false };
+          }
+        }).addTo(previewMap);
+      }
+
+      // Municipality Borders & Unchurched Red Tint
+      if (previewMuniLayer) previewMap.removeLayer(previewMuniLayer);
+      previewLabelsLayer.clearLayers();
+      if (muniGeojsonRaw) {
+        const citiesWithChurches = new Set(CHURCHES.map(c => String(c.city || '').toLowerCase().trim()).filter(Boolean));
+        previewMuniLayer = L.geoJSON(muniGeojsonRaw, {
+          style: f => {
+            const p = f.properties || {};
+            const kanji = p.N03_004 || p.N03_003 || p.nam || p.name || p.name_en || p.city || '';
+            const en = (MUNI_EN[kanji] || kanji).toLowerCase().trim();
+            const has = [...citiesWithChurches].some(city => en && (en.includes(city) || city.includes(en)));
+            return {
+              color: (showUnchurched && !has) ? '#b91c1c' : '#334155',
+              weight: (showUnchurched && !has) ? 1.4 : 0.9,
+              dashArray: (showUnchurched && !has) ? '4, 3' : null,
+              opacity: 1,
+              fillColor: (showUnchurched && !has) ? '#ef4444' : 'transparent',
+              fillOpacity: (showUnchurched && !has) ? (showPopHeat ? 0.04 : 0.12) : 0
+            };
+          },
+          onEachFeature: (f, layer) => {
+            const p = f.properties || {};
+            const kanji = p.N03_004 || p.N03_003 || p.name_ja || p.nam_ja || p.ADM2_JA || p.city_ja || p.label || p.name || '';
+            if (!kanji) return;
+            const en = MUNI_EN[kanji] || '';
+            const popText = popData[kanji]?.pop ? Number(popData[kanji].pop).toLocaleString() : '';
+            const center = LABEL_OVERRIDES[kanji] || layer.getBounds().getCenter();
+            L.marker(center, {
+              interactive: false,
+              icon: L.divIcon({
+                className: '',
+                html: `<div class="preview-muni-label" data-is-main="${MAIN_CITIES.has(kanji)}"><span class="en">${escapeHtml(en || kanji)}</span>${popText ? `<span class="pop">${popText}</span>` : ''}</div>`,
+                iconSize: [0, 0]
+              })
+            }).addTo(previewLabelsLayer);
+          }
+        }).addTo(previewMap);
+      }
+
+      // Labels visibility
+      if (showLabels) { if (!previewMap.hasLayer(previewLabelsLayer)) previewLabelsLayer.addTo(previewMap); }
+      else { if (previewMap.hasLayer(previewLabelsLayer)) previewMap.removeLayer(previewLabelsLayer); }
+
+      // High-contrast pegs
+      previewPegsLayer.clearLayers();
+      CHURCHES.forEach(c => {
+        const sCls = statusClass(c.status);
+        const size = sCls === 'recent' ? 9 : sCls === 'likely' ? 6.5 : 8;
+        L.marker([c.lat, c.lng], {
+          interactive: false,
+          icon: L.divIcon({
+            className: 'church-peg-wrapper',
+            html: `<div class="preview-peg ${sCls}"></div>`,
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size / 2]
+          })
+        }).addTo(previewPegsLayer);
+      });
+
+      syncPreviewLabelVisibility();
+      updatePreviewStats();
+    }
+
+    function syncPreviewLabelVisibility() {
+      if (!previewMap) return;
+      const z = previewMap.getZoom();
+      document.querySelectorAll('#previewMap .preview-muni-label').forEach(el => {
+        el.style.display = (el.dataset.isMain === 'true' || z >= 10) ? 'block' : 'none';
+      });
+    }
+
+    function openPrintStudio() {
+      printStudio.classList.add('open');
+      initPreviewMap();
+      sizePaperPreview();
+      // Sync initial view with the main map
+      previewMap.setView(map.getCenter(), map.getZoom(), { animate: false });
+      rebuildPreviewLayers();
+      setTimeout(() => { previewMap.invalidateSize({ animate: false }); updatePreviewStats(); }, 220);
+    }
+
+    function closePrintStudio() {
+      printStudio.classList.remove('open');
+    }
+
+    document.getElementById('openPrintBtn').addEventListener('click', openPrintStudio);
+    document.getElementById('closeStudioBtn').addEventListener('click', closePrintStudio);
+    document.getElementById('cancelStudioBtn').addEventListener('click', closePrintStudio);
+    document.getElementById('printSize').addEventListener('change', sizePaperPreview);
+    document.getElementById('printOrientation').addEventListener('change', sizePaperPreview);
+    ['optTerrain', 'optLabels', 'optStreets', 'optPopHeat', 'optUnchurched'].forEach(id => {
+      document.getElementById(id).addEventListener('change', rebuildPreviewLayers);
+    });
+    document.getElementById('previewZoomIn').addEventListener('click', () => previewMap && previewMap.zoomIn());
+    document.getElementById('previewZoomOut').addEventListener('click', () => previewMap && previewMap.zoomOut());
+    document.getElementById('previewFitPref').addEventListener('click', () => previewMap && previewMap.setView(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom, { animate: true }));
+    document.getElementById('executePrintBtn').addEventListener('click', () => {
+      if (!previewMap) return;
+      previewMap.invalidateSize({ animate: false });
+      setTimeout(() => window.print(), 200);
+    });
+    window.addEventListener('resize', () => {
+      if (printStudio.classList.contains('open')) sizePaperPreview();
     });
 
-    // Cmd/Ctrl + K focuses search; Escape closes modal or inspector
-    document.addEventListener('keydown', (e) => {
+    // ============================================================
+    // 6. MAIN MAP UI HANDLERS
+    // ============================================================
+    document.getElementById('searchInput').addEventListener('input', renderPegs);
+    document.querySelectorAll('#statusFilters .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#statusFilters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeStatus = btn.dataset.status;
+        renderPegs();
+      });
+    });
+    document.getElementById('unchurchedSnapshotBtn').addEventListener('click', openPrefectureInspector);
+    document.getElementById('toggleTerrainBtn').addEventListener('click', e => {
+      terrainVisible = !terrainVisible; e.currentTarget.classList.toggle('active', terrainVisible);
+      terrainVisible ? reliefLayer.addTo(map) : map.removeLayer(reliefLayer);
+    });
+    document.getElementById('toggleLabelsBtn').addEventListener('click', e => {
+      labelsVisible = !labelsVisible; e.currentTarget.classList.toggle('active', labelsVisible);
+      labelsVisible ? cityLabelsLayer.addTo(map) : map.removeLayer(cityLabelsLayer);
+      updateLabelScaleAndVisibility();
+    });
+    document.getElementById('toggleGsiStdBtn').addEventListener('click', e => {
+      gsiStdVisible = !gsiStdVisible; e.currentTarget.classList.toggle('active', gsiStdVisible);
+      gsiStdVisible ? gsiStdLayer.addTo(map) : map.removeLayer(gsiStdLayer);
+    });
+    document.getElementById('zoomInBtn').addEventListener('click', () => map.zoomIn());
+    document.getElementById('zoomOutBtn').addEventListener('click', () => map.zoomOut());
+    document.getElementById('resetViewBtn').addEventListener('click', () => map.flyTo(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom, { duration: 0.65 }));
+    document.getElementById('crumbKyushu').addEventListener('click', () => {
+      document.getElementById('crumbKyushu').classList.add('current');
+      document.getElementById('crumbMiyazaki').classList.remove('current');
+      map.flyTo(KYUSHU_VIEW.center, KYUSHU_VIEW.zoom, { duration: 0.7 });
+    });
+    document.getElementById('crumbMiyazaki').addEventListener('click', () => {
+      document.getElementById('crumbMiyazaki').classList.add('current');
+      document.getElementById('crumbKyushu').classList.remove('current');
+      map.flyTo(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom, { duration: 0.7 });
+    });
+
+    map.on('click', () => { if (inspectorEl.classList.contains('open')) closeInspector(); });
+    map.on('zoomend', updateLabelScaleAndVisibility);
+    map.on('movestart zoomstart', () => { const p = map.getPane('popGlowPane'); if (p) p.style.opacity = '0'; });
+    map.on('moveend zoomend', () => { const p = map.getPane('popGlowPane'); if (p && popGlowVisible) p.style.opacity = '0.55'; });
+
+    document.addEventListener('keydown', e => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        document.getElementById('searchInput').focus();
+        e.preventDefault(); document.getElementById('searchInput').focus();
       } else if (e.key === 'Escape') {
-        if (printModal.classList.contains('open')) {
-          closePrintModal();
-        } else if (inspectorEl.classList.contains('open')) {
-          closeInspector();
-        }
+        if (printStudio.classList.contains('open')) closePrintStudio();
+        else if (inspectorEl.classList.contains('open')) closeInspector();
       }
     });
 
-    map.on('zoomend', updateLabelScaleAndVisibility);
-
-    // Fade out the heatmap during zoom/pan so it never visibly lags behind the map
-    map.on('movestart zoomstart', () => {
-      const pane = map.getPane('popGlowPane');
-      if (pane) pane.style.opacity = '0';
-    });
-
-    map.on('moveend zoomend', () => {
-      const pane = map.getPane('popGlowPane');
-      if (pane && popGlowVisible) pane.style.opacity = '0.55';
-    });
-
-    // Collapsible command card
     const commandCard = document.getElementById('commandCard');
     const collapseCardBtn = document.getElementById('collapseCardBtn');
     if (collapseCardBtn && commandCard) {
@@ -2593,11 +2109,7 @@
       });
     }
 
-    // Boot
-    populatePrintAreaDropdown();
-    loadChurchesFromCSV().then(() => {
-      loadGeoJSONAndPop();
-    });
+    loadChurchesFromCSV().then(() => loadGeoJSONAndPop());
   </script>
 </body>
 </html>
