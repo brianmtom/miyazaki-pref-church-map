@@ -598,6 +598,7 @@
     .status-badge.verified { background: var(--emerald-soft); border-color: var(--emerald-border); color: #fde047; }
     .status-badge.recent { background: var(--purple-soft); border-color: var(--purple-border); color: #f9a8d4; }
     .status-badge.likely { background: var(--blue-soft); border-color: var(--blue-border); color: #fdba74; }
+    .status-badge.desert { background: var(--red-soft); border-color: var(--red-border); color: #fecaca; }
 
     .inspector-title {
       font-size: 1.35rem;
@@ -727,6 +728,36 @@
     .church-peg.verified { background: radial-gradient(circle at 35% 35%, #fef9c3 0%, #facc15 65%, #ca8a04 100%); box-shadow: 0 0 8px rgba(250, 204, 21, 0.8), 0 0 16px rgba(250, 204, 21, 0.35); }
     .church-peg.recent { background: radial-gradient(circle at 35% 35%, #fce7f3 0%, #f472b6 65%, #db2777 100%); box-shadow: 0 0 9px rgba(244, 114, 182, 0.85), 0 0 18px rgba(244, 114, 182, 0.42); }
     .church-peg.likely { background: radial-gradient(circle at 35% 35%, #ffedd5 0%, #fb923c 68%, #ea580c 100%); box-shadow: 0 0 7px rgba(251, 146, 60, 0.72); opacity: 0.94; }
+
+    /* Top 10 Church Desert Ranked Red Pins */
+    .desert-pin-wrapper { background: transparent; border: none; }
+    .desert-pin {
+      position: relative;
+      width: 26px;
+      height: 26px;
+      border-radius: 50% 50% 50% 0;
+      background: #ef4444;
+      border: 2px solid #ffffff;
+      transform: rotate(-45deg);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.82), 0 4px 10px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .desert-pin:hover {
+      transform: rotate(-45deg) scale(1.18);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 1), 0 6px 14px rgba(0, 0, 0, 0.85);
+    }
+    .desert-pin span {
+      transform: rotate(45deg);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
 
     .leaflet-control-zoom,
     .leaflet-control-attribution { display: none !important; }
@@ -1356,6 +1387,16 @@
         .replace(/'/g, '&#39;');
     }
 
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
     function getTrendHtml(popEntry) {
       if (!popEntry) return '';
       let isUp = null;
@@ -1405,9 +1446,74 @@
     map.getPane('prefBorderPane').style.zIndex = 500;
     map.getPane('prefBorderPane').style.pointerEvents = 'none';
 
+    map.createPane('desertPane');
+    map.getPane('desertPane').style.zIndex = 650;
+
     let popGlowLayer = null;
+    let desertPinsLayer = L.layerGroup();
     let popGlowVisible = false;
     let popHeatPoints = [];
+    let popRawPoints = []; // [{ lat, lng, pop }]
+
+    function renderTop10ChurchDeserts() {
+      desertPinsLayer.clearLayers();
+      if (!popRawPoints.length || !CHURCHES.length) return;
+
+      const scored = [];
+      for (const pt of popRawPoints) {
+        if (pt.pop < 50) continue;
+
+        let nearestDistKm = Infinity;
+        let nearestChurch = null;
+        for (const c of CHURCHES) {
+          if (!Number.isFinite(c.lat) || !Number.isFinite(c.lng)) continue;
+          const d = haversineKm(pt.lat, pt.lng, c.lat, c.lng);
+          if (d < nearestDistKm) {
+            nearestDistKm = d;
+            nearestChurch = c;
+          }
+        }
+        if (!nearestChurch) continue;
+
+        const cappedDist = Math.min(nearestDistKm, 5.0);
+        const score = pt.pop * cappedDist;
+        scored.push({ lat: pt.lat, lng: pt.lng, pop: pt.pop, nearestDistKm, nearestChurch, score });
+      }
+
+      scored.sort((a, b) => b.score - a.score);
+
+      const top10 = [];
+      for (const candidate of scored) {
+        const tooClose = top10.some(chosen => haversineKm(candidate.lat, candidate.lng, chosen.lat, chosen.lng) < 2.5);
+        if (!tooClose) {
+          top10.push(candidate);
+          if (top10.length === 10) break;
+        }
+      }
+
+      top10.forEach((d, idx) => {
+        d.rank = idx + 1;
+        const icon = L.divIcon({
+          className: 'desert-pin-wrapper',
+          html: `<div class="desert-pin"><span>${d.rank}</span></div>`,
+          iconSize: [26, 26],
+          iconAnchor: [13, 26]
+        });
+
+        const marker = L.marker([d.lat, d.lng], { icon, pane: 'desertPane' })
+          .bindTooltip(
+            `<strong>#${d.rank} Church Desert</strong><br/>Pop: ${d.pop.toLocaleString()} · Nearest: ${d.nearestDistKm.toFixed(2)} km`,
+            { direction: 'top', offset: [0, -26], className: 'church-tip' }
+          );
+
+        marker.on('click', (e) => {
+          L.DomEvent.stopPropagation(e);
+          openDesertInspector(d);
+        });
+
+        marker.addTo(desertPinsLayer);
+      });
+    }
 
     fetch('./data/miyazaki_pop_points.geojson')
       .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
@@ -1418,14 +1524,16 @@
           .filter(f => (f.properties?.PTN_2020 || 0) >= 20)
           .map(f => {
             const [lng, lat] = f.geometry.coordinates;
-            const weight = Math.log1p(f.properties.PTN_2020) / Math.log1p(maxPop);
-            return [lat, lng, weight];
+            const pop = Number(f.properties.PTN_2020) || 0;
+            const weight = Math.log1p(pop) / Math.log1p(maxPop);
+            return [lat, lng, weight, pop];
           });
-        popHeatPoints = points;
+        popHeatPoints = points.map(([lat, lng, weight]) => [lat, lng, weight]);
+        popRawPoints = points.map(([lat, lng, , pop]) => ({ lat, lng, pop }));
 
         const mainStippleCanvas = L.canvas({ pane: 'popGlowPane' });
         popGlowLayer = L.layerGroup();
-        points.forEach(([lat, lng, weight]) => {
+        popHeatPoints.forEach(([lat, lng, weight]) => {
           const r = 0.9 + weight * 2.1;
           L.circleMarker([lat, lng], {
             renderer: mainStippleCanvas,
@@ -1437,8 +1545,11 @@
           }).addTo(popGlowLayer);
         });
 
+        renderTop10ChurchDeserts();
+
         if (popGlowVisible) {
           popGlowLayer.addTo(map);
+          desertPinsLayer.addTo(map);
           map.getPane('popGlowPane').style.opacity = '0.9';
         }
       })
@@ -1455,9 +1566,11 @@
       if (!popGlowLayer) return;
       if (popGlowVisible) {
         popGlowLayer.addTo(map);
+        desertPinsLayer.addTo(map);
         map.getPane('popGlowPane').style.opacity = '0.9';
       } else {
         map.removeLayer(popGlowLayer);
+        map.removeLayer(desertPinsLayer);
       }
     });
 
@@ -1559,7 +1672,7 @@
     }
 
     function parseCSV(text) {
-      const cleanText = text.replace(/^\uFEFF/, '');
+      const cleanText = text.replace(/^﻿/, '');
       const rows = []; let row = []; let cell = ''; let inQuotes = false;
       for (let i = 0; i < cleanText.length; i++) {
         const ch = cleanText[i], next = cleanText[i + 1];
@@ -1570,9 +1683,11 @@
         } else {
           if (ch === '"') inQuotes = true;
           else if (ch === ',') { row.push(cell); cell = ''; }
-          else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+          else if (ch === '
+' || (ch === '' && next === '
+')) {
             row.push(cell); rows.push(row); row = []; cell = '';
-            if (ch === '\r') i++;
+            if (ch === '') i++;
           } else cell += ch;
         }
       }
@@ -1632,7 +1747,12 @@
       const statusLabel = church.status === 'Verified Active' ? 'Active · Verified' : church.status === 'Recently Planted/Moved' ? 'Recently Planted' : 'Likely Active';
       const gmapsQuery = encodeURIComponent(`${church.name} ${church.address} ${church.city} Miyazaki`);
       const issueTitle = encodeURIComponent(`Correction: ${church.name} (${church.city})`);
-      const issueBody = encodeURIComponent(`**Church:** ${church.name}\n**City:** ${church.city}\n**Current Address:** ${church.address}\n\n**What needs updating?**\n`);
+      const issueBody = encodeURIComponent(`**Church:** ${church.name}
+**City:** ${church.city}
+**Current Address:** ${church.address}
+
+**What needs updating?**
+`);
       const reportUrl = `https://github.com/${GITHUB_REPO}/issues/new?title=${issueTitle}&body=${issueBody}`;
       const webHtml = church.website && church.website !== 'Unknown'
         ? `<div class="meta-item"><span class="meta-label">Website</span><span class="meta-value"><a href="${escapeHtml(church.website)}" target="_blank" rel="noopener">${escapeHtml(church.website.replace(/^https?:\/\//, ''))} ↗</a></span></div>`
@@ -1697,6 +1817,29 @@
           openCityInspector(ja);
         });
       });
+      inspectorEl.classList.add('open');
+    }
+
+    function openDesertInspector(d) {
+      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.lat},${d.lng}`)}`;
+      selectedChurchId = null; renderPegs();
+      inspectorEl.innerHTML = `
+        <div class="inspector-top"><span class="status-badge desert">Church Desert · #${d.rank} of 10</span><button class="close-btn" id="closeInspectorBtn" type="button">×</button></div>
+        <div><h2 class="inspector-title">#${d.rank} Highest Need Area</h2><div class="inspector-subtitle">500m Mesh · ${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}</div></div>
+        <div class="divider"></div>
+        <div class="meta-list">
+          <div class="meta-item"><span class="meta-label">500m Block Population</span><span class="meta-value">${d.pop.toLocaleString()} residents</span></div>
+          <div class="meta-item"><span class="meta-label">Distance to Nearest Church</span><span class="meta-value">${d.nearestDistKm.toFixed(2)} km</span></div>
+          <div class="meta-item"><span class="meta-label">Nearest Tracked Church</span><span class="meta-value">${escapeHtml(d.nearestChurch ? d.nearestChurch.name : 'Unknown')}${d.nearestChurch && d.nearestChurch.city ? ` (${escapeHtml(d.nearestChurch.city)})` : ''}</span></div>
+        </div>
+        <div class="ratio-box" style="background:rgba(239,68,68,0.09); border-color:rgba(239,68,68,0.32);">
+          <div class="ratio-label" style="color:#fca5a5;">Need Score (Pop × Distance, 5 km cap)</div>
+          <div class="ratio-value"><strong>${Math.round(d.score).toLocaleString()}</strong></div>
+        </div>
+        <div class="divider"></div>
+        <div class="action-links"><a class="action-link" href="${gmapsUrl}" target="_blank" rel="noopener">Open area in Google Maps ↗</a></div>
+      `;
+      document.getElementById('closeInspectorBtn').addEventListener('click', closeInspector);
       inspectorEl.classList.add('open');
     }
 
@@ -1827,6 +1970,7 @@
         });
         renderPegs();
         updateUnchurchedSummary();
+        renderTop10ChurchDeserts();
       } catch (err) { console.error('Failed to load CSV:', err); }
     }
 
