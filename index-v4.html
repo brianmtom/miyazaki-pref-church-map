@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Miyazaki Church Atlas — v3 (Print Studio)</title>
+  <title>Miyazaki Church Atlas</title>
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,16 +32,16 @@
       --text-secondary: #9ca3af;
       --text-tertiary: #6b7280;
 
-      /* Status palette */
+      /* Status palette: Green (Verified), Purple (Recent), Blue (Likely) */
       --emerald: #22c55e;
       --emerald-soft: rgba(34, 197, 94, 0.14);
       --emerald-border: rgba(34, 197, 94, 0.35);
-      --cyan: #22d3ee;
-      --cyan-soft: rgba(34, 211, 238, 0.14);
-      --cyan-border: rgba(34, 211, 238, 0.35);
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.14);
-      --amber-border: rgba(245, 158, 11, 0.35);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.14);
+      --purple-border: rgba(168, 85, 247, 0.38);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --blue-border: rgba(59, 130, 246, 0.38);
       --red-soft: rgba(239, 68, 68, 0.14);
       --red-border: rgba(239, 68, 68, 0.35);
       --pink: #f472b6;
@@ -99,7 +99,7 @@
       filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.65));
     }
 
-    /* Matte frosted-glass surface */
+    /* Matte frosted-glass surface with gentle gradient + lit top edge */
     .glass {
       position: relative;
       background: linear-gradient(
@@ -379,13 +379,13 @@
     }
 
     .pill-dot.emerald { background: var(--emerald); }
-    .pill-dot.cyan {
-      background: var(--cyan);
+    .pill-dot.purple {
+      background: var(--purple);
       outline: 1.5px solid rgba(255, 255, 255, 0.85);
       outline-offset: 1px;
     }
-    .pill-dot.amber {
-      background: var(--amber);
+    .pill-dot.blue {
+      background: var(--blue);
       width: 5px;
       height: 5px;
     }
@@ -403,15 +403,15 @@
     }
 
     .pill-btn.active[data-status="Recently Planted/Moved"] {
-      background: var(--cyan-soft);
-      border-color: var(--cyan-border);
-      color: #67e8f9;
+      background: var(--purple-soft);
+      border-color: var(--purple-border);
+      color: #d8b4fe;
     }
 
     .pill-btn.active[data-status="Likely Active"] {
-      background: var(--amber-soft);
-      border-color: var(--amber-border);
-      color: #fcd34d;
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+      color: #93c5fd;
     }
 
     .pill-count {
@@ -444,7 +444,7 @@
     }
 
     /* ============================================================
-       TOP-RIGHT FLOATING LAYER & ZOOM CLUSTER
+       TOP-RIGHT FLOATING LAYER, ZOOM & PRINT CLUSTER
        ============================================================ */
     .top-right-controls {
       position: fixed;
@@ -497,15 +497,18 @@
       align-items: center;
       border-radius: 10px;
       padding: 3px;
+      background: var(--red-soft) !important;
+      border-color: var(--red-border) !important;
     }
 
     .print-pill .toggle-chip {
-      color: var(--text-primary);
+      color: #fecaca;
       padding: 5px 11px;
     }
 
     .print-pill .toggle-chip:hover {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(239, 68, 68, 0.22);
+      color: #fee2e2;
     }
 
     .icon-btn {
@@ -597,8 +600,8 @@
     }
 
     .status-badge.verified { background: var(--emerald-soft); border-color: var(--emerald-border); color: #86efac; }
-    .status-badge.recent { background: var(--cyan-soft); border-color: var(--cyan-border); color: #67e8f9; }
-    .status-badge.likely { background: var(--amber-soft); border-color: var(--amber-border); color: #fcd34d; }
+    .status-badge.recent { background: var(--purple-soft); border-color: var(--purple-border); color: #d8b4fe; }
+    .status-badge.likely { background: var(--blue-soft); border-color: var(--blue-border); color: #93c5fd; }
 
     .inspector-title {
       font-size: 1.04rem;
@@ -701,8 +704,8 @@
     .church-peg { width: 100%; height: 100%; border-radius: 50%; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
     .church-peg:hover, .church-peg.selected { transform: scale(1.65); outline: 1.5px solid #ffffff; outline-offset: 2px; z-index: 1000 !important; }
     .church-peg.verified { background: radial-gradient(circle at 35% 35%, #dcfce7 0%, #22c55e 65%, #15803d 100%); box-shadow: 0 0 8px rgba(34, 197, 94, 0.7), 0 0 16px rgba(34, 197, 94, 0.28); }
-    .church-peg.recent { background: radial-gradient(circle at 35% 35%, #ecfeff 0%, #22d3ee 65%, #0891b2 100%); box-shadow: 0 0 9px rgba(34, 211, 238, 0.8), 0 0 18px rgba(34, 211, 238, 0.35); outline: 1.5px solid rgba(255, 255, 255, 0.9); outline-offset: 1px; animation: pulse 2s ease-in-out infinite; }
-    .church-peg.likely { background: radial-gradient(circle at 35% 35%, #fef3c7 0%, #f59e0b 68%, #92400e 100%); box-shadow: 0 0 6px rgba(245, 158, 11, 0.55); opacity: 0.92; }
+    .church-peg.recent { background: radial-gradient(circle at 35% 35%, #f3e8ff 0%, #a855f7 65%, #7e22ce 100%); box-shadow: 0 0 9px rgba(168, 85, 247, 0.85), 0 0 18px rgba(168, 85, 247, 0.4); outline: 1.5px solid rgba(255, 255, 255, 0.9); outline-offset: 1px; animation: pulse 2s ease-in-out infinite; }
+    .church-peg.likely { background: radial-gradient(circle at 35% 35%, #dbeafe 0%, #3b82f6 68%, #1d4ed8 100%); box-shadow: 0 0 7px rgba(59, 130, 246, 0.65); opacity: 0.94; }
 
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
@@ -725,7 +728,7 @@
     .leaflet-tooltip.church-tip::before { border-top-color: var(--bg-surface-solid); }
 
     /* ============================================================
-       LIVE INTERACTIVE PRINT STUDIO (Google Maps-style Framing)
+       LIVE INTERACTIVE PRINT STUDIO (Offline-Map-Style Framing)
        ============================================================ */
     .studio-overlay {
       position: fixed;
@@ -745,7 +748,6 @@
       display: flex;
     }
 
-    /* Left: Live Paper Preview Stage */
     .studio-stage {
       flex: 1 1 auto;
       height: 100%;
@@ -831,7 +833,6 @@
       cursor: grabbing;
     }
 
-    /* Crisp print-styled overlays INSIDE the live preview map */
     #previewMap .leaflet-tile-pane {
       filter: none !important;
       opacity: 1 !important;
@@ -857,8 +858,8 @@
       box-shadow: 0 0 0 0.75px #0f172a;
     }
     #previewMap .preview-peg.verified { background: #15803d; }
-    #previewMap .preview-peg.recent { background: #0284c7; }
-    #previewMap .preview-peg.likely { background: #d97706; }
+    #previewMap .preview-peg.recent { background: #7e22ce; }
+    #previewMap .preview-peg.likely { background: #2563eb; }
 
     #previewMap .preview-muni-label {
       color: #0f172a !important;
@@ -906,7 +907,6 @@
       border: 0.6px solid #0f172a;
     }
 
-    /* Right: Studio Sidebar Controls */
     .studio-sidebar {
       width: 300px;
       flex-shrink: 0;
@@ -1066,7 +1066,6 @@
         print-color-adjust: exact !important;
       }
 
-      /* Hide the main dark-mode map and all app UI chrome */
       #map,
       .command-card,
       .top-right-controls,
@@ -1169,8 +1168,8 @@
       <div class="filter-row" id="statusFilters">
         <button class="pill-btn active" data-status="ALL" type="button">All <span class="pill-count" id="countTotal">0</span></button>
         <button class="pill-btn" data-status="Verified Active" type="button"><i class="pill-dot emerald"></i> Verified <span class="pill-count" id="countVerified">0</span></button>
-        <button class="pill-btn" data-status="Recently Planted/Moved" type="button"><i class="pill-dot cyan"></i> Recent <span class="pill-count" id="countRecent">0</span></button>
-        <button class="pill-btn" data-status="Likely Active" type="button"><i class="pill-dot amber"></i> Likely <span class="pill-count" id="countLikely">0</span></button>
+        <button class="pill-btn" data-status="Recently Planted/Moved" type="button"><i class="pill-dot purple"></i> Recent <span class="pill-count" id="countRecent">0</span></button>
+        <button class="pill-btn" data-status="Likely Active" type="button"><i class="pill-dot blue"></i> Likely <span class="pill-count" id="countLikely">0</span></button>
       </div>
 
       <button class="unchurched-bar" id="unchurchedSnapshotBtn" type="button" title="View prefecture snapshot">
@@ -1180,7 +1179,7 @@
     </div>
   </section>
 
-  <!-- Top-Right Floating Layer & Zoom Cluster -->
+  <!-- Top-Right Floating Layer, Zoom & Print Cluster -->
   <div class="top-right-controls">
     <div class="segmented-pill glass" role="group" aria-label="Map layers">
       <button class="toggle-chip active" id="toggleTerrainBtn" type="button">Terrain</button>
@@ -1189,8 +1188,8 @@
       <button class="toggle-chip" id="togglePopGlowBtn" type="button">Population</button>
     </div>
     <div class="zoom-pill glass" role="group" aria-label="Zoom controls">
-      <button class="icon-btn" id="zoomInBtn" type="button" aria-label="Zoom in">+</button>
       <button class="icon-btn" id="zoomOutBtn" type="button" aria-label="Zoom out">−</button>
+      <button class="icon-btn" id="zoomInBtn" type="button" aria-label="Zoom in">+</button>
       <button class="icon-btn" id="resetViewBtn" type="button" aria-label="Reset view" title="Reset view">⌖</button>
     </div>
     <div class="print-pill glass" role="group" aria-label="Export and print">
@@ -1236,8 +1235,8 @@
         <div class="paper-footer">
           <div class="paper-legend">
             <span><i class="pf-swatch" style="background:#15803d;"></i>Verified</span>
-            <span><i class="pf-swatch" style="background:#0284c7;"></i>Recent</span>
-            <span><i class="pf-swatch" style="background:#d97706;"></i>Likely</span>
+            <span><i class="pf-swatch" style="background:#7e22ce;"></i>Recent</span>
+            <span><i class="pf-swatch" style="background:#2563eb;"></i>Likely</span>
             <span><i class="pf-swatch" style="background:rgba(239,68,68,0.22); border-color:#b91c1c;"></i>0 Tracked</span>
           </div>
           <div id="paperTimestamp">Miyazaki Church Atlas</div>
@@ -1275,8 +1274,8 @@
       <div class="preview-zoom-bar">
         <span>Preview Frame</span>
         <div class="preview-zoom-btns">
-          <button class="icon-btn" id="previewZoomIn" type="button" title="Zoom in">+</button>
           <button class="icon-btn" id="previewZoomOut" type="button" title="Zoom out">−</button>
+          <button class="icon-btn" id="previewZoomIn" type="button" title="Zoom in">+</button>
           <button class="icon-btn" id="previewFitPref" type="button" title="Fit whole prefecture">⌖</button>
         </div>
       </div>
@@ -1406,13 +1405,13 @@
           map.getPane('popGlowPane').style.opacity = '0.9';
         }
       })
-      .catch(err => console.error('Could not load population heatmap:', err));
+      .catch(err => console.error('Could not load population stipple layer:', err));
 
     const togglePopGlowBtn = document.getElementById('togglePopGlowBtn');
     togglePopGlowBtn.addEventListener('click', () => {
       popGlowVisible = !popGlowVisible;
       togglePopGlowBtn.classList.toggle('active', popGlowVisible);
-      // Auto-fade the red fill when Population is ON so the heatmap stays clear
+      // Auto-fade the red fill when Population is ON so the orange stipple stays clear
       if (mainMuniLayer && window._getMainMuniStyle) {
         mainMuniLayer.setStyle(window._getMainMuniStyle);
       }
@@ -1592,7 +1591,7 @@
 
     function openChurchInspector(church) {
       const sCls = statusClass(church.status);
-      const dotCls = sCls === 'verified' ? 'emerald' : sCls === 'recent' ? 'cyan' : 'amber';
+      const dotCls = sCls === 'verified' ? 'emerald' : sCls === 'recent' ? 'purple' : 'blue';
       const statusLabel = church.status === 'Verified Active' ? 'Active · Verified' : church.status === 'Recently Planted/Moved' ? 'Recently Planted' : 'Likely Active';
       const gmapsQuery = encodeURIComponent(`${church.name} ${church.address} ${church.city} Miyazaki`);
       const issueTitle = encodeURIComponent(`Correction: ${church.name} (${church.city})`);
@@ -1824,7 +1823,7 @@
     function sizePaperPreview() {
       const size = document.getElementById('printSize').value;
       const orientation = document.getElementById('printOrientation').value;
-      let ratio = PAPER_RATIOS[size] || PAPER_RATIOS.A3; // width / height for portrait
+      let ratio = PAPER_RATIOS[size] || PAPER_RATIOS.A3;
       if (orientation === 'landscape') ratio = 1 / ratio;
 
       const stageRect = studioStage.getBoundingClientRect();
@@ -1904,17 +1903,15 @@
       const showPopHeat = document.getElementById('optPopHeat').checked;
       const showUnchurched = document.getElementById('optUnchurched').checked;
 
-      // Terrain
       if (showTerrain) { if (!previewMap.hasLayer(previewRelief)) previewRelief.addTo(previewMap); }
       else { if (previewMap.hasLayer(previewRelief)) previewMap.removeLayer(previewRelief); }
 
-      // Population Density Stipple Dots (crisp, ink-friendly dot pattern for print)
+      // Population Density Stipple Dots (crisp slate-gray for print)
       if (showPopHeat && popHeatPoints.length > 0) {
         if (!previewPopLayer) {
           const stippleCanvas = L.canvas({ pane: 'previewPopPane' });
           previewPopLayer = L.layerGroup();
           popHeatPoints.forEach(([lat, lng, weight]) => {
-            // Subtle stipple dot scaled gently by log-population weight
             const r = 0.8 + weight * 1.9;
             L.circleMarker([lat, lng], {
               renderer: stippleCanvas,
@@ -1931,11 +1928,9 @@
         previewMap.removeLayer(previewPopLayer);
       }
 
-      // Streets
       if (showStreets) { if (!previewMap.hasLayer(previewStreets)) previewStreets.addTo(previewMap); }
       else { if (previewMap.hasLayer(previewStreets)) previewMap.removeLayer(previewStreets); }
 
-      // Prefecture Borders
       if (previewPrefLayer) previewMap.removeLayer(previewPrefLayer);
       if (prefGeojsonRaw) {
         const kyushuNames = ['Fukuoka', 'Saga', 'Nagasaki', 'Kumamoto', 'Oita', 'Miyazaki', 'Kagoshima'];
@@ -1953,7 +1948,6 @@
         }).addTo(previewMap);
       }
 
-      // Municipality Borders & Unchurched Red Tint
       if (previewMuniLayer) previewMap.removeLayer(previewMuniLayer);
       previewLabelsLayer.clearLayers();
       if (muniGeojsonRaw) {
@@ -1984,7 +1978,7 @@
               interactive: false,
               icon: L.divIcon({
                 className: '',
-                html: `<div class="preview-muni-label" data-is-main="${MAIN_CITIES.has(kanji)}"><span class="en">${escapeHtml(en || kanji)}</span>${popText ? `<span class="pop">${popText}</span>` : ''}</div>`,
+                html: `<div class="preview-muni-label" data-is-main="${MAIN_CITIES.has(kanji)}">${en ? `<span class="en">${escapeHtml(en)}</span> | ` : ''}${escapeHtml(kanji)}${popText ? `<span class="pop">${popText}</span>` : ''}</div>`,
                 iconSize: [0, 0]
               })
             }).addTo(previewLabelsLayer);
@@ -1992,11 +1986,9 @@
         }).addTo(previewMap);
       }
 
-      // Labels visibility
       if (showLabels) { if (!previewMap.hasLayer(previewLabelsLayer)) previewLabelsLayer.addTo(previewMap); }
       else { if (previewMap.hasLayer(previewLabelsLayer)) previewMap.removeLayer(previewLabelsLayer); }
 
-      // High-contrast pegs
       previewPegsLayer.clearLayers();
       CHURCHES.forEach(c => {
         const sCls = statusClass(c.status);
@@ -2033,7 +2025,6 @@
       printStudio.classList.add('open');
       initPreviewMap();
       sizePaperPreview();
-      // Sync initial view with the main map
       previewMap.setView(map.getCenter(), map.getZoom(), { animate: false });
       rebuildPreviewLayers();
       setTimeout(() => { previewMap.invalidateSize({ animate: false }); updatePreviewStats(); }, 220);
@@ -2105,8 +2096,6 @@
 
     map.on('click', () => { if (inspectorEl.classList.contains('open')) closeInspector(); });
     map.on('zoomend', updateLabelScaleAndVisibility);
-    map.on('movestart zoomstart', () => { const p = map.getPane('popGlowPane'); if (p) p.style.opacity = '0'; });
-    map.on('moveend zoomend', () => { const p = map.getPane('popGlowPane'); if (p && popGlowVisible) p.style.opacity = '0.9'; });
 
     document.addEventListener('keydown', e => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
