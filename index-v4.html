@@ -378,12 +378,8 @@
       display: inline-block;
     }
 
-    .pill-dot.emerald { background: var(--emerald); 
-    }
-    
-    .pill-dot.purple { background: var(--purple);
-     
-    }
+    .pill-dot.emerald { background: var(--emerald); }
+    .pill-dot.purple { background: var(--purple); }
     .pill-dot.blue {
       background: var(--blue);
       width: 5px;
@@ -610,15 +606,15 @@
       line-height: 1.25;
       color: var(--text-primary);
     }
-    
+
     .inspector-title-ja {
       display: block;
       font-size: 0.95rem;
       font-weight: 500;
-      color: var(--text-muted); /* matches your gray secondary text */
+      color: var(--text-secondary);
       margin-top: 2px;
     }
-    
+
     .inspector-subtitle {
       font-size: 0.78rem;
       color: var(--text-secondary);
@@ -707,6 +703,23 @@
     .muni-kanji-label:hover { transform: translate(-50%, -50%) scale(calc(var(--label-scale, 1) * 1.15)); }
     .muni-en-sublabel { display: inline; font-size: 10px; font-weight: 600; color: #ffffff; }
     .muni-pop-sublabel { display: block; font-size: 9px; font-weight: 500; color: var(--pink); letter-spacing: 0.01em; margin-top: 1px; font-variant-numeric: tabular-nums; }
+
+    /* Population trend arrows next to pink numbers */
+    .trend-arrow {
+      display: inline-block;
+      font-size: 7.5px;
+      margin-left: 3px;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .trend-arrow.up {
+      color: #4ade80;
+      text-shadow: 0 0 4px rgba(74, 222, 128, 0.7);
+    }
+    .trend-arrow.down {
+      color: #f87171;
+      text-shadow: 0 0 4px rgba(248, 113, 113, 0.7);
+    }
 
     .church-peg-wrapper { background: transparent; border: none; }
     .church-peg { width: 100%; height: 100%; border-radius: 50%; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
@@ -878,6 +891,8 @@
     }
     #previewMap .preview-muni-label .en { font-weight: 700; color: #0f172a; }
     #previewMap .preview-muni-label .pop { display: block; font-size: 9.5px; color: #be185d; font-weight: 600; }
+    #previewMap .trend-arrow.up { color: #16a34a; text-shadow: none; }
+    #previewMap .trend-arrow.down { color: #dc2626; text-shadow: none; }
 
     .paper-footer {
       display: flex;
@@ -1341,6 +1356,25 @@
         .replace(/'/g, '&#39;');
     }
 
+    function getTrendHtml(popEntry) {
+      if (!popEntry) return '';
+      let isUp = null;
+      if (popEntry.trend === 'up') isUp = true;
+      else if (popEntry.trend === 'down') isUp = false;
+      else if (popEntry.prev_pop != null && popEntry.pop != null) {
+        if (Number(popEntry.pop) > Number(popEntry.prev_pop)) isUp = true;
+        else if (Number(popEntry.pop) < Number(popEntry.prev_pop)) isUp = false;
+      }
+
+      if (isUp === true) {
+        return `<span class="trend-arrow up" title="Population increasing">▲</span>`;
+      }
+      if (isUp === false) {
+        return `<span class="trend-arrow down" title="Population decreasing">▼</span>`;
+      }
+      return '';
+    }
+
     const map = L.map('map', {
       center: DEFAULT_VIEW.center,
       zoom: DEFAULT_VIEW.zoom,
@@ -1749,14 +1783,16 @@
               const kanji = p.N03_004 || p.N03_003 || p.name_ja || p.nam_ja || p.ADM2_JA || p.city_ja || p.label || p.name || '';
               if (!kanji) return;
               const en = MUNI_EN[kanji] || '';
-              const popText = popData[kanji]?.pop ? Number(popData[kanji].pop).toLocaleString() : '';
+              const popEntry = popData[kanji];
+              const popText = popEntry?.pop ? Number(popEntry.pop).toLocaleString() : '';
+              const trendHtml = getTrendHtml(popEntry);
               const center = LABEL_OVERRIDES[kanji] || layer.getBounds().getCenter();
               muniCenters[kanji] = center;
               L.marker(center, {
                 pane: 'tooltipPane',
                 icon: L.divIcon({
                   className: '',
-                  html: `<div class="muni-kanji-label" data-is-main="${MAIN_CITIES.has(kanji)}">${en ? `<span class="muni-en-sublabel">${escapeHtml(en)}</span> | ` : ''}${escapeHtml(kanji)}${popText ? `<span class="muni-pop-sublabel">${popText}</span>` : ''}</div>`,
+                  html: `<div class="muni-kanji-label" data-is-main="${MAIN_CITIES.has(kanji)}">${en ? `<span class="muni-en-sublabel">${escapeHtml(en)}</span> | ` : ''}${escapeHtml(kanji)}${popText ? `<span class="muni-pop-sublabel">${popText}${trendHtml}</span>` : ''}</div>`,
                   iconSize: [0, 0]
                 })
               }).on('click', e => { L.DomEvent.stopPropagation(e); openCityInspector(kanji); }).addTo(cityLabelsLayer);
@@ -1978,13 +2014,15 @@
             const kanji = p.N03_004 || p.N03_003 || p.name_ja || p.nam_ja || p.ADM2_JA || p.city_ja || p.label || p.name || '';
             if (!kanji) return;
             const en = MUNI_EN[kanji] || '';
-            const popText = popData[kanji]?.pop ? Number(popData[kanji].pop).toLocaleString() : '';
+            const popEntry = popData[kanji];
+            const popText = popEntry?.pop ? Number(popEntry.pop).toLocaleString() : '';
+            const trendHtml = getTrendHtml(popEntry);
             const center = LABEL_OVERRIDES[kanji] || layer.getBounds().getCenter();
             L.marker(center, {
               interactive: false,
               icon: L.divIcon({
                 className: '',
-                html: `<div class="preview-muni-label" data-is-main="${MAIN_CITIES.has(kanji)}">${en ? `<span class="en">${escapeHtml(en)}</span> | ` : ''}${escapeHtml(kanji)}${popText ? `<span class="pop">${popText}</span>` : ''}</div>`,
+                html: `<div class="preview-muni-label" data-is-main="${MAIN_CITIES.has(kanji)}">${en ? `<span class="en">${escapeHtml(en)}</span> | ` : ''}${escapeHtml(kanji)}${popText ? `<span class="pop">${popText}${trendHtml}</span>` : ''}</div>`,
                 iconSize: [0, 0]
               })
             }).addTo(previewLabelsLayer);
