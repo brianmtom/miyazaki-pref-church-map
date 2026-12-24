@@ -1,131 +1,183 @@
 {
   "宮崎市": {
     "pop": 394504,
+    "prev_pop": 397406,
+    "trend": "down",
     "code": "45201",
     "updated": "2026-12"
   },
   "都城市": {
     "pop": 162574,
+    "prev_pop": 161515,
+    "trend": "up",
     "code": "45202",
     "updated": "2026-12"
   },
   "延岡市": {
     "pop": 113936,
+    "prev_pop": 115847,
+    "trend": "down",
     "code": "45203",
     "updated": "2026-12"
   },
   "日南市": {
     "pop": 48198,
+    "prev_pop": 49037,
+    "trend": "down",
     "code": "45204",
     "updated": "2026-12"
   },
   "小林市": {
     "pop": 42075,
+    "prev_pop": 42944,
+    "trend": "down",
     "code": "45205",
     "updated": "2026-12"
   },
   "日向市": {
     "pop": 57847,
+    "prev_pop": 58687,
+    "trend": "down",
     "code": "45206",
     "updated": "2026-12"
   },
   "串間市": {
     "pop": 16047,
+    "prev_pop": 16517,
+    "trend": "down",
     "code": "45207",
     "updated": "2026-12"
   },
   "西都市": {
     "pop": 28078,
+    "prev_pop": 28503,
+    "trend": "down",
     "code": "45208",
     "updated": "2026-12"
   },
   "えびの市": {
     "pop": 17067,
+    "prev_pop": 17525,
+    "trend": "down",
     "code": "45209",
     "updated": "2026-12"
   },
   "三股町": {
     "pop": 25684,
+    "prev_pop": 25878,
+    "trend": "down",
     "code": "45341",
     "updated": "2026-12"
   },
   "高原町": {
     "pop": 8393,
+    "prev_pop": 8590,
+    "trend": "down",
     "code": "45361",
     "updated": "2026-12"
   },
   "国富町": {
     "pop": 18243,
+    "prev_pop": 18405,
+    "trend": "down",
     "code": "45382",
     "updated": "2026-12"
   },
   "綾町": {
     "pop": 6785,
+    "prev_pop": 6941,
+    "trend": "down",
     "code": "45383",
     "updated": "2026-12"
   },
   "高鍋町": {
     "pop": 19275,
+    "prev_pop": 19498,
+    "trend": "down",
     "code": "45401",
     "updated": "2026-12"
   },
   "新富町": {
     "pop": 16480,
+    "prev_pop": 16718,
+    "trend": "down",
     "code": "45402",
     "updated": "2026-12"
   },
   "西米良村": {
     "pop": 991,
+    "prev_pop": 1021,
+    "trend": "down",
     "code": "45403",
     "updated": "2026-12"
   },
   "木城町": {
     "pop": 4710,
+    "prev_pop": 4817,
+    "trend": "down",
     "code": "45404",
     "updated": "2026-12"
   },
   "川南町": {
     "pop": 14617,
+    "prev_pop": 14930,
+    "trend": "down",
     "code": "45405",
     "updated": "2026-12"
   },
   "都農町": {
     "pop": 10018,
+    "prev_pop": 10148,
+    "trend": "down",
     "code": "45406",
     "updated": "2026-12"
   },
   "門川町": {
     "pop": 16989,
+    "prev_pop": 17238,
+    "trend": "down",
     "code": "45421",
     "updated": "2026-12"
   },
   "諸塚村": {
     "pop": 1406,
+    "prev_pop": 1458,
+    "trend": "down",
     "code": "45429",
     "updated": "2026-12"
   },
   "椎葉村": {
     "pop": 2406,
+    "prev_pop": 2502,
+    "trend": "down",
     "code": "45430",
     "updated": "2026-12"
   },
   "美郷町": {
     "pop": 4522,
+    "prev_pop": 4677,
+    "trend": "down",
     "code": "45431",
     "updated": "2026-12"
   },
   "高千穂町": {
     "pop": 10805,
+    "prev_pop": 11038,
+    "trend": "down",
     "code": "45441",
     "updated": "2026-12"
   },
   "日之影町": {
     "pop": 3419,
+    "prev_pop": 3485,
+    "trend": "down",
     "code": "45442",
     "updated": "2026-12"
   },
   "五ヶ瀬町": {
     "pop": 3278,
+    "prev_pop": 3385,
+    "trend": "down",
     "code": "45443",
     "updated": "2026-12"
   }
