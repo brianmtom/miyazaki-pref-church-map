@@ -2,9 +2,16 @@
 
 An interactive, dark-mode **Lite-Brite–style atlas** tracking churches across all **26 municipalities (市・町・村)** of Miyazaki Prefecture, Japan. The goal is to provide a tool that visualizes some of the most unreached areas of Miyazaki, allowing groups to focus prayer and church planting efforts toward those places.
 
-**Live Map:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/)
+**Live Map V1:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/)
+
 **Live Map V2:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/index-v2.html)
+updated map pins to be more accurate. added a terrain and streets layer.
+
 **Live Map V3:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/index-v3.html)
+added population density layer.
+
+**Live Map V4:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/index-v3.html)
+added print function.
 
 ---
 
