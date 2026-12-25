@@ -2,7 +2,7 @@
 
 An interactive, dark-mode **Lite-Brite–style atlas** tracking churches across all **26 municipalities (市・町・村)** of Miyazaki Prefecture, Japan. The goal is to provide a tool that visualizes some of the most unreached areas of Miyazaki, allowing groups to focus prayer and church planting efforts toward those places.
 
-**Live Map V1:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/)
+**Live Map V1:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/index-v1.html)
 
 **Live Map V2:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/index-v2.html)
 updated map pins to be more accurate. added a terrain and streets layer.
@@ -16,7 +16,7 @@ adjusted population density visual to dots. added population trend markers. adde
 **Live Map V5:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/index-v5.html)
 changed pop density and peg colors. added top 10 "church desert" markers based off of population density and church proximity.
 
-**Live Map V6:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/index-v6.html)
+**Live Map V6:** [https://brianmtom.github.io/miyazaki-pref-church-map/](https://brianmtom.github.io/miyazaki-pref-church-map/index.html)
 updated info box data. made changes to what is visible when zooming out in prep for multiple prefectures. 
 
 ---
