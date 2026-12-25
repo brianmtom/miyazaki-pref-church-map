@@ -1718,7 +1718,8 @@
       'Miyazaki': [31.912, 131.423], 'Nobeoka': [32.582, 131.665], 'Miyakonojo': [31.720, 131.062],
       'Hyuga': [32.424, 131.624], 'Nichinan': [31.600, 131.370], 'Saito': [32.103, 131.394],
       'Kobayashi': [31.997, 130.975], 'Ebino': [32.042, 130.816], 'Hinokage': [32.655, 131.378],
-      'Kushima': [31.465, 131.228], 'Tsuno': [32.256, 131.562], 'Kawaminami': [32.203, 131.512]
+      'Kushima': [31.465, 131.228], 'Tsuno': [32.256, 131.562], 'Kawaminami': [32.203, 131.512],
+      'Aya': [31.997, 131.264], 'Takanabe': [32.129, 131.510]
     };
     const MUNI_EN = {
       '宮崎市': 'Miyazaki', '都城市': 'Miyakonojo', '延岡市': 'Nobeoka', '日南市': 'Nichinan',
@@ -2209,29 +2210,7 @@ function openDesertInspector(d) {
         const res = await fetch('./data/kyushu_prefectures.geojson');
         if (res.ok) {
           prefGeojsonRaw = await res.json();
-          const kyushuNames = ['Fukuoka', 'Saga', 'Nagasaki', 'Kumamoto', 'Oita', 'Miyazaki', 'Kagoshima'];
-          const kyushuCodes = [40, 41, 42, 43, 44, 45, 46];
-          const getMainPrefStyle = f => {
-            const p = f.properties || {};
-            const nameStr = String(p.nam || p.name || p.name_ja || p.N03_001 || '');
-            const isM =
-              Number(p.id || p.pref || p.code || p.N03_001_code || 0) === 45 ||
-              nameStr.includes('Miyazaki') ||
-              nameStr.includes('宮崎');
-
-            return {
-              color: isM ? '#000000' : 'rgba(255,255,255,0.18)',
-              weight: isM ? 3.0 : 1.0,
-              opacity: 1,
-              fillColor: isM ? 'transparent' : '#000000',
-              fillOpacity: isM ? 0 : 0.22,
-              className: isM ? 'pref-border-path miyazaki' : 'pref-border-path'
-            };
-          };
-          window._getMainPrefStyle = getMainPrefStyle;
-
           const kyushuJa = ['福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県'];
-
           const getMainPrefStyle = f => {
             const name = f.properties?.P || '';
             const isM = name === '宮崎県';
@@ -2252,6 +2231,7 @@ function openDesertInspector(d) {
             filter: f => kyushuJa.includes(f.properties?.P || ''),
             style: getMainPrefStyle
           }).addTo(bordersLayer);
+        }
 
         try { const popRes = await fetch('./data/population.json?v=' + Date.now()); if (popRes.ok) popData = await popRes.json(); } catch (_) {}
         updateUnchurchedSummary();
@@ -2478,16 +2458,11 @@ function openDesertInspector(d) {
 
       if (previewPrefLayer) previewMap.removeLayer(previewPrefLayer);
       if (prefGeojsonRaw) {
-        const kyushuNames = ['Fukuoka', 'Saga', 'Nagasaki', 'Kumamoto', 'Oita', 'Miyazaki', 'Kagoshima'];
-        const kyushuCodes = [40, 41, 42, 43, 44, 45, 46];
+        const kyushuJa = ['福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県'];
         previewPrefLayer = L.geoJSON(prefGeojsonRaw, {
-          filter: f => {
-            const p = f.properties || {};
-            return kyushuCodes.includes(Number(p.id || p.pref || p.code || p.N03_001_code || 0)) || kyushuNames.some(k => String(p.nam || p.name || '').includes(k));
-          },
+          filter: f => kyushuJa.includes(f.properties?.P || ''),
           style: f => {
-            const p = f.properties || {};
-            const isM = Number(p.id || p.pref || p.code || 0) === 45 || String(p.nam || p.name || '').includes('Miyazaki');
+            const isM = (f.properties?.P || '') === '宮崎県';
             return { color: isM ? '#000000' : '#94a3b8', weight: isM ? 2.6 : 0.8, opacity: 1, fill: false };
           }
         }).addTo(previewMap);
