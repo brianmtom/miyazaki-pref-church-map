@@ -92,12 +92,45 @@
       mix-blend-mode: screen;
     }
 
+    /* Let population stipple dots softly illuminate against dark terrain */
+    .leaflet-popGlowPane-pane {
+      mix-blend-mode: screen;
+    }
+
     /* Crisp prefectural borders */
     .leaflet-prefBorderPane-pane path {
       stroke-dasharray: none !important;
-      stroke-opacity: 1 !important;
       filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.65));
-      transition: stroke 0.28s ease, stroke-width 0.28s ease, opacity 0.28s ease;
+    }
+
+    /* Smooth fade for municipality borders */
+    .muni-border-path {
+      transition: stroke-opacity 0.45s ease, fill-opacity 0.45s ease;
+    }
+
+    /* Smooth fade for Miyazaki's prefectural border */
+    .pref-border-path {
+      stroke-dasharray: none !important;
+      transition: stroke-opacity 0.45s ease, stroke 0.45s ease, stroke-width 0.45s ease;
+    }
+
+    /* When zoomed out (zoom <= 8): fade municipal borders out, white pref border in */
+    #map.zoomed-out .muni-border-path {
+      stroke-opacity: 0 !important;
+      fill-opacity: 0 !important;
+    }
+
+    #map.zoomed-out .pref-border-path.miyazaki {
+      stroke: #f1f5f9 !important;
+      stroke-width: 1.8px !important;
+      stroke-opacity: 1 !important;
+    }
+
+    /* When zoomed in (zoom >= 9): keep Miyazaki border subtle/black and muni borders crisp */
+    #map:not(.zoomed-out) .pref-border-path.miyazaki {
+      stroke: #000000 !important;
+      stroke-width: 3px !important;
+      stroke-opacity: 1 !important;
     }
 
     /* Matte frosted-glass surface with gentle gradient + lit top edge */
@@ -1584,13 +1617,13 @@
         const mainStippleCanvas = L.canvas({ pane: 'popGlowPane' });
         popGlowLayer = L.layerGroup();
         popHeatPoints.forEach(([lat, lng, weight]) => {
-          const r = 0.9 + weight * 2.1;
+          const r = 1.6 + weight * 2.2;
           L.circleMarker([lat, lng], {
             renderer: mainStippleCanvas,
             radius: r,
             stroke: false,
-            fillColor: weight > 0.72 ? '#3b82f6' : '#1e3a8a',
-            fillOpacity: 0.25 + weight * 0.55,
+            fillColor: weight > 0.72 ? '#93c5fd' : '#3b82f6',
+            fillOpacity: 0.45 + weight * 0.45,
             interactive: false
           }).addTo(popGlowLayer);
         });
@@ -2155,23 +2188,20 @@ function openDesertInspector(d) {
 
     function updateLabelScaleAndVisibility() {
       const z = map.getZoom();
-      const isZoomedOut = z <= 8; // Change to <= 9 if you want this effect at the default zoom
+      const isZoomedOut = z <= 8;
+      const mapEl = document.getElementById('map');
 
-      document.documentElement.style.setProperty('--label-scale', String(z >= 12 ? 1.36 : z === 11 ? 1.24 : z === 10 ? 1.12 : 1));
+      mapEl.classList.toggle('zoomed-out', isZoomedOut);
+      mapEl.classList.toggle('hide-pref-label', !(z <= 9 && labelsVisible));
+
+      document.documentElement.style.setProperty(
+        '--label-scale',
+        String(z >= 12 ? 1.36 : z === 11 ? 1.24 : z === 10 ? 1.12 : 1)
+      );
 
       document.querySelectorAll('.muni-kanji-label').forEach(el => {
         el.style.display = (!isZoomedOut && labelsVisible && (el.dataset.isMain === 'true' || z >= 10)) ? 'block' : 'none';
       });
-
-      document.getElementById('map').classList.toggle('hide-pref-label', !(z <= 9 && labelsVisible));
-
-      // Fade municipality borders out and white Miyazaki prefecture border in
-      if (mainMuniLayer && window._getMainMuniStyle) {
-        mainMuniLayer.setStyle(window._getMainMuniStyle);
-      }
-      if (mainPrefLayer && window._getMainPrefStyle) {
-        mainPrefLayer.setStyle(window._getMainPrefStyle);
-      }
     }
 
     async function loadGeoJSONAndPop() {
@@ -2183,14 +2213,20 @@ function openDesertInspector(d) {
           const kyushuCodes = [40, 41, 42, 43, 44, 45, 46];
           const getMainPrefStyle = f => {
             const p = f.properties || {};
-            const isM = Number(p.id || p.pref || p.code || 0) === 45 || String(p.nam || p.name || '').includes('Miyazaki');
-            const isZoomedOut = map.getZoom() <= 8;
-            if (isM) {
-              return isZoomedOut
-                ? { color: '#f1f5f9', weight: 1.5, opacity: 1, fillColor: 'transparent', fillOpacity: 0 }
-                : { color: '#000000', weight: 3.0, opacity: 1, fillColor: 'transparent', fillOpacity: 0 };
-            }
-            return { color: 'rgba(255,255,255,0.18)', weight: 1.0, opacity: 1, fillColor: '#000000', fillOpacity: 0.22 };
+            const nameStr = String(p.nam || p.name || p.name_ja || p.N03_001 || '');
+            const isM =
+              Number(p.id || p.pref || p.code || p.N03_001_code || 0) === 45 ||
+              nameStr.includes('Miyazaki') ||
+              nameStr.includes('宮崎');
+
+            return {
+              color: isM ? '#000000' : 'rgba(255,255,255,0.18)',
+              weight: isM ? 3.0 : 1.0,
+              opacity: 1,
+              fillColor: isM ? 'transparent' : '#000000',
+              fillOpacity: isM ? 0 : 0.22,
+              className: isM ? 'pref-border-path miyazaki' : 'pref-border-path'
+            };
           };
           window._getMainPrefStyle = getMainPrefStyle;
 
@@ -2217,14 +2253,14 @@ function openDesertInspector(d) {
             const kanji = p.N03_004 || p.N03_003 || p.nam || p.name || p.name_en || p.city || '';
             const en = (MUNI_EN[kanji] || kanji).toLowerCase().trim();
             const has = [...citiesWithChurches].some(city => en && (en.includes(city) || city.includes(en)));
-            const isZoomedOut = map.getZoom() <= 8;
             return {
               color: '#f1f5f9',
               weight: 1.0,
               dashArray: null,
-              opacity: isZoomedOut ? 0 : 1,
+              opacity: 1,
               fillColor: has ? 'transparent' : '#ef4444',
-              fillOpacity: has ? 0 : (popGlowVisible || isZoomedOut ? 0 : 0.15)
+              fillOpacity: has ? 0 : (popGlowVisible ? 0 : 0.15),
+              className: 'muni-border-path'
             };
           };
           window._getMainMuniStyle = getMainMuniStyle;
