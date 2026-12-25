@@ -2540,8 +2540,18 @@ function openDesertInspector(d) {
         renderPegs();
       });
     });
-    document.getElementById('unchurchedSnapshotBtn').addEventListener('click', openPrefectureInspector);
-    document.getElementById('topNeedSnapshotBtn').addEventListener('click', openTopNeedInspector);
+document.getElementById('unchurchedSnapshotBtn').addEventListener('click', () => {
+      if (popGlowVisible) {
+        togglePopGlowBtn.click();
+      }
+      openPrefectureInspector();
+    });
+document.getElementById('topNeedSnapshotBtn').addEventListener('click', () => {
+      if (!popGlowVisible) {
+        togglePopGlowBtn.click();
+      }
+      openTopNeedInspector();
+    });
     document.getElementById('toggleTerrainBtn').addEventListener('click', e => {
       terrainVisible = !terrainVisible; e.currentTarget.classList.toggle('active', terrainVisible);
       terrainVisible ? reliefLayer.addTo(map) : map.removeLayer(reliefLayer);
