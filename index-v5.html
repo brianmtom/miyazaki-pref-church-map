@@ -2094,8 +2094,7 @@ function openDesertInspector(d) {
       selectedChurchId = null;
       renderPegs();
       inspectorEl.innerHTML = `
-        <div class="inspector-top"><span class="status-badge desert">Miyazaki Prefecture</span><button class="close-btn" id="closeInspectorBtn" type="button">×</button></div>
-        <div>
+<div class="inspector-top"><span class="status-badge desert">#${d.rank} High Need Area</span><button class="close-btn" id="closeInspectorBtn" type="button">×</button></div>        <div>
           <h2 class="inspector-title">${locationTitle}</h2>
           <div class="inspector-subtitle">Places in most need of a church based off of population density and church availability.</div>
         </div>
