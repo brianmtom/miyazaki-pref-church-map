@@ -1,5 +1,7 @@
 import express from 'express';
+import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -8,26 +10,81 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
+const DATA_DIR = path.join(__dirname, 'data');
 
 app.disable('x-powered-by');
 
-// Serve GeoJSON, CSV, JSON, and report assets from /data
-app.use(
-  '/data',
-  express.static(path.join(__dirname, 'data'), {
-    setHeaders(res, filePath) {
-      if (filePath.endsWith('.geojson')) {
-        res.setHeader('Content-Type', 'application/geo+json; charset=utf-8');
-      } else if (filePath.endsWith('.csv')) {
-        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-      }
-    },
-  })
-);
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.geojson': 'application/geo+json; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.csv': 'text/csv; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
+};
+
+// In-memory cache of gzipped static payloads keyed by file path and mtime
+const gzipCache = new Map();
+
+function sendStaticCompressed(req, res, filePath) {
+  let stat;
+  try {
+    stat = fs.statSync(filePath);
+    if (!stat.isFile()) return false;
+  } catch {
+    return false;
+  }
+
+  const ext = path.extname(filePath).toLowerCase();
+  const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+  const etag = `W/"${stat.size}-${Math.floor(stat.mtimeMs)}"`;
+
+  res.setHeader('Content-Type', contentType);
+  res.setHeader('ETag', etag);
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  res.setHeader('Vary', 'Accept-Encoding');
+
+  if (req.headers['if-none-match'] === etag) {
+    res.status(304).end();
+    return true;
+  }
+
+  const acceptsGzip = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+  if (acceptsGzip && MIME_TYPES[ext]) {
+    const cached = gzipCache.get(filePath);
+    if (cached && cached.mtimeMs === stat.mtimeMs) {
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Content-Length', cached.buffer.length);
+      res.end(cached.buffer);
+      return true;
+    }
+
+    const raw = fs.readFileSync(filePath);
+    const gz = zlib.gzipSync(raw, { level: zlib.constants.Z_DEFAULT_COMPRESSION });
+    gzipCache.set(filePath, { mtimeMs: stat.mtimeMs, buffer: gz });
+    res.setHeader('Content-Encoding', 'gzip');
+    res.setHeader('Content-Length', gz.length);
+    res.end(gz);
+    return true;
+  }
+
+  res.sendFile(filePath);
+  return true;
+}
+
+// Serve GeoJSON, CSV, JSON, and report assets from /data with gzip + ETag caching
+app.use('/data', (req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const safePath = path.normalize(req.path).replace(/^(\.\.(\/|\\|$))+/, '');
+  const fullPath = path.join(DATA_DIR, safePath);
+  if (!fullPath.startsWith(DATA_DIR + path.sep)) return next();
+  if (sendStaticCompressed(req, res, fullPath)) return;
+  return next();
+});
 
 // Serve only the static HTML atlas versions from the repository root
 const htmlFiles = new Set([
   'index.html',
+  'index-v1.html',
   'index-v2.html',
   'index-v3.html',
   'index-v4.html',
@@ -35,14 +92,14 @@ const htmlFiles = new Set([
   'index-v6.html',
 ]);
 
-app.get('/', (_req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+app.get('/', (req, res) => {
+  sendStaticCompressed(req, res, path.join(__dirname, 'index.html'));
 });
 
 app.get('/:page', (req, res, next) => {
   const { page } = req.params;
-  if (htmlFiles.has(page)) {
-    return res.sendFile(path.join(__dirname, page));
+  if (htmlFiles.has(page) && sendStaticCompressed(req, res, path.join(__dirname, page))) {
+    return;
   }
   return next();
 });
@@ -52,7 +109,7 @@ app.use((req, res) => {
   if (req.path.startsWith('/data/') || path.extname(req.path)) {
     return res.status(404).json({ error: 'Not found' });
   }
-  return res.sendFile(path.join(__dirname, 'index.html'));
+  sendStaticCompressed(req, res, path.join(__dirname, 'index.html'));
 });
 
 app.listen(PORT, HOST, () => {
