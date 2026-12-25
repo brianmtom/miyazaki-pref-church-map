@@ -1862,6 +1862,15 @@
       inspectorEl.classList.add('open');
     }
 
+    function formatNeedTitle(d) {
+      const en = d.locationEn || d.location || (d.nearestChurch && d.nearestChurch.city ? `${d.nearestChurch.city} Area` : `Area #${d.rank}`);
+      const ja = d.locationJa || '';
+      if (ja && ja !== en) {
+        return `${escapeHtml(en)} <span style="color:var(--text-secondary); font-weight:400;">| ${escapeHtml(ja)}</span>`;
+      }
+      return escapeHtml(en);
+    }
+
     function openTopNeedInspector() {
       const items = window.topNeedAreas || [];
       selectedChurchId = null;
@@ -1879,13 +1888,7 @@
 
       const rowsHtml = items.slice(0, 10).map((item, idx) => {
         const rank = item.rank || (idx + 1);
-        const locationTitle = escapeHtml(
-          item.locationEn ||
-          item.location ||
-          (item.nearestChurch && item.nearestChurch.city
-            ? `${item.nearestChurch.city} Area`
-            : `${item.lat.toFixed(4)}, ${item.lng.toFixed(4)}`)
-        );
+        const locationTitle = formatNeedTitle(item);
         const pop = Math.round(Number(item.pop || 0)).toLocaleString();
         const dist = item.nearestDistKm != null ? `${Number(item.nearestDistKm).toFixed(2)} km` : '—';
         const nearest = item.nearestChurch ? escapeHtml(item.nearestChurch.name || item.nearestChurch) : 'Unknown';
@@ -1946,7 +1949,7 @@
     };
 
     const _geoLabelCache = (() => {
-      try { return JSON.parse(localStorage.getItem('desert_geo_cache_v1') || '{}'); }
+      try { return JSON.parse(localStorage.getItem('desert_geo_cache_v2') || '{}'); }
       catch { return {}; }
     })();
 
@@ -1954,19 +1957,30 @@
       const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
       if (_geoLabelCache[key]) return _geoLabelCache[key];
 
-      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=16&addressdetails=1&accept-language=en`;
-      try {
+      const fetchOne = async (lang) => {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=16&addressdetails=1&accept-language=${lang}`;
         const resp = await fetch(url);
-        if (!resp.ok) return null;
+        if (!resp.ok) return '';
         const data = await resp.json();
         const a = data.address || {};
         const city = a.city || a.town || a.village || a.county || '';
         const hood = a.neighbourhood || a.suburb || a.quarter || a.hamlet || a.locality || '';
-        const en = [city, hood].filter(Boolean).join(', ') || (data.display_name ? data.display_name.split(',').slice(0, 2).join(',').trim() : '');
-        if (!en) return null;
-        const result = { en, ja: '' };
+        if (lang === 'ja') {
+          return `${city}${hood}`.trim() || (data.display_name ? data.display_name.split(',')[0].trim() : '');
+        }
+        return [city, hood].filter(Boolean).join(', ') || (data.display_name ? data.display_name.split(',').slice(0, 2).join(',').trim() : '');
+      };
+
+      try {
+        const en = await fetchOne('en');
+        // Respect Nominatim's 1 req/sec rate limit between calls
+        await new Promise(r => setTimeout(r, 1100));
+        const ja = await fetchOne('ja');
+        if (!en && !ja) return null;
+
+        const result = { en: en || ja, ja: ja || '' };
         _geoLabelCache[key] = result;
-        try { localStorage.setItem('desert_geo_cache_v1', JSON.stringify(_geoLabelCache)); } catch {}
+        try { localStorage.setItem('desert_geo_cache_v2', JSON.stringify(_geoLabelCache)); } catch {}
         return result;
       } catch {
         return null;
@@ -2037,9 +2051,13 @@
           iconAnchor: [13, 26]
         });
 
+        const tooltipTitle = d.locationJa && d.locationJa !== d.locationEn
+          ? `${escapeHtml(d.locationEn)} | ${escapeHtml(d.locationJa)}`
+          : escapeHtml(d.locationEn);
+
         const marker = L.marker([d.lat, d.lng], { icon, pane: 'desertPane' })
           .bindTooltip(
-            `<strong>#${d.rank} ${escapeHtml(d.locationEn)}</strong><br/>Pop: ${Math.round(d.pop).toLocaleString()} · Nearest: ${d.nearestDistKm.toFixed(2)} km`,
+            `<strong>#${d.rank} ${tooltipTitle}</strong><br/>Pop: ${Math.round(d.pop).toLocaleString()} · Nearest: ${d.nearestDistKm.toFixed(2)} km`,
             { direction: 'top', offset: [0, -26], className: 'church-tip' }
           );
 
@@ -2064,8 +2082,11 @@
             d.locationEn = resolved.en;
             d.locationJa = resolved.ja || '';
             if (d._marker) {
+              const tooltipTitle = d.locationJa && d.locationJa !== d.locationEn
+                ? `${escapeHtml(d.locationEn)} | ${escapeHtml(d.locationJa)}`
+                : escapeHtml(d.locationEn);
               d._marker.setTooltipContent(
-                `<strong>#${d.rank} ${escapeHtml(d.locationEn)}</strong><br/>Pop: ${Math.round(d.pop).toLocaleString()} · Nearest: ${d.nearestDistKm.toFixed(2)} km`
+                `<strong>#${d.rank} ${tooltipTitle}</strong><br/>Pop: ${Math.round(d.pop).toLocaleString()} · Nearest: ${d.nearestDistKm.toFixed(2)} km`
               );
             }
             updatedAny = true;
@@ -2082,13 +2103,7 @@
     }
 function openDesertInspector(d) {
       const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.lat},${d.lng}`)}`;
-      const locationTitle = escapeHtml(
-        d.locationEn ||
-        d.location ||
-        (d.nearestChurch && d.nearestChurch.city
-          ? `${d.nearestChurch.city} Area`
-          : `#${d.rank} Highest Need Area`)
-      );
+      const locationTitle = formatNeedTitle(d);
       const roundedPop = Math.round(Number(d.pop || 0)).toLocaleString();
 
       selectedChurchId = null;
