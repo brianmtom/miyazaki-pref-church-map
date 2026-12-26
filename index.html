@@ -85,10 +85,10 @@
       opacity: 0.72;
     }
 
-    /* GSI Hillshade Mountain Relief (50% default opacity) */
+    /* Gray & Olive-Green Topographic Terrain Layer (GSI Hillshade + DEM) */
     .relief-tile-layer {
-  filter: grayscale(50%) contrast(0.88) brightness(0.58);
-  mix-blend-mode: screen;
+      filter: none;
+      mix-blend-mode: normal;
     }
 
     /* GSI Standard Map (Districts, Neighborhoods, Roads) */
@@ -2726,18 +2726,279 @@
     });
     new LiteBriteGrid({ pane: 'liteBriteGridPane' }).addTo(map);
 
-    const reliefLayer = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/hillshademap/{z}/{x}/{y}.png', {
+    /**
+     * Gray & Olive-Green Topographic Terrain Layer (Google Maps-style)
+     * Blends GSI hillshademap (3D relief), GSI dem_png (elevation + slope), and smoothed
+     * GSI seamlessphoto vegetation cover:
+     *   - Forested mountains & ridges     → toned-down muted olive green
+     *   - Urban sprawl & flat built areas → cool slate gray
+     *   - Ocean / nodata                  → transparent (reveals dark slate basemap)
+     */
+    const terrainImgCache = new Map();
+    function loadTerrainImage(url) {
+      if (terrainImgCache.has(url)) return terrainImgCache.get(url);
+      const promise = new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+      terrainImgCache.set(url, promise);
+      if (terrainImgCache.size > 240) {
+        const oldestKey = terrainImgCache.keys().next().value;
+        terrainImgCache.delete(oldestKey);
+      }
+      return promise;
+    }
+
+    function decodeGsiElevation(r, g, b) {
+      if (r === 128 && g === 0 && b === 0) return null; // GSI nodata / sea
+      let v = (r << 16) + (g << 8) + b;
+      if (v >= 8388608) v -= 16777216;
+      return v * 0.01;
+    }
+
+    function smoothstep(edge0, edge1, x) {
+      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0 || 1)));
+      return t * t * (3 - 2 * t);
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    const GrayGreenTerrainLayer = L.GridLayer.extend({
+      createTile: function (coords, done) {
+        const size = this.getTileSize();
+        const canvas = document.createElement('canvas');
+        canvas.width = size.x;
+        canvas.height = size.y;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const z = coords.z;
+        const x = coords.x;
+        const y = coords.y;
+
+        const hsUrl = `https://cyberjapandata.gsi.go.jp/xyz/hillshademap/${z}/${x}/${y}.png`;
+        // dem_png max zoom is 14; sample parent tile cleanly at z=15..16
+        const demZ = Math.min(z, 14);
+        const demScale = Math.pow(2, z - demZ);
+        const demX = Math.floor(x / demScale);
+        const demY = Math.floor(y / demScale);
+        const demUrl = `https://cyberjapandata.gsi.go.jp/xyz/dem_png/${demZ}/${demX}/${demY}.png`;
+        // Aerial photo distinguishes real urban sprawl (gray concrete) from forested land
+        const photoUrl = `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`;
+
+        loadTerrainImage(hsUrl).then(async hsImg => {
+          if (!hsImg) {
+            done(null, canvas);
+            return;
+          }
+          const [demImg, photoImg] = await Promise.all([
+            loadTerrainImage(demUrl),
+            loadTerrainImage(photoUrl)
+          ]);
+
+          const w = size.x;
+          const h = size.y;
+          ctx.drawImage(hsImg, 0, 0, w, h);
+          const hsData = ctx.getImageData(0, 0, w, h).data;
+
+          // Downsample & upscale aerial photo to get smooth urban-vs-forest regions without roof speckle
+          let photoData = null;
+          if (photoImg) {
+            const smoothRes = z >= 13 ? 48 : 64;
+            const pSmall = document.createElement('canvas');
+            pSmall.width = smoothRes;
+            pSmall.height = smoothRes;
+            const psCtx = pSmall.getContext('2d');
+            psCtx.imageSmoothingEnabled = true;
+            psCtx.drawImage(photoImg, 0, 0, smoothRes, smoothRes);
+
+            const pCanvas = document.createElement('canvas');
+            pCanvas.width = w;
+            pCanvas.height = h;
+            const pCtx = pCanvas.getContext('2d', { willReadFrequently: true });
+            pCtx.imageSmoothingEnabled = true;
+            pCtx.drawImage(pSmall, 0, 0, w, h);
+            photoData = pCtx.getImageData(0, 0, w, h).data;
+          }
+
+          let elevArr = null;
+          if (demImg) {
+            const demCanvas = document.createElement('canvas');
+            demCanvas.width = demImg.width;
+            demCanvas.height = demImg.height;
+            const dctx = demCanvas.getContext('2d', { willReadFrequently: true });
+            dctx.drawImage(demImg, 0, 0);
+            const rawDem = dctx.getImageData(0, 0, demImg.width, demImg.height).data;
+            const demSrcW = demImg.width;
+            const demSrcH = demImg.height;
+            const demSubX = (x - demX * demScale) * (demSrcW / demScale);
+            const demSubY = (y - demY * demScale) * (demSrcH / demScale);
+
+            if (demScale === 1 && demSrcW === w && demSrcH === h) {
+              elevArr = new Float32Array(w * h);
+              for (let i = 0; i < w * h; i++) {
+                const p = i * 4;
+                const e = decodeGsiElevation(rawDem[p], rawDem[p + 1], rawDem[p + 2]);
+                elevArr[i] = e === null ? NaN : e;
+              }
+            } else {
+              // Decode raw DEM once, then bilinearly interpolate valid elevations (avoids RGB wrap glitches & pixel blocks)
+              const rawElev = new Float32Array(demSrcW * demSrcH);
+              for (let i = 0; i < demSrcW * demSrcH; i++) {
+                const p = i * 4;
+                const e = decodeGsiElevation(rawDem[p], rawDem[p + 1], rawDem[p + 2]);
+                rawElev[i] = e === null ? NaN : e;
+              }
+              elevArr = new Float32Array(w * h);
+              const stepX = (demSrcW / demScale) / w;
+              const stepY = (demSrcH / demScale) / h;
+              for (let py = 0; py < h; py++) {
+                const fy = Math.max(0, Math.min(demSrcH - 1.001, demSubY + py * stepY));
+                const iy = fy | 0;
+                const ty = fy - iy;
+                const iy1 = Math.min(demSrcH - 1, iy + 1);
+                for (let px = 0; px < w; px++) {
+                  const fx = Math.max(0, Math.min(demSrcW - 1.001, demSubX + px * stepX));
+                  const ix = fx | 0;
+                  const tx = fx - ix;
+                  const ix1 = Math.min(demSrcW - 1, ix + 1);
+                  const e00 = rawElev[iy * demSrcW + ix];
+                  const e10 = rawElev[iy * demSrcW + ix1];
+                  const e01 = rawElev[iy1 * demSrcW + ix];
+                  const e11 = rawElev[iy1 * demSrcW + ix1];
+                  let sum = 0, wt = 0;
+                  const w00 = (1 - tx) * (1 - ty);
+                  const w10 = tx * (1 - ty);
+                  const w01 = (1 - tx) * ty;
+                  const w11 = tx * ty;
+                  if (!Number.isNaN(e00)) { sum += e00 * w00; wt += w00; }
+                  if (!Number.isNaN(e10)) { sum += e10 * w10; wt += w10; }
+                  if (!Number.isNaN(e01)) { sum += e01 * w01; wt += w01; }
+                  if (!Number.isNaN(e11)) { sum += e11 * w11; wt += w11; }
+                  elevArr[py * w + px] = wt > 0 ? sum / wt : NaN;
+                }
+              }
+            }
+          }
+
+          // Approximate meters per pixel at Miyazaki latitude (~32°N) for consistent slope scaling
+          const metersPerPx = (156543.03392 * Math.cos(32 * Math.PI / 180)) / Math.pow(2, z);
+          const slopeStep = Math.max(1, Math.min(4, demScale));
+
+          const out = ctx.createImageData(w, h);
+          const od = out.data;
+
+          for (let py = 0; py < h; py++) {
+            const y0 = Math.max(0, py - slopeStep);
+            const y1 = Math.min(h - 1, py + slopeStep);
+            for (let px = 0; px < w; px++) {
+              const idx = py * w + px;
+              const p = idx * 4;
+              const hsAlpha = hsData[p + 3];
+              if (hsAlpha < 16) {
+                od[p + 3] = 0;
+                continue;
+              }
+
+              const hsRaw = hsData[p] / 255;
+              // Emphasize 3D mountain folds & sunlit ridge highlights cleanly
+              const shade = Math.max(0, Math.min(1, (hsRaw - 0.14) / 0.78));
+              const shadeCrisp = Math.pow(shade, 1.08);
+
+              // Toned-down olive green ramp for mountains & forested terrain (~25% softer saturation)
+              const gnR = lerp(26, 96, shadeCrisp);
+              const gnG = lerp(36, 119, shadeCrisp);
+              const gnB = lerp(23, 76, shadeCrisp);
+
+              // Vegetation greenness from smoothed aerial imagery (low for concrete/urban, high for forest)
+              let photoGreen = 0;
+              if (photoData) {
+                const pr = photoData[p];
+                const pg = photoData[p + 1];
+                const pb = photoData[p + 2];
+                const vegExG = (2 * pg - pr - pb) / (pr + pg + pb + 24);
+                const lum = (0.299 * pr + 0.587 * pg + 0.114 * pb) / 255;
+                photoGreen = smoothstep(-0.015, 0.12, vegExG) * (1 - smoothstep(0.58, 0.80, lum));
+              }
+
+              // Mountains & sloped terrain → muted olive green; flat urban basins → cool slate gray
+              let greenWeight = 0;
+              if (elevArr) {
+                const elev = elevArr[idx];
+                if (Number.isNaN(elev)) {
+                  od[p + 3] = 0;
+                  continue;
+                }
+                const x0 = Math.max(0, px - slopeStep);
+                const x1 = Math.min(w - 1, px + slopeStep);
+                const eL = elevArr[py * w + x0];
+                const eR = elevArr[py * w + x1];
+                const eU = elevArr[y0 * w + px];
+                const eD = elevArr[y1 * w + px];
+
+                const dx = (!Number.isNaN(eL) && !Number.isNaN(eR) && x1 !== x0) ? (eR - eL) / ((x1 - x0) * metersPerPx) : 0;
+                const dy = (!Number.isNaN(eU) && !Number.isNaN(eD) && y1 !== y0) ? (eD - eU) / ((y1 - y0) * metersPerPx) : 0;
+                const slope = Math.sqrt(dx * dx + dy * dy);
+
+                const slopeGreen = smoothstep(0.032, 0.13, slope);
+                const elevGreen = smoothstep(140, 360, elev);
+                // Keep flat inland basins (e.g., Miyakonojo, Kobayashi) slate gray where urban/non-forested
+                const flatBasinMask = 1 - smoothstep(0.012, 0.065, slope);
+                const mtnTopo = Math.max(slopeGreen, elevGreen * (1 - 0.72 * flatBasinMask));
+
+                if (photoData) {
+                  const urbanFactor = (1 - photoGreen) * (1 - smoothstep(0.05, 0.16, slope));
+                  greenWeight = Math.max(
+                    0,
+                    Math.min(0.95, Math.max(mtnTopo * 0.88, photoGreen * 0.72) * (1 - 0.62 * urbanFactor))
+                  );
+                } else {
+                  greenWeight = mtnTopo;
+                }
+              } else if (photoData) {
+                greenWeight = photoGreen * 0.75;
+              }
+
+              // No gray overlay on urban/flat areas — let the dark slate basemap show through directly;
+              // scale olive-green mountain tint alpha smoothly by greenWeight.
+              const alpha = Math.round(hsAlpha * greenWeight);
+              if (alpha < 1) {
+                od[p + 3] = 0;
+                continue;
+              }
+              od[p] = Math.round(gnR);
+              od[p + 1] = Math.round(gnG);
+              od[p + 2] = Math.round(gnB);
+              od[p + 3] = alpha;
+            }
+          }
+
+          ctx.putImageData(out, 0, 0);
+          done(null, canvas);
+        }).catch(() => done(null, canvas));
+
+        return canvas;
+      }
+    });
+
+    const reliefLayer = new GrayGreenTerrainLayer({
       pane: 'reliefPane',
       className: 'relief-tile-layer',
       maxZoom: 16,
-      opacity: 0.50
+      opacity: 0.41,
+      zIndex: 1,
+      keepBuffer: 3
     }).addTo(map);
 
     const gsiStdLayer = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', {
       pane: 'reliefPane',
       className: 'gsi-std-layer',
       maxZoom: 18,
-      opacity: 0.55
+      opacity: 0.55,
+      zIndex: 2
     });
 
     const pegsLayer = L.layerGroup().addTo(map);
