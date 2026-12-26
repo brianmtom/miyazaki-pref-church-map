@@ -1202,6 +1202,7 @@
     .leaflet-control-attribution { display: none !important; }
 
     .leaflet-tooltip.church-tip {
+      z-index: 900 !important;
       background: var(--bg-surface-solid);
       color: var(--text-primary);
       border: 1px solid var(--border-hairline);
@@ -2032,6 +2033,7 @@
   <!-- Subtle Map Attribution -->
   <div class="map-footer">
     <div class="easter-egg-verse" id="easterEggVerse" aria-live="polite">"The light shines in the darkness, and the darkness has not overcome it." (Jn1:5)</div>
+    <div id="dataUpdatedRow" aria-label="Data last updated">pop info updated <span id="popUpdated">—</span> / church info updated <span id="churchUpdated">—</span></div>
     <div>OpenStreetMap · CARTO · GSI Japan (Hillshade &amp; Standard)</div>
   </div>
 
@@ -2257,6 +2259,11 @@
 
     map.createPane('desertPane');
     map.getPane('desertPane').style.zIndex = 650;
+
+    // Dedicated top map pane so church & high-need hover labels always sit above all map labels/markers
+    map.createPane('hoverTipPane');
+    map.getPane('hoverTipPane').style.zIndex = 900;
+    map.getPane('hoverTipPane').style.pointerEvents = 'none';
 
     let popGlowLayer = null;
     let desertPinsLayer = L.layerGroup();
@@ -3158,7 +3165,7 @@
       pane: 'tooltipPane',
       icon: L.divIcon({
         className: 'pref-label',
-        html: '<div>宮崎県<span class="pref-en-sublabel">Miyazaki Prefecture</span></div>',
+        html: '<div>宮崎県<span class="pref-en-sublabel">Miyazaki</span><span class="pref-en-sublabel">Prefecture</span></div>',
         iconSize: [0, 0]
       })
     }).addTo(map);
@@ -3631,7 +3638,7 @@
         const marker = L.marker([d.lat, d.lng], { icon, pane: 'desertPane' })
           .bindTooltip(
             `<strong>#${d.rank} ${tooltipTitle}</strong><br/>Pop: ${Math.round(d.pop).toLocaleString()} · Nearest: ${d.nearestDistKm.toFixed(2)} km`,
-            { direction: 'top', offset: [0, -15], className: 'church-tip' }
+            { pane: 'hoverTipPane', direction: 'top', offset: [0, -15], className: 'church-tip' }
           );
 
         marker.on('click', (e) => {
@@ -3724,7 +3731,7 @@ function openDesertInspector(d, backState = null) {
           iconSize: [pegSize, pegSize],
           iconAnchor: [pegSize / 2, pegSize / 2]
         });
-        const marker = L.marker([c.lat, c.lng], { icon }).bindTooltip(`<strong>${escapeHtml(c.name)}</strong>`, { direction: 'top', offset: [0, -8], className: 'church-tip' });
+        const marker = L.marker([c.lat, c.lng], { icon }).bindTooltip(`<strong>${escapeHtml(c.name)}</strong>`, { pane: 'hoverTipPane', direction: 'top', offset: [0, -8], className: 'church-tip' });
         marker.on('click', (e) => { L.DomEvent.stopPropagation(e); selectedChurchId = c.id; renderPegs(); openChurchInspector(c); map.flyTo([c.lat, c.lng], Math.max(map.getZoom(), 12), { duration: 0.55 }); });
         marker.addTo(pegsLayer);
       });
@@ -3839,7 +3846,16 @@ function openDesertInspector(d, backState = null) {
         }
 
         if (popRes && popRes.ok) {
-          try { popData = await popRes.json(); } catch (_) {}
+          try {
+            popData = await popRes.json();
+            const latestPop = Object.values(popData || {})
+              .map(entry => String(entry?.updated || '').trim())
+              .filter(Boolean)
+              .sort()
+              .pop();
+            const popEl = document.getElementById('popUpdated');
+            if (popEl && latestPop) popEl.textContent = formatDataDate(latestPop);
+          } catch (_) {}
         }
         updateUnchurchedSummary();
 
@@ -3897,11 +3913,26 @@ function openDesertInspector(d, backState = null) {
       } catch (err) { console.error('Error loading GeoJSON borders:', err); }
     }
 
+    function formatDataDate(value) {
+      const s = String(value || '').trim();
+      const ym = s.match(/^(\d{4})-(\d{2})(?:-\d{2})?$/);
+      if (ym) return `${ym[2]}.${ym[1]}`;
+      return s || '—';
+    }
+
     async function loadChurchesFromCSV(csvPromise) {
       try {
         const res = await csvPromise;
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rawRows = parseCSV(await res.text());
+        const latestChurchDate = rawRows
+          .flatMap(row => String(row['Notes'] || '').match(/20\d{2}-\d{2}-\d{2}/g) || [])
+          .sort()
+          .pop();
+        const churchUpdatedEl = document.getElementById('churchUpdated');
+        if (churchUpdatedEl && latestChurchDate) {
+          churchUpdatedEl.textContent = formatDataDate(latestChurchDate);
+        }
         const cityCounter = {};
         CHURCHES = rawRows.map((row, idx) => {
           const [lat, lng] = getCoordinates(row, cityCounter);
