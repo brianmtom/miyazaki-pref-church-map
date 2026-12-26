@@ -44,10 +44,10 @@
       --orange-border: rgba(251, 146, 60, 0.38);
       --red-soft: rgba(239, 68, 68, 0.14);
       --red-border: rgba(239, 68, 68, 0.35);
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.14);
-      --amber-border: rgba(245, 158, 11, 0.42);
-      --amber-text: #fcd34d;
+      --amber: #E03E00;
+      --amber-soft: rgba(224, 62, 0, 0.16);
+      --amber-border: rgba(224, 62, 0, 0.46);
+      --amber-text: #ff8a5c;
       --label-scale: 1;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -103,15 +103,25 @@
       transition: opacity 0.35s ease;
     }
 
-    /* Crisp prefectural borders */
+    /* Outer-edges-only neomorphic glow and shadow for Miyazaki Prefecture */
+    .leaflet-prefGlowPane-pane path,
+    .pref-glow-path {
+      filter: url(#neomorphism-outer-glow) !important;
+      pointer-events: none !important;
+    }
+
+    /* Crisp black prefectural borders (strictly above municipal borders and outer glow) */
     .leaflet-prefBorderPane-pane path {
       stroke-dasharray: none !important;
-      filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.65));
+      filter: none !important;
+      pointer-events: none !important;
     }
 
     /* Smooth fade for municipality borders */
     .muni-border-path {
       transition: stroke-opacity 0.45s ease, fill-opacity 0.45s ease;
+      pointer-events: none !important;
+      stroke: #9ca3af !important;
     }
 
     /* Smooth fade for Miyazaki's prefectural border */
@@ -120,11 +130,14 @@
       transition: stroke-opacity 0.45s ease, stroke 0.45s ease, stroke-width 0.45s ease;
     }
 
-    /* Keep Miyazaki's prefectural border consistent (white) at all zoom levels */
+    /* Keep Miyazaki's prefectural border in #9ca3af, strictly sitting above municipal borders */
     .pref-border-path.miyazaki {
-      stroke: #f1f5f9 !important;
-      stroke-width: 1.8px !important;
+      stroke: #9ca3af !important;
+      stroke-width: 2.0px !important;
       stroke-opacity: 1 !important;
+      stroke-linecap: round !important;
+      stroke-linejoin: round !important;
+      pointer-events: none !important;
     }
 
     /* When zoomed out (zoom <= 8): fade municipal borders out */
@@ -496,12 +509,13 @@
     }
 
     .unchurched-bar.need-bar:hover {
-      background: rgba(245, 158, 11, 0.24);
-      border-color: rgba(245, 158, 11, 0.65);
+      background: rgba(224, 62, 0, 0.28);
+      border-color: rgba(224, 62, 0, 0.72);
+      color: #ffa47d;
     }
 
     .unchurched-bar.need-bar strong {
-      color: #fef3c7;
+      color: #ffeedf;
     }
 
     .need-list {
@@ -530,8 +544,8 @@
     }
 
     .need-item:hover {
-      background: rgba(245, 158, 11, 0.12);
-      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(224, 62, 0, 0.14);
+      border-color: rgba(224, 62, 0, 0.45);
     }
 
     .need-rank-badge {
@@ -539,15 +553,15 @@
       width: 24px;
       height: 24px;
       border-radius: 999px;
-      background: rgba(22, 17, 10, 0.92);
-      border: 1.25px solid #f59e0b;
-      color: #fbbf24;
+      background: rgba(28, 12, 8, 0.94);
+      border: 1.25px solid #E03E00;
+      color: #ff8a5c;
       font-size: 11px;
       font-weight: 500;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.28);
+      box-shadow: 0 0 8px rgba(224, 62, 0, 0.35);
     }
 
     .need-item-body {
@@ -740,31 +754,31 @@
       color: #fca5a5;
     }
 
-    /* Top-lit amber rim glow for Top 10 high-need area inspector boxes */
+    /* Top-lit rim glow for Top 10 high-need area inspector boxes (#E03E00) */
     .inspector-card.need-glow {
       background:
-        radial-gradient(125% 58% at 50% 0%, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0.04) 42%, rgba(245, 158, 11, 0) 76%),
+        radial-gradient(125% 58% at 50% 0%, rgba(224, 62, 0, 0.18) 0%, rgba(224, 62, 0, 0.05) 42%, rgba(224, 62, 0, 0) 76%),
         linear-gradient(
           145deg,
           rgba(36, 40, 48, 0.76) 0%,
           rgba(22, 24, 30, 0.66) 55%,
           rgba(16, 18, 22, 0.80) 100%
         ) !important;
-      border-color: rgba(245, 158, 11, 0.44) !important;
+      border-color: rgba(224, 62, 0, 0.48) !important;
       box-shadow:
-        inset 0 1px 0 rgba(253, 230, 138, 0.58),
-        inset 0 10px 26px -10px rgba(245, 158, 11, 0.30),
-        0 -4px 24px rgba(245, 158, 11, 0.18),
+        inset 0 1px 0 rgba(255, 160, 122, 0.60),
+        inset 0 10px 26px -10px rgba(224, 62, 0, 0.34),
+        0 -4px 24px rgba(224, 62, 0, 0.22),
         0 14px 36px rgba(0, 0, 0, 0.48) !important;
     }
 
     .inspector-card.need-glow::before {
       background: linear-gradient(
         180deg,
-        rgba(251, 191, 36, 0.82) 0%,
-        rgba(245, 158, 11, 0.44) 24%,
-        rgba(245, 158, 11, 0.16) 58%,
-        rgba(245, 158, 11, 0.06) 100%
+        rgba(255, 107, 53, 0.85) 0%,
+        rgba(224, 62, 0, 0.48) 24%,
+        rgba(224, 62, 0, 0.18) 58%,
+        rgba(224, 62, 0, 0.06) 100%
       );
     }
 
@@ -842,7 +856,7 @@
     .status-badge.recent { background: var(--pink-soft); border-color: var(--pink-border); color: #f9a8d4; }
     .status-badge.likely { background: var(--orange-soft); border-color: var(--orange-border); color: #fdba74; }
     .status-badge.desert { background: var(--red-soft); border-color: var(--red-border); color: #fecaca; }
-    .status-badge.need { background: var(--amber-soft); border-color: var(--amber-border); color: #fde68a; }
+    .status-badge.need { background: var(--amber-soft); border-color: var(--amber-border); color: #ffab88; }
 
     .inspector-card {
       font-variant-numeric: tabular-nums;
@@ -1058,19 +1072,19 @@
         0 0 4px rgba(251, 146, 60, 0.75),
         0 0 8px rgba(251, 146, 60, 0.3); }
 
-    /* Top 10 Church Desert Ranked Red Pins */
+    /* Top 10 High-Need Area Ranked Pins (#E03E00) */
     .desert-pin-wrapper { background: transparent; border: none; }
     .desert-pin {
       position: relative;
       width: 26px;
       height: 26px;
       border-radius: 50% 50% 50% 0;
-      background: rgba(22, 17, 10, 0.92);
-      border: 1.5px solid #f59e0b;
+      background: rgba(26, 12, 8, 0.94);
+      border: 1.5px solid #E03E00;
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       transform: rotate(-45deg);
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.34), 0 4px 12px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 0 10px rgba(224, 62, 0, 0.42), 0 4px 12px rgba(0, 0, 0, 0.72);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1079,13 +1093,13 @@
     }
     .desert-pin:hover {
       transform: rotate(-45deg) scale(1.18);
-      background: rgba(42, 30, 12, 0.95);
-      border-color: #fbbf24;
-      box-shadow: 0 0 16px rgba(245, 158, 11, 0.54), 0 6px 14px rgba(0, 0, 0, 0.85);
+      background: rgba(48, 16, 10, 0.96);
+      border-color: #ff6b35;
+      box-shadow: 0 0 16px rgba(224, 62, 0, 0.65), 0 6px 14px rgba(0, 0, 0, 0.85);
     }
     .desert-pin span {
       transform: rotate(45deg);
-      color: #fbbf24;
+      color: #ff8a5c;
       font-family: var(--font-mono);
       font-size: 9.5px;
       font-weight: 500;
@@ -1095,7 +1109,7 @@
       transition: color 0.14s ease;
     }
     .desert-pin:hover span {
-      color: #fef3c7;
+      color: #ffeedf;
     }
 
     .leaflet-control-zoom,
@@ -1708,6 +1722,74 @@
   </style>
 </head>
 <body>
+  <!-- Neomorphism Outer Glow & Shadow Filter Definitions (matching reference image) -->
+  <svg id="prefGlowSvgDefsBank" style="position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none;" aria-hidden="true">
+    <defs>
+      <filter id="neomorphism-outer-glow" x="-45%" y="-45%" width="190%" height="190%" color-interpolation-filters="sRGB">
+        <!-- ==================== 1. DEEP DROP-SHADOW (BOTTOM-RIGHT) ==================== -->
+        <!-- Wide ambient shadow pool: dx=9, dy=11, stdDev=16 -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="blurShadowWide" />
+        <feOffset in="blurShadowWide" dx="9" dy="11" result="offsetShadowWide" />
+        <feComposite in="offsetShadowWide" in2="SourceAlpha" operator="out" result="shadowWideOut" />
+        <feFlood flood-color="#000000" flood-opacity="0.92" result="colorShadowWide" />
+        <feComposite in="colorShadowWide" in2="shadowWideOut" operator="in" result="shadowWide" />
+
+        <!-- Medium dense shadow: dx=5, dy=6, stdDev=8 -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blurShadowMed" />
+        <feOffset in="blurShadowMed" dx="5" dy="6" result="offsetShadowMed" />
+        <feComposite in="offsetShadowMed" in2="SourceAlpha" operator="out" result="shadowMedOut" />
+        <feFlood flood-color="#000000" flood-opacity="0.98" result="colorShadowMed" />
+        <feComposite in="colorShadowMed" in2="shadowMedOut" operator="in" result="shadowMed" />
+
+        <!-- Tight contact shadow: dx=2, dy=2.5, stdDev=3 -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blurShadowTight" />
+        <feOffset in="blurShadowTight" dx="2" dy="2.5" result="offsetShadowTight" />
+        <feComposite in="blurShadowTight" in2="SourceAlpha" operator="out" result="shadowTightOut" />
+        <feFlood flood-color="#000000" flood-opacity="1.0" result="colorShadowTight" />
+        <feComposite in="colorShadowTight" in2="shadowTightOut" operator="in" result="shadowTight" />
+
+        <!-- ==================== 2. SOFT AMBIENT PERIMETER BEVEL (#9ca3af) ==================== -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blurBevel" />
+        <feComposite in="blurBevel" in2="SourceAlpha" operator="out" result="bevelOut" />
+        <feFlood flood-color="#9ca3af" flood-opacity="0.22" result="colorBevel" />
+        <feComposite in="colorBevel" in2="bevelOut" operator="in" result="ambientBevel" />
+
+        <!-- ==================== 3. SOFT LUMINOUS GLOW (TOP-LEFT in #9ca3af) ==================== -->
+        <!-- Wide atmospheric haze: dx=-7, dy=-8, stdDev=13 -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="13" result="blurLightWide" />
+        <feOffset in="blurLightWide" dx="-7" dy="-8" result="offsetLightWide" />
+        <feComposite in="offsetLightWide" in2="SourceAlpha" operator="out" result="lightWideOut" />
+        <feFlood flood-color="#9ca3af" flood-opacity="0.48" result="colorLightWide" />
+        <feComposite in="colorLightWide" in2="lightWideOut" operator="in" result="lightWide" />
+
+        <!-- Medium body glow: dx=-3.5, dy=-4.5, stdDev=6 -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="blurLightMed" />
+        <feOffset in="blurLightMed" dx="-3.5" dy="-4.5" result="offsetLightMed" />
+        <feComposite in="offsetLightMed" in2="SourceAlpha" operator="out" result="lightMedOut" />
+        <feFlood flood-color="#9ca3af" flood-opacity="0.70" result="colorLightMed" />
+        <feComposite in="colorLightMed" in2="lightMedOut" operator="in" result="lightMed" />
+
+        <!-- Crisp upper rim highlight: dx=-1.5, dy=-2, stdDev=2 -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blurLightTight" />
+        <feOffset in="blurLightTight" dx="-1.5" dy="-2" result="offsetLightTight" />
+        <feComposite in="offsetLightTight" in2="SourceAlpha" operator="out" result="lightTightOut" />
+        <feFlood flood-color="#9ca3af" flood-opacity="0.90" result="colorLightTight" />
+        <feComposite in="colorLightTight" in2="lightTightOut" operator="in" result="lightTight" />
+
+        <!-- ==================== 4. COMPOSITE ALL NEOMORPHIC PASSES ==================== -->
+        <feMerge>
+          <feMergeNode in="shadowWide" />
+          <feMergeNode in="shadowMed" />
+          <feMergeNode in="shadowTight" />
+          <feMergeNode in="ambientBevel" />
+          <feMergeNode in="lightWide" />
+          <feMergeNode in="lightMed" />
+          <feMergeNode in="lightTight" />
+        </feMerge>
+      </filter>
+    </defs>
+  </svg>
+
   <!-- Full-bleed Map -->
   <div id="map"></div>
 
@@ -1990,8 +2072,24 @@
     map.getPane('popGlowPane').style.zIndex = 320;
     map.getPane('popGlowPane').style.pointerEvents = 'none';
 
+    // Regional background wash for non-Miyazaki prefectures
+    map.createPane('prefBackgroundPane');
+    map.getPane('prefBackgroundPane').style.zIndex = 410;
+    map.getPane('prefBackgroundPane').style.pointerEvents = 'none';
+
+    // Municipal borders inside Miyazaki (strictly below prefectural border)
+    map.createPane('muniBorderPane');
+    map.getPane('muniBorderPane').style.zIndex = 450;
+    map.getPane('muniBorderPane').style.pointerEvents = 'none';
+
+    // Outer-edges-only neomorphic glow for Miyazaki Prefecture
+    map.createPane('prefGlowPane');
+    map.getPane('prefGlowPane').style.zIndex = 480;
+    map.getPane('prefGlowPane').style.pointerEvents = 'none';
+
+    // Solid black prefectural border line (strictly sits above municipal borders and glow)
     map.createPane('prefBorderPane');
-    map.getPane('prefBorderPane').style.zIndex = 500;
+    map.getPane('prefBorderPane').style.zIndex = 520;
     map.getPane('prefBorderPane').style.pointerEvents = 'none';
 
     map.createPane('desertPane');
@@ -3219,6 +3317,25 @@ function openDesertInspector(d, backState = null) {
       });
     }
 
+    function ensureGlowFilterAttached() {
+      const pane = map.getPane('prefGlowPane');
+      if (!pane) return;
+      const svg = pane.querySelector('svg');
+      if (!svg) return;
+      let defs = svg.querySelector('defs');
+      if (!defs) {
+        defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+        svg.insertBefore(defs, svg.firstChild);
+      }
+      const existing = defs.querySelector('#neomorphism-outer-glow');
+      if (existing) existing.remove();
+      const bank = document.getElementById('neomorphism-outer-glow');
+      if (bank) {
+        defs.appendChild(bank.cloneNode(true));
+      }
+    }
+    map.on('zoomend moveend', ensureGlowFilterAttached);
+
     async function loadGeoJSONAndPop(prefPromise, popPromise, muniPromise) {
       try {
         const [res, popRes, muniRes] = await Promise.all([prefPromise, popPromise, muniPromise]);
@@ -3226,16 +3343,50 @@ function openDesertInspector(d, backState = null) {
         if (res && res.ok) {
           prefGeojsonRaw = await res.json();
           const kyushuJa = ['福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県'];
+
+          // 1. Regional background dimming for neighboring prefectures (below municipal borders & glow)
+          L.geoJSON(prefGeojsonRaw, {
+            pane: 'prefBackgroundPane',
+            filter: f => {
+              const name = f.properties?.P || '';
+              return kyushuJa.includes(name) && name !== '宮崎県';
+            },
+            style: {
+              color: 'rgba(156,163,175,0.22)',
+              weight: 1.0,
+              opacity: 1,
+              fillColor: '#000000',
+              fillOpacity: 0.22,
+              className: 'pref-border-path'
+            }
+          }).addTo(bordersLayer);
+
+          // 2. Outer-edges-only neomorphic glow for Miyazaki Prefecture
+          L.geoJSON(prefGeojsonRaw, {
+            pane: 'prefGlowPane',
+            filter: f => (f.properties?.P || '') === '宮崎県',
+            style: {
+              stroke: false,
+              weight: 0,
+              fill: true,
+              fillColor: '#000000',
+              fillOpacity: 1,
+              className: 'pref-glow-path'
+            }
+          }).addTo(bordersLayer);
+          ensureGlowFilterAttached();
+
+          // 3. Crisp #9ca3af prefectural border line for Miyazaki (sits above municipal borders and glow)
           const getMainPrefStyle = f => {
             const name = f.properties?.P || '';
             const isM = name === '宮崎県';
 
             return {
-              color: isM ? '#f1f5f9' : 'rgba(255,255,255,0.18)',
-              weight: isM ? 1.8 : 1.0,
+              color: isM ? '#9ca3af' : 'rgba(156,163,175,0.22)',
+              weight: isM ? 2.0 : 1.0,
               opacity: 1,
-              fillColor: isM ? 'transparent' : '#000000',
-              fillOpacity: isM ? 0 : 0.22,
+              fillColor: 'transparent',
+              fillOpacity: 0,
               className: isM ? 'pref-border-path miyazaki' : 'pref-border-path'
             };
           };
@@ -3243,7 +3394,7 @@ function openDesertInspector(d, backState = null) {
 
           mainPrefLayer = L.geoJSON(prefGeojsonRaw, {
             pane: 'prefBorderPane',
-            filter: f => kyushuJa.includes(f.properties?.P || ''),
+            filter: f => (f.properties?.P || '') === '宮崎県',
             style: getMainPrefStyle
           }).addTo(bordersLayer);
         }
@@ -3266,7 +3417,7 @@ function openDesertInspector(d, backState = null) {
             const en = (MUNI_EN[kanji] || kanji).toLowerCase().trim();
             const has = [...citiesWithChurches].some(city => en && (en.includes(city) || city.includes(en)));
             return {
-              color: '#f1f5f9',
+              color: '#9ca3af',
               weight: 1.0,
               dashArray: null,
               opacity: 1,
@@ -3278,6 +3429,7 @@ function openDesertInspector(d, backState = null) {
           window._getMainMuniStyle = getMainMuniStyle;
 
           mainMuniLayer = L.geoJSON(muniGeojsonRaw, {
+            pane: 'muniBorderPane',
             style: getMainMuniStyle,
             onEachFeature: (f, layer) => {
               const p = f.properties || {};
