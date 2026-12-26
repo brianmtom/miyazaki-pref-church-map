@@ -252,8 +252,12 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: var(--yellow);
-      box-shadow: 0 0 10px rgba(250, 204, 21, 0.75);
+      background: radial-gradient(circle at 35% 35%, #fef9c3 0%, #facc15 65%, #ca8a04 100%);
+      box-shadow:
+        0 0 5px #fef08a,
+        0 0 12px rgba(250, 204, 21, 0.95),
+        0 0 24px rgba(250, 204, 21, 0.65),
+        0 0 38px rgba(250, 204, 21, 0.35);
     }
 
     .brand-titles {
@@ -518,6 +522,23 @@
       color: #ffeedf;
     }
 
+    .need-bar-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .need-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #e8441a;
+      box-shadow: 0 0 0 3px rgba(224, 62, 0, 0.28);
+      flex-shrink: 0;
+      margin: 0 3px;
+    }
+
     .need-list {
       display: flex;
       flex-direction: column;
@@ -549,19 +570,33 @@
     }
 
     .need-rank-badge {
+      position: relative;
       flex-shrink: 0;
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      background: rgba(28, 12, 8, 0.94);
-      border: 1.25px solid #E03E00;
-      color: #ff8a5c;
-      font-size: 11px;
-      font-weight: 500;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(224, 62, 0, 0.28);
+      border: none;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 8px rgba(224, 62, 0, 0.35);
+      margin-top: 1px;
+    }
+    .need-rank-badge::before {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #e8441a;
+    }
+    .need-rank-badge span {
+      position: relative;
+      z-index: 1;
+      line-height: 1;
     }
 
     .need-item-body {
@@ -949,7 +984,7 @@
     .inspector-card .town-chip { background: var(--red-soft); border: 1px solid var(--red-border); color: #fecaca; border-radius: 6px; padding: 3.5px 7px; font-size: 0.65rem; font-family: var(--font-mono); letter-spacing: 0.03em; font-variant-numeric: tabular-nums; cursor: pointer; }
     .inspector-card .town-chip:hover { background: rgba(239, 68, 68, 0.26); }
 
-    .inspector-card .need-rank-badge { font-family: var(--font-mono); font-size: 10px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .inspector-card .need-rank-badge { font-family: var(--font-mono); font-size: 9px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .inspector-card .need-item-title { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.01em; line-height: 1.32; }
     .inspector-card .need-item-title span { font-size: 0.68rem; font-weight: 400; }
     .inspector-card .need-item-meta { font-family: var(--font-mono); font-size: 0.65rem; font-weight: 400; letter-spacing: 0.015em; line-height: 1.52; font-variant-numeric: tabular-nums; }
@@ -1086,44 +1121,47 @@
         0 0 4px rgba(251, 146, 60, 0.75),
         0 0 8px rgba(251, 146, 60, 0.3); }
 
-    /* Top 10 High-Need Area Ranked Pins (#E03E00) */
+    /* Top 10 High-Need Area Markers (solid red-orange center + translucent ring + rank) */
     .desert-pin-wrapper { background: transparent; border: none; }
     .desert-pin {
       position: relative;
       width: 26px;
       height: 26px;
-      border-radius: 50% 50% 50% 0;
-      background: rgba(26, 12, 8, 0.94);
-      border: 1.5px solid #E03E00;
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      transform: rotate(-45deg);
-      box-shadow: 0 0 10px rgba(224, 62, 0, 0.42), 0 4px 12px rgba(0, 0, 0, 0.72);
+      border-radius: 50%;
+      background: rgba(224, 62, 0, 0.30);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+      transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
     }
-    .desert-pin:hover {
-      transform: rotate(-45deg) scale(1.18);
-      background: rgba(48, 16, 10, 0.96);
-      border-color: #ff6b35;
-      box-shadow: 0 0 16px rgba(224, 62, 0, 0.65), 0 6px 14px rgba(0, 0, 0, 0.85);
+    .desert-pin::before {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #e8441a;
+      transition: background 0.16s ease;
     }
     .desert-pin span {
-      transform: rotate(45deg);
-      color: #ff8a5c;
+      position: relative;
+      z-index: 1;
+      color: #ffffff;
       font-family: var(--font-mono);
-      font-size: 9.5px;
-      font-weight: 500;
+      font-size: 9px;
+      font-weight: 600;
       line-height: 1;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
-      transition: color 0.14s ease;
     }
-    .desert-pin:hover span {
-      color: #ffeedf;
+    .desert-pin:hover {
+      transform: scale(1.2);
+      background: rgba(224, 62, 0, 0.44);
+      box-shadow: 0 0 12px rgba(224, 62, 0, 0.35);
+    }
+    .desert-pin:hover::before {
+      background: #ff5526;
     }
 
     .leaflet-control-zoom,
@@ -1741,55 +1779,55 @@
   <!-- Neomorphism Outer Glow & Shadow Filter Definitions (matching reference image) -->
   <svg id="prefGlowSvgDefsBank" style="position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none;" aria-hidden="true">
     <defs>
-      <filter id="neomorphism-outer-glow" x="-45%" y="-45%" width="190%" height="190%" color-interpolation-filters="sRGB">
+      <filter id="neomorphism-outer-glow" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
         <!-- ==================== 1. DEEP DROP-SHADOW (BOTTOM-RIGHT) ==================== -->
-        <!-- Wide ambient shadow pool: dx=9, dy=11, stdDev=16 -->
-        <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="blurShadowWide" />
-        <feOffset in="blurShadowWide" dx="9" dy="11" result="offsetShadowWide" />
+        <!-- Wide ambient shadow pool: dx=5, dy=6, stdDev=10 -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="blurShadowWide" />
+        <feOffset in="blurShadowWide" dx="5" dy="6" result="offsetShadowWide" />
         <feComposite in="offsetShadowWide" in2="SourceAlpha" operator="out" result="shadowWideOut" />
-        <feFlood flood-color="#000000" flood-opacity="0.92" result="colorShadowWide" />
+        <feFlood flood-color="#000000" flood-opacity="0.62" result="colorShadowWide" />
         <feComposite in="colorShadowWide" in2="shadowWideOut" operator="in" result="shadowWide" />
 
-        <!-- Medium dense shadow: dx=5, dy=6, stdDev=8 -->
-        <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blurShadowMed" />
-        <feOffset in="blurShadowMed" dx="5" dy="6" result="offsetShadowMed" />
+        <!-- Medium dense shadow: dx=3, dy=3.5, stdDev=5 -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blurShadowMed" />
+        <feOffset in="blurShadowMed" dx="3" dy="3.5" result="offsetShadowMed" />
         <feComposite in="offsetShadowMed" in2="SourceAlpha" operator="out" result="shadowMedOut" />
-        <feFlood flood-color="#000000" flood-opacity="0.98" result="colorShadowMed" />
+        <feFlood flood-color="#000000" flood-opacity="0.68" result="colorShadowMed" />
         <feComposite in="colorShadowMed" in2="shadowMedOut" operator="in" result="shadowMed" />
 
-        <!-- Tight contact shadow: dx=2, dy=2.5, stdDev=3 -->
-        <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blurShadowTight" />
-        <feOffset in="blurShadowTight" dx="2" dy="2.5" result="offsetShadowTight" />
-        <feComposite in="blurShadowTight" in2="SourceAlpha" operator="out" result="shadowTightOut" />
-        <feFlood flood-color="#000000" flood-opacity="1.0" result="colorShadowTight" />
+        <!-- Tight contact shadow: dx=1.2, dy=1.5, stdDev=2 -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blurShadowTight" />
+        <feOffset in="blurShadowTight" dx="1.2" dy="1.5" result="offsetShadowTight" />
+        <feComposite in="offsetShadowTight" in2="SourceAlpha" operator="out" result="shadowTightOut" />
+        <feFlood flood-color="#000000" flood-opacity="0.75" result="colorShadowTight" />
         <feComposite in="colorShadowTight" in2="shadowTightOut" operator="in" result="shadowTight" />
 
         <!-- ==================== 2. SOFT AMBIENT PERIMETER BEVEL (#9ca3af) ==================== -->
-        <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blurBevel" />
+        <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blurBevel" />
         <feComposite in="blurBevel" in2="SourceAlpha" operator="out" result="bevelOut" />
-        <feFlood flood-color="#9ca3af" flood-opacity="0.22" result="colorBevel" />
+        <feFlood flood-color="#9ca3af" flood-opacity="0.14" result="colorBevel" />
         <feComposite in="colorBevel" in2="bevelOut" operator="in" result="ambientBevel" />
 
         <!-- ==================== 3. SOFT LUMINOUS GLOW (TOP-LEFT in #9ca3af) ==================== -->
-        <!-- Wide atmospheric haze: dx=-7, dy=-8, stdDev=13 -->
-        <feGaussianBlur in="SourceAlpha" stdDeviation="13" result="blurLightWide" />
-        <feOffset in="blurLightWide" dx="-7" dy="-8" result="offsetLightWide" />
+        <!-- Wide atmospheric haze: dx=-4, dy=-4.5, stdDev=8 -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blurLightWide" />
+        <feOffset in="blurLightWide" dx="-4" dy="-4.5" result="offsetLightWide" />
         <feComposite in="offsetLightWide" in2="SourceAlpha" operator="out" result="lightWideOut" />
-        <feFlood flood-color="#9ca3af" flood-opacity="0.48" result="colorLightWide" />
+        <feFlood flood-color="#9ca3af" flood-opacity="0.30" result="colorLightWide" />
         <feComposite in="colorLightWide" in2="lightWideOut" operator="in" result="lightWide" />
 
-        <!-- Medium body glow: dx=-3.5, dy=-4.5, stdDev=6 -->
-        <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="blurLightMed" />
-        <feOffset in="blurLightMed" dx="-3.5" dy="-4.5" result="offsetLightMed" />
+        <!-- Medium body glow: dx=-2, dy=-2.5, stdDev=4 -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="blurLightMed" />
+        <feOffset in="blurLightMed" dx="-2" dy="-2.5" result="offsetLightMed" />
         <feComposite in="offsetLightMed" in2="SourceAlpha" operator="out" result="lightMedOut" />
-        <feFlood flood-color="#9ca3af" flood-opacity="0.70" result="colorLightMed" />
+        <feFlood flood-color="#9ca3af" flood-opacity="0.45" result="colorLightMed" />
         <feComposite in="colorLightMed" in2="lightMedOut" operator="in" result="lightMed" />
 
-        <!-- Crisp upper rim highlight: dx=-1.5, dy=-2, stdDev=2 -->
-        <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blurLightTight" />
-        <feOffset in="blurLightTight" dx="-1.5" dy="-2" result="offsetLightTight" />
+        <!-- Crisp upper rim highlight: dx=-1, dy=-1.2, stdDev=1.5 -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blurLightTight" />
+        <feOffset in="blurLightTight" dx="-1" dy="-1.2" result="offsetLightTight" />
         <feComposite in="offsetLightTight" in2="SourceAlpha" operator="out" result="lightTightOut" />
-        <feFlood flood-color="#9ca3af" flood-opacity="0.90" result="colorLightTight" />
+        <feFlood flood-color="#9ca3af" flood-opacity="0.62" result="colorLightTight" />
         <feComposite in="colorLightTight" in2="lightTightOut" operator="in" result="lightTight" />
 
         <!-- ==================== 4. COMPOSITE ALL NEOMORPHIC PASSES ==================== -->
@@ -1854,7 +1892,7 @@
       </button>
 
       <button class="unchurched-bar need-bar" id="topNeedSnapshotBtn" type="button" title="View top 10 high-need areas">
-        <span><strong>Top 10</strong> high-need areas</span>
+        <span class="need-bar-label"><i class="need-dot" aria-hidden="true"></i><span><strong>Top 10</strong> high-need areas</span></span>
         <span>View ↗</span>
       </button>
     </div>
@@ -3295,7 +3333,7 @@
 
       if (!items.length) {
         inspectorEl.innerHTML = `
-          <div class="inspector-top"><span class="status-badge need">Miyazaki Prefecture</span><button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close">×</button></div>
+          <div class="inspector-top"><span class="status-badge need"><i class="need-dot" aria-hidden="true"></i>Miyazaki Prefecture</span><button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close">×</button></div>
           <div><h2 class="inspector-title">Top 10 High-Need Areas</h2><div class="inspector-subtitle">Places in most need of a church based on population density and church availability.</div></div>
         `;
         document.getElementById('closeInspectorBtn').addEventListener('click', closeInspector);
@@ -3315,7 +3353,7 @@
 
         return `
           <button type="button" class="need-item" data-idx="${idx}">
-            <span class="need-rank-badge">${rank}</span>
+            <span class="need-rank-badge"><span>${rank}</span></span>
             <div class="need-item-body">
               <div class="need-item-title">${locationTitle}</div>
               <div class="need-item-meta">
@@ -3333,7 +3371,7 @@
       }).join('');
 
       inspectorEl.innerHTML = `
-        <div class="inspector-top"><span class="status-badge need">Miyazaki Prefecture</span><button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close">×</button></div>
+        <div class="inspector-top"><span class="status-badge need"><i class="need-dot" aria-hidden="true"></i>Miyazaki Prefecture</span><button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close">×</button></div>
         <div>
           <h2 class="inspector-title">Top 10 High-Need Areas</h2>
           <div class="inspector-subtitle">Places in most need of a church based on population density and church availability.</div>
@@ -3469,9 +3507,9 @@
 
         const icon = L.divIcon({
           className: 'desert-pin-wrapper',
-          html: `<div class="desert-pin"><span>${d.rank}</span></div>`,
+          html: `<div class="desert-pin" aria-label="High-need area #${d.rank}"><span>${d.rank}</span></div>`,
           iconSize: [26, 26],
-          iconAnchor: [13, 26]
+          iconAnchor: [13, 13]
         });
 
         const tooltipTitle = d.locationJa && d.locationJa !== d.locationEn
@@ -3481,7 +3519,7 @@
         const marker = L.marker([d.lat, d.lng], { icon, pane: 'desertPane' })
           .bindTooltip(
             `<strong>#${d.rank} ${tooltipTitle}</strong><br/>Pop: ${Math.round(d.pop).toLocaleString()} · Nearest: ${d.nearestDistKm.toFixed(2)} km`,
-            { direction: 'top', offset: [0, -26], className: 'church-tip' }
+            { direction: 'top', offset: [0, -15], className: 'church-tip' }
           );
 
         marker.on('click', (e) => {
@@ -3535,7 +3573,7 @@ function openDesertInspector(d, backState = null) {
       renderPegs();
       inspectorEl.classList.remove('unchurched-glow');
       inspectorEl.classList.add('need-glow');
-      const badgeHtml = `<span class="status-badge need">#${d.rank} High-Need Area</span>`;
+      const badgeHtml = `<span class="status-badge need"><i class="need-dot" aria-hidden="true"></i>#${d.rank} High-Need Area</span>`;
       inspectorEl.innerHTML = `
         ${buildInspectorHeader(badgeHtml, backState)}
         <div>
