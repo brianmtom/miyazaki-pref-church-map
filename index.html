@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Miyazaki Church Atlas</title>
+  <meta name="description" content="Interactive dark-mode Lite-Brite-style atlas tracking churches and population across all 26 municipalities of Miyazaki Prefecture, Japan." />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -316,7 +317,6 @@
       border-radius: 8px;
       color: var(--text-primary);
       cursor: pointer;
-      transition: transform 0.2s ease, background 0.15s ease;
     }
 
     .card-collapse-btn:hover {
@@ -436,7 +436,6 @@
       font-size: 0.68rem;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .pill-btn:hover {
@@ -503,7 +502,6 @@
       letter-spacing: 0.055em;
       color: var(--unchurched-text);
       cursor: pointer;
-      transition: background 0.15s ease;
     }
 
     .unchurched-bar:hover {
@@ -682,7 +680,6 @@
       text-transform: uppercase;
       letter-spacing: 0.07em;
       cursor: pointer;
-      transition: all 0.15s ease;
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -731,7 +728,6 @@
       font-size: 0.92rem;
       font-weight: 400;
       cursor: pointer;
-      transition: all 0.15s;
     }
 
     .icon-btn:hover {
@@ -866,7 +862,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.15s;
     }
 
     .close-btn:hover {
@@ -888,7 +883,6 @@
       font-size: 0.74rem;
       font-weight: 500;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
     }
 
     .inspector-back-btn:hover {
@@ -2842,9 +2836,9 @@
     togglePopGlowBtn.addEventListener('click', () => {
       popGlowVisible = !popGlowVisible;
       togglePopGlowBtn.classList.toggle('active', popGlowVisible);
-      // Auto-fade the red fill when Population is ON so the blue stipple stays clear
-      if (mainMuniLayer && window._getMainMuniStyle) {
-        mainMuniLayer.setStyle(window._getMainMuniStyle);
+      // Auto-fade the amber unchurched fill when Population is ON so the blue stipple stays clear
+      if (mainMuniLayer && getMainMuniStyle) {
+        mainMuniLayer.setStyle(getMainMuniStyle);
       }
       if (!popGlowLayer) return;
       if (popGlowVisible) {
@@ -2896,7 +2890,7 @@
         img.src = url;
       });
       terrainImgCache.set(url, promise);
-      if (terrainImgCache.size > 240) {
+      if (terrainImgCache.size > 96) {
         const oldestKey = terrainImgCache.keys().next().value;
         terrainImgCache.delete(oldestKey);
       }
@@ -3203,8 +3197,13 @@
     let muniCenters = {};
     let mainMuniLayer = null;
     let mainPrefLayer = null;
+    let getMainMuniStyle = null;
+    let getMainPrefStyle = null;
+    let topNeedAreas = [];
     let activeStatus = 'ALL';
     let selectedChurchId = null;
+    const pegMarkersById = new Map();
+    let prevSelectedChurchId = null;
 
     function getCoordinates(row, cityCounter) {
       const rawLat = parseFloat(row['Latitude'] || row['Lat'] || '');
@@ -3252,10 +3251,25 @@
       return 'likely';
     }
 
+    function normalizeCityKey(name) {
+      return String(name || '').toLowerCase().trim();
+    }
+
+    function getChurchesCitySet() {
+      return new Set(CHURCHES.map(c => normalizeCityKey(c.city)).filter(Boolean));
+    }
+
+    function municipalityHasChurch(kanjiOrEn, citiesSet = null) {
+      const en = normalizeCityKey(MUNI_EN[kanjiOrEn] || kanjiOrEn);
+      if (!en) return false;
+      const set = citiesSet || getChurchesCitySet();
+      return set.has(en);
+    }
+
     function getUnchurchedMunicipalities() {
-      const citiesWithChurches = new Set(CHURCHES.map(c => String(c.city || '').toLowerCase().trim()).filter(Boolean));
+      const citiesWithChurches = getChurchesCitySet();
       return Object.entries(MUNI_EN)
-        .filter(([, enName]) => ![...citiesWithChurches].some(city => enName.toLowerCase().includes(city) || city.includes(enName.toLowerCase())))
+        .filter(([ja]) => !municipalityHasChurch(ja, citiesWithChurches))
         .map(([ja, en]) => ({ ja, en, pop: popData[ja]?.pop ? Number(popData[ja].pop) : 0 }))
         .sort((a, b) => b.pop - a.pop);
     }
@@ -3328,7 +3342,7 @@
       activeInspectorSource = null;
       inspectorEl.classList.remove('open', 'is-cascading', 'unchurched-glow', 'need-glow');
       selectedChurchId = null;
-      renderPegs();
+      syncSelectedPeg();
     }
 
     function openChurchInspector(church) {
@@ -3362,13 +3376,11 @@
       const enName = MUNI_EN[kanjiName] || kanjiName;
       const popEntry = popData[kanjiName];
       const pop = popEntry?.pop ? Number(popEntry.pop) : null;
-      const count = CHURCHES.filter(c => {
-        const cn = String(c.city || '').toLowerCase().trim();
-        return cn && (cn.includes(enName.toLowerCase()) || enName.toLowerCase().includes(cn));
-      }).length;
+      const targetCityKey = normalizeCityKey(enName);
+      const count = CHURCHES.filter(c => normalizeCityKey(c.city) === targetCityKey).length;
       const ratioHtml = pop && count > 0 ? `1 church per <strong>${Math.round(pop / count).toLocaleString()}</strong> people` : pop && count === 0 ? `0 tracked churches for ${pop.toLocaleString()} residents` : '—';
       inspectorBackState = backState;
-      selectedChurchId = null; renderPegs();
+      selectedChurchId = null; syncSelectedPeg();
       const isUnchurched = count === 0;
       const badgeHtml = isUnchurched
         ? `<span class="status-badge desert">Unchurched Town</span>`
@@ -3401,7 +3413,7 @@
       const chipsHtml = unchurched.length
         ? unchurched.map(t => `<button class="town-chip" data-ja="${escapeHtml(t.ja)}" type="button">${escapeHtml(t.en)}${t.pop ? ` · ${t.pop.toLocaleString()}` : ''}</button>`).join('')
         : '<span style="color:var(--text-secondary); font-size:0.78rem;">All 26 municipalities have tracked churches.</span>';
-      selectedChurchId = null; renderPegs();
+      selectedChurchId = null; syncSelectedPeg();
       inspectorEl.classList.remove('need-glow');
       inspectorEl.classList.toggle('unchurched-glow', unchurched.length > 0);
       inspectorEl.innerHTML = `
@@ -3443,9 +3455,9 @@
 
     function openTopNeedInspector() {
       activeInspectorSource = 'topNeed';
-      const items = window.topNeedAreas || [];
+      const items = topNeedAreas;
       selectedChurchId = null;
-      renderPegs();
+      syncSelectedPeg();
 
       inspectorEl.classList.remove('unchurched-glow');
       inspectorEl.classList.add('need-glow');
@@ -3522,10 +3534,19 @@
     }
 
     // Exact English / Japanese neighborhood names keyed by Top 10 rank.
-    // Fill in or tweak any rank anytime — any rank left out will auto-lookup via Nominatim.
+    // Pre-resolved EN/JA neighborhood names keyed by rounded lat,lng coordinates
+    // to eliminate live Nominatim calls on initial load. Any shifted/new coordinate falls back lazily.
     const NEED_LOCATIONS = {
-      // Example:
-      // 4: { en: 'Sadowara Town, Tomidakita', ja: '佐土原町、富田北' },
+      '31.9896,131.3406': { en: 'Kunitomi, Miyaomaru', ja: '国富町大字宮王丸' },
+      '32.4771,131.6469': { en: 'Kadogawa, Nishisakaemachi 2-chome', ja: '門川町西栄町二丁目' },
+      '31.9021,131.4469': { en: 'Miyazaki, Takasucho', ja: '宮崎市高洲町' },
+      '32.0729,131.4969': { en: 'Shintomi, Mawatari', ja: '新富町馬渡' },
+      '31.8396,131.3031': { en: 'Miyazaki, Tanocho Minamibara 1-chome', ja: '宮崎市田野町南原一丁目' },
+      '31.9312,131.3344': { en: 'Miyazaki, Takaokacho-Shimokuranaga', ja: '宮崎市高岡町下倉永' },
+      '32.4021,131.6219': { en: 'Hyuga, Zaikoji', ja: '日向市財光寺' },
+      '31.9604,131.3031': { en: 'Miyazaki, Takaokacho-Iida 2-chome', ja: '宮崎市高岡町飯田二丁目' },
+      '31.5396,131.3781': { en: 'Nichinan, Nangocho-Nishimachi', ja: '日南市南郷町西町' },
+      '32.5479,131.6719': { en: 'Nobeoka, Hirabarumachi 3-chome', ja: '延岡市平原町三丁目' },
     };
 
     const _geoLabelCache = (() => {
@@ -3603,19 +3624,19 @@
         }
       }
 
-      window.topNeedAreas = top10;
+      topNeedAreas = top10;
 
       top10.forEach((d, idx) => {
         d.rank = idx + 1;
 
-        // 1. Check manual lookup map first, then cached reverse-geocode, then nearest church city
-        const manual = NEED_LOCATIONS[d.rank];
+        // 1. Check pre-resolved coordinate lookup first, then cached reverse-geocode, then nearest church city
         const cacheKey = `${d.lat.toFixed(4)},${d.lng.toFixed(4)}`;
+        const preset = NEED_LOCATIONS[cacheKey];
         const cached = _geoLabelCache[cacheKey];
 
-        if (manual) {
-          d.locationEn = manual.en;
-          d.locationJa = manual.ja || '';
+        if (preset) {
+          d.locationEn = preset.en;
+          d.locationJa = preset.ja || '';
         } else if (cached) {
           d.locationEn = cached.en;
           d.locationJa = cached.ja || '';
@@ -3651,12 +3672,12 @@
         marker.addTo(desertPinsLayer);
       });
 
-      // 2. Background reverse-geocode for any rank not in NEED_LOCATIONS or localStorage cache
+      // 2. Background reverse-geocode only if a coordinate isn't pre-resolved or cached
       (async () => {
         let updatedAny = false;
         for (const d of top10) {
           const cacheKey = `${d.lat.toFixed(4)},${d.lng.toFixed(4)}`;
-          if (NEED_LOCATIONS[d.rank] || _geoLabelCache[cacheKey]) continue;
+          if (NEED_LOCATIONS[cacheKey] || _geoLabelCache[cacheKey]) continue;
 
           const resolved = await fetchNeighborhoodLabel(d.lat, d.lng);
           if (resolved && resolved.en) {
@@ -3690,7 +3711,7 @@ function openDesertInspector(d, backState = null) {
 
       inspectorBackState = backState;
       selectedChurchId = null;
-      renderPegs();
+      syncSelectedPeg();
       inspectorEl.classList.remove('unchurched-glow');
       inspectorEl.classList.add('need-glow');
       const badgeHtml = `<span class="status-badge need"><i class="need-dot" aria-hidden="true"></i>#${d.rank} High-Need Area</span>`;
@@ -3718,23 +3739,62 @@ function openDesertInspector(d, backState = null) {
     // ============================================================
     // 4. RENDER PEGS & BORDERS
     // ============================================================
-    function renderPegs() {
-      updateCounts();
-      const filtered = getFiltered();
+    function syncSelectedPeg() {
+      if (prevSelectedChurchId !== null && prevSelectedChurchId !== selectedChurchId) {
+        const prevDot = pegMarkersById.get(prevSelectedChurchId)?.getElement()?.querySelector('.church-peg');
+        if (prevDot) prevDot.classList.remove('selected');
+      }
+      if (selectedChurchId !== null) {
+        const curDot = pegMarkersById.get(selectedChurchId)?.getElement()?.querySelector('.church-peg');
+        if (curDot) curDot.classList.add('selected');
+      }
+      prevSelectedChurchId = selectedChurchId;
+    }
+
+    function buildPegMarkers() {
       pegsLayer.clearLayers();
-      filtered.forEach(c => {
+      pegMarkersById.clear();
+      prevSelectedChurchId = null;
+      CHURCHES.forEach(c => {
         const sCls = statusClass(c.status);
         const pegSize = sCls === 'recent' ? 10 : sCls === 'likely' ? 7 : 9;
         const icon = L.divIcon({
           className: 'church-peg-wrapper',
-          html: `<div class="church-peg ${sCls} ${c.id === selectedChurchId ? 'selected' : ''}"></div>`,
+          html: `<div class="church-peg ${sCls}"></div>`,
           iconSize: [pegSize, pegSize],
           iconAnchor: [pegSize / 2, pegSize / 2]
         });
-        const marker = L.marker([c.lat, c.lng], { icon }).bindTooltip(`<strong>${escapeHtml(c.name)}</strong>`, { pane: 'hoverTipPane', direction: 'top', offset: [0, -8], className: 'church-tip' });
-        marker.on('click', (e) => { L.DomEvent.stopPropagation(e); selectedChurchId = c.id; renderPegs(); openChurchInspector(c); map.flyTo([c.lat, c.lng], Math.max(map.getZoom(), 12), { duration: 0.55 }); });
+        const marker = L.marker([c.lat, c.lng], { icon })
+          .bindTooltip(`<strong>${escapeHtml(c.name)}</strong>`, { pane: 'hoverTipPane', direction: 'top', offset: [0, -8], className: 'church-tip' });
+        marker.on('click', (e) => {
+          L.DomEvent.stopPropagation(e);
+          selectedChurchId = c.id;
+          syncSelectedPeg();
+          openChurchInspector(c);
+          map.flyTo([c.lat, c.lng], Math.max(map.getZoom(), 12), { duration: 0.55 });
+        });
+        pegMarkersById.set(c.id, marker);
         marker.addTo(pegsLayer);
       });
+      syncSelectedPeg();
+    }
+
+    function renderPegs() {
+      updateCounts();
+      if (pegMarkersById.size !== CHURCHES.length) {
+        buildPegMarkers();
+      }
+      const visibleIds = new Set(getFiltered().map(c => c.id));
+      pegMarkersById.forEach((marker, id) => {
+        const shouldShow = visibleIds.has(id);
+        const isOnLayer = pegsLayer.hasLayer(marker);
+        if (shouldShow && !isOnLayer) {
+          marker.addTo(pegsLayer);
+        } else if (!shouldShow && isOnLayer) {
+          pegsLayer.removeLayer(marker);
+        }
+      });
+      syncSelectedPeg();
     }
 
     function updateLabelScaleAndVisibility() {
@@ -3823,7 +3883,7 @@ function openDesertInspector(d, backState = null) {
           ensureGlowFilterAttached();
 
           // 3. Crisp #9ca3af prefectural border line for Miyazaki (sits above municipal borders and glow)
-          const getMainPrefStyle = f => {
+          getMainPrefStyle = f => {
             const name = f.properties?.P || '';
             const isM = name === '宮崎県';
 
@@ -3836,7 +3896,6 @@ function openDesertInspector(d, backState = null) {
               className: isM ? 'pref-border-path miyazaki' : 'pref-border-path'
             };
           };
-          window._getMainPrefStyle = getMainPrefStyle;
 
           mainPrefLayer = L.geoJSON(prefGeojsonRaw, {
             pane: 'prefBorderPane',
@@ -3864,13 +3923,12 @@ function openDesertInspector(d, backState = null) {
           if (popGlowLayer && popGlowLayer.setLandGeoJSON) {
             popGlowLayer.setLandGeoJSON(muniGeojsonRaw);
           }
-          const citiesWithChurches = new Set(CHURCHES.map(c => String(c.city || '').toLowerCase().trim()).filter(Boolean));
+          const citiesWithChurches = getChurchesCitySet();
           cityLabelsLayer.clearLayers();
-          const getMainMuniStyle = f => {
+          getMainMuniStyle = f => {
             const p = f.properties || {};
             const kanji = p.N03_004 || p.N03_003 || p.nam || p.name || p.name_en || p.city || '';
-            const en = (MUNI_EN[kanji] || kanji).toLowerCase().trim();
-            const has = [...citiesWithChurches].some(city => en && (en.includes(city) || city.includes(en)));
+            const has = municipalityHasChurch(kanji, citiesWithChurches);
             return {
               color: '#9ca3af',
               weight: 1.0,
@@ -3881,7 +3939,6 @@ function openDesertInspector(d, backState = null) {
               className: 'muni-border-path'
             };
           };
-          window._getMainMuniStyle = getMainMuniStyle;
 
           mainMuniLayer = L.geoJSON(muniGeojsonRaw, {
             pane: 'muniBorderPane',
@@ -4114,13 +4171,12 @@ function openDesertInspector(d, backState = null) {
       if (previewMuniLayer) previewMap.removeLayer(previewMuniLayer);
       previewLabelsLayer.clearLayers();
       if (muniGeojsonRaw) {
-        const citiesWithChurches = new Set(CHURCHES.map(c => String(c.city || '').toLowerCase().trim()).filter(Boolean));
+        const citiesWithChurches = getChurchesCitySet();
         previewMuniLayer = L.geoJSON(muniGeojsonRaw, {
           style: f => {
             const p = f.properties || {};
             const kanji = p.N03_004 || p.N03_003 || p.nam || p.name || p.name_en || p.city || '';
-            const en = (MUNI_EN[kanji] || kanji).toLowerCase().trim();
-            const has = [...citiesWithChurches].some(city => en && (en.includes(city) || city.includes(en)));
+            const has = municipalityHasChurch(kanji, citiesWithChurches);
             return {
               color: '#334155',
               weight: 0.9,

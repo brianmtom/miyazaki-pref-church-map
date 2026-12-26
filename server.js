@@ -81,9 +81,8 @@ app.use('/data', (req, res, next) => {
   return next();
 });
 
-// Serve only the static HTML atlas versions from the repository root
-const htmlFiles = new Set([
-  'index.html',
+// Serve archived HTML atlas versions from /archive/
+const archivedHtmlFiles = new Set([
   'index-v1.html',
   'index-v2.html',
   'index-v3.html',
@@ -96,9 +95,13 @@ app.get('/', (req, res) => {
   sendStaticCompressed(req, res, path.join(__dirname, 'index.html'));
 });
 
-app.get('/:page', (req, res, next) => {
+app.get('/index.html', (req, res) => {
+  sendStaticCompressed(req, res, path.join(__dirname, 'index.html'));
+});
+
+app.get('/archive/:page', (req, res, next) => {
   const { page } = req.params;
-  if (htmlFiles.has(page) && sendStaticCompressed(req, res, path.join(__dirname, page))) {
+  if (archivedHtmlFiles.has(page) && sendStaticCompressed(req, res, path.join(__dirname, 'archive', page))) {
     return;
   }
   return next();
