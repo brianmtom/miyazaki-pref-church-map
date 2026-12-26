@@ -766,6 +766,14 @@
     .meta-item { display: flex; flex-direction: column; gap: 2px; }
     .meta-label { font-size: 0.67rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-tertiary); }
     .meta-value { font-size: 0.81rem; line-height: 1.45; color: #e5e7eb; }
+    .inspector-trend-arrow {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 0.72rem;
+      line-height: 1;
+      vertical-align: 1px;
+      color: #e5e7eb;
+    }
     .meta-value a { color: #93c5fd; text-decoration: none; word-break: break-word; }
     .meta-value a:hover { text-decoration: underline; }
     .action-links { display: flex; flex-direction: column; gap: 8px; }
@@ -843,8 +851,14 @@
     .muni-kanji-label:hover { transform: translate(-50%, -50%) scale(calc(var(--label-scale, 1) * 1.15)); }
     .muni-en-sublabel { display: inline; font-size: 10px; font-weight: 600; color: #ffffff; }
     .muni-pop-sublabel { display: block; font-size: 9px; font-weight: 500; color: var(--pink); letter-spacing: 0.01em; margin-top: 1px; font-variant-numeric: tabular-nums; }
+    .muni-pop-sublabel.trend-down {
+      color: #f87171;
+    }
+    .muni-pop-sublabel.trend-up {
+      color: #4ade80;
+    }
 
-    /* Population trend arrows next to pink numbers */
+    /* Population trend arrows next to numbers */
     .trend-arrow {
       display: inline-block;
       font-size: 7.5px;
@@ -1619,20 +1633,23 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function getTrendHtml(popEntry) {
-      if (!popEntry) return '';
-      let isUp = null;
-      if (popEntry.trend === 'up') isUp = true;
-      else if (popEntry.trend === 'down') isUp = false;
-      else if (popEntry.prev_pop != null && popEntry.pop != null) {
-        if (Number(popEntry.pop) > Number(popEntry.prev_pop)) isUp = true;
-        else if (Number(popEntry.pop) < Number(popEntry.prev_pop)) isUp = false;
+    function getTrendDirection(popEntry) {
+      if (!popEntry) return null;
+      if (popEntry.trend === 'up') return 'up';
+      if (popEntry.trend === 'down') return 'down';
+      if (popEntry.prev_pop != null && popEntry.pop != null) {
+        if (Number(popEntry.pop) > Number(popEntry.prev_pop)) return 'up';
+        if (Number(popEntry.pop) < Number(popEntry.prev_pop)) return 'down';
       }
+      return null;
+    }
 
-      if (isUp === true) {
+    function getTrendHtml(popEntry) {
+      const dir = getTrendDirection(popEntry);
+      if (dir === 'up') {
         return `<span class="trend-arrow up" title="Population increasing">▲</span>`;
       }
-      if (isUp === false) {
+      if (dir === 'down') {
         return `<span class="trend-arrow down" title="Population decreasing">▼</span>`;
       }
       return '';
@@ -1977,11 +1994,17 @@
       inspectorBackState = backState;
       selectedChurchId = null; renderPegs();
       const badgeHtml = `<span class="status-badge verified" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.12); color:#d1d5db;">Municipality</span>`;
+      const trendDir = getTrendDirection(popEntry);
+      const trendArrow = trendDir === 'up' ? '▲' : trendDir === 'down' ? '▼' : '';
+      const popValueHtml = pop
+        ? `${pop.toLocaleString()}${trendArrow ? ` <span class="inspector-trend-arrow" title="${trendDir === 'up' ? 'Population increasing' : 'Population decreasing'}">${trendArrow}</span>` : ''}`
+        : 'Unknown';
+
       inspectorEl.innerHTML = `
         ${buildInspectorHeader(badgeHtml, backState)}
         <div><h2 class="inspector-title">${escapeHtml(enName)} <span style="color:var(--text-secondary); font-weight:400;">| ${escapeHtml(kanjiName)}</span></h2></div>
         <div class="divider"></div>
-        <div class="meta-list"><div class="meta-item"><span class="meta-label">Population</span><span class="meta-value">${pop ? pop.toLocaleString() : 'Unknown'}</span></div><div class="meta-item"><span class="meta-label">Tracked Churches</span><span class="meta-value">${count}</span></div></div>
+        <div class="meta-list"><div class="meta-item"><span class="meta-label">Population</span><span class="meta-value">${popValueHtml}</span></div><div class="meta-item"><span class="meta-label">Tracked Churches</span><span class="meta-value">${count}</span></div></div>
         <div class="ratio-box"><div class="ratio-label">Church-to-Population Ratio</div><div class="ratio-value">${ratioHtml}</div></div>
       `;
       bindInspectorNav(backState);
@@ -2412,14 +2435,16 @@ function openDesertInspector(d, backState = null) {
               const en = MUNI_EN[kanji] || '';
               const popEntry = popData[kanji];
               const popText = popEntry?.pop ? Number(popEntry.pop).toLocaleString() : '';
+              const trendDir = getTrendDirection(popEntry);
               const trendHtml = getTrendHtml(popEntry);
+              const trendCls = trendDir ? ` trend-${trendDir}` : '';
               const center = LABEL_OVERRIDES[kanji] || layer.getBounds().getCenter();
               muniCenters[kanji] = center;
               L.marker(center, {
                 pane: 'tooltipPane',
                 icon: L.divIcon({
                   className: '',
-                  html: `<div class="muni-kanji-label" data-is-main="${MAIN_CITIES.has(kanji)}">${en ? `<span class="muni-en-sublabel">${escapeHtml(en)}</span> | ` : ''}${escapeHtml(kanji)}${popText ? `<span class="muni-pop-sublabel">${popText}${trendHtml}</span>` : ''}</div>`,
+                  html: `<div class="muni-kanji-label" data-is-main="${MAIN_CITIES.has(kanji)}">${en ? `<span class="muni-en-sublabel">${escapeHtml(en)}</span> | ` : ''}${escapeHtml(kanji)}${popText ? `<span class="muni-pop-sublabel${trendCls}">${popText}${trendHtml}</span>` : ''}</div>`,
                   iconSize: [0, 0]
                 })
               }).on('click', e => { L.DomEvent.stopPropagation(e); openCityInspector(kanji); }).addTo(cityLabelsLayer);
