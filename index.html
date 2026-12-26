@@ -42,8 +42,11 @@
       --orange: #fb923c;
       --orange-soft: rgba(251, 146, 60, 0.14);
       --orange-border: rgba(251, 146, 60, 0.38);
-      --red-soft: rgba(239, 68, 68, 0.14);
-      --red-border: rgba(239, 68, 68, 0.35);
+      --unchurched: #b8520a;
+      --unchurched-soft: rgba(184, 82, 10, 0.18);
+      --unchurched-border: rgba(184, 82, 10, 0.52);
+      --unchurched-text: #e9a26e;
+      --unchurched-text-strong: #f6c9a5;
       --amber: #E03E00;
       --amber-soft: rgba(224, 62, 0, 0.16);
       --amber-border: rgba(224, 62, 0, 0.46);
@@ -246,6 +249,8 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      cursor: pointer;
+      padding: 0;
     }
 
     .app-mark-dot {
@@ -331,16 +336,20 @@
       flex-direction: column;
       gap: 11px;
       margin-top: 11px;
+      margin-bottom: -4px;
+      padding-bottom: 4px;
       overflow: hidden;
       max-height: 400px;
       opacity: 1;
-      transition: max-height 0.25s ease, opacity 0.2s ease, margin-top 0.25s ease;
+      transition: max-height 0.25s ease, opacity 0.2s ease, margin-top 0.25s ease, padding-bottom 0.25s ease, margin-bottom 0.25s ease;
     }
 
     .command-card.collapsed .command-card-body {
       max-height: 0;
       opacity: 0;
       margin-top: 0;
+      margin-bottom: 0;
+      padding-bottom: 0;
       pointer-events: none;
     }
 
@@ -483,8 +492,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--red-soft);
-      border: 1px solid var(--red-border);
+      background: var(--unchurched-soft);
+      border: 1px solid var(--unchurched-border);
       border-radius: 8px;
       padding: 6.5px 10px;
       font-family: var(--font-mono);
@@ -492,17 +501,19 @@
       font-weight: 400;
       text-transform: uppercase;
       letter-spacing: 0.055em;
-      color: #fca5a5;
+      color: var(--unchurched-text);
       cursor: pointer;
       transition: background 0.15s ease;
     }
 
     .unchurched-bar:hover {
-      background: rgba(239, 68, 68, 0.22);
+      background: rgba(184, 82, 10, 0.28);
+      border-color: rgba(217, 112, 34, 0.68);
+      color: #f2ba90;
     }
 
     .unchurched-bar strong {
-      color: #fecaca;
+      color: var(--unchurched-text-strong);
       font-weight: 500;
     }
 
@@ -555,17 +566,16 @@
       gap: 10px;
       padding: 10px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04);
+      background-color: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.08);
       cursor: pointer;
       text-align: left;
       width: 100%;
       font-family: inherit;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .need-item:hover {
-      background: rgba(224, 62, 0, 0.14);
+      background-color: rgba(224, 62, 0, 0.14);
       border-color: rgba(224, 62, 0, 0.45);
     }
 
@@ -575,7 +585,7 @@
       width: 26px;
       height: 26px;
       border-radius: 50%;
-      background: rgba(224, 62, 0, 0.28);
+      background-color: rgba(224, 62, 0, 0.28);
       border: none;
       color: #ffffff;
       font-size: 9px;
@@ -584,6 +594,7 @@
       align-items: center;
       justify-content: center;
       margin-top: 1px;
+      transition: transform 0.2s ease, background-color 0.35s ease, box-shadow 0.35s ease;
     }
     .need-rank-badge::before {
       content: '';
@@ -591,7 +602,16 @@
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background: #e8441a;
+      background-color: #e8441a;
+      transition: background-color 0.35s ease;
+    }
+    .need-item:hover .need-rank-badge {
+      transform: scale(1.2);
+      background-color: rgba(224, 62, 0, 0.44);
+      box-shadow: 0 0 12px rgba(224, 62, 0, 0.35);
+    }
+    .need-item:hover .need-rank-badge::before {
+      background-color: #ff5526;
     }
     .need-rank-badge span {
       position: relative;
@@ -748,45 +768,45 @@
       pointer-events: auto;
     }
 
-    /* Top-lit red rim glow for unchurched towns & related high-need inspector boxes */
+    /* Top-lit #b8520a rim glow for unchurched towns & related inspector boxes */
     .inspector-card.unchurched-glow {
       background:
-        radial-gradient(125% 58% at 50% 0%, rgba(239, 68, 68, 0.16) 0%, rgba(239, 68, 68, 0.04) 42%, rgba(239, 68, 68, 0) 76%),
+        radial-gradient(125% 58% at 50% 0%, rgba(184, 82, 10, 0.22) 0%, rgba(184, 82, 10, 0.06) 42%, rgba(184, 82, 10, 0) 76%),
         linear-gradient(
           145deg,
           rgba(36, 40, 48, 0.76) 0%,
           rgba(22, 24, 30, 0.66) 55%,
           rgba(16, 18, 22, 0.80) 100%
         ) !important;
-      border-color: rgba(239, 68, 68, 0.42) !important;
+      border-color: rgba(184, 82, 10, 0.55) !important;
       box-shadow:
-        inset 0 1px 0 rgba(252, 165, 165, 0.62),
-        inset 0 10px 26px -10px rgba(239, 68, 68, 0.34),
-        0 -4px 24px rgba(239, 68, 68, 0.22),
+        inset 0 1px 0 rgba(246, 201, 165, 0.55),
+        inset 0 10px 26px -10px rgba(184, 82, 10, 0.40),
+        0 -4px 24px rgba(184, 82, 10, 0.24),
         0 14px 36px rgba(0, 0, 0, 0.48) !important;
     }
 
     .inspector-card.unchurched-glow::before {
       background: linear-gradient(
         180deg,
-        rgba(248, 113, 113, 0.85) 0%,
-        rgba(239, 68, 68, 0.46) 24%,
-        rgba(239, 68, 68, 0.18) 58%,
-        rgba(239, 68, 68, 0.08) 100%
+        rgba(220, 122, 48, 0.85) 0%,
+        rgba(184, 82, 10, 0.52) 24%,
+        rgba(184, 82, 10, 0.20) 58%,
+        rgba(184, 82, 10, 0.08) 100%
       );
     }
 
     .inspector-card .meta-label.unchurched-label {
-      color: #fca5a5;
+      color: var(--unchurched-text);
     }
 
     .inspector-card .ratio-box.unchurched-ratio {
-      background: var(--red-soft);
-      border-color: var(--red-border);
+      background: var(--unchurched-soft);
+      border-color: var(--unchurched-border);
     }
 
     .inspector-card .ratio-box.unchurched-ratio .ratio-label {
-      color: #fca5a5;
+      color: var(--unchurched-text);
     }
 
     /* Top-lit rim glow for Top 10 high-need area inspector boxes (#E03E00) */
@@ -890,7 +910,7 @@
     .status-badge.verified { background: var(--yellow-soft); border-color: var(--yellow-border); color: #fde047; }
     .status-badge.recent { background: var(--pink-soft); border-color: var(--pink-border); color: #f9a8d4; }
     .status-badge.likely { background: var(--orange-soft); border-color: var(--orange-border); color: #fdba74; }
-    .status-badge.desert { background: var(--red-soft); border-color: var(--red-border); color: #fecaca; }
+    .status-badge.desert { background: var(--unchurched-soft); border-color: var(--unchurched-border); color: var(--unchurched-text-strong); }
     .status-badge.need { background: var(--amber-soft); border-color: var(--amber-border); color: #ffab88; }
 
     .inspector-card {
@@ -981,8 +1001,8 @@
     .inspector-card .ratio-value { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 400; letter-spacing: 0.01em; color: var(--text-primary); line-height: 1.5; font-variant-numeric: tabular-nums; }
     .inspector-card .ratio-value strong { font-weight: 500; color: #ffffff; }
     .inspector-card .town-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
-    .inspector-card .town-chip { background: var(--red-soft); border: 1px solid var(--red-border); color: #fecaca; border-radius: 6px; padding: 3.5px 7px; font-size: 0.65rem; font-family: var(--font-mono); letter-spacing: 0.03em; font-variant-numeric: tabular-nums; cursor: pointer; }
-    .inspector-card .town-chip:hover { background: rgba(239, 68, 68, 0.26); }
+    .inspector-card .town-chip { background: var(--unchurched-soft); border: 1px solid var(--unchurched-border); color: var(--unchurched-text-strong); border-radius: 6px; padding: 3.5px 7px; font-size: 0.65rem; font-family: var(--font-mono); letter-spacing: 0.03em; font-variant-numeric: tabular-nums; cursor: pointer; }
+    .inspector-card .town-chip:hover { background: rgba(184, 82, 10, 0.30); }
 
     .inspector-card .need-rank-badge { font-family: var(--font-mono); font-size: 9px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .inspector-card .need-item-title { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.01em; line-height: 1.32; }
@@ -996,6 +1016,9 @@
       left: 20px;
       bottom: 14px;
       z-index: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
       font-family: var(--font-mono);
       font-size: 0.59rem;
       font-weight: 400;
@@ -1004,6 +1027,17 @@
       color: var(--text-tertiary);
       pointer-events: none;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    .easter-egg-verse {
+      color: var(--yellow);
+      text-transform: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .easter-egg-verse.visible {
+      opacity: 1;
     }
 
     /* ============================================================
@@ -1541,6 +1575,7 @@
        UI EFFECTS: TACTILE BUTTON PRESS & INSPECTOR CASCADE
        ============================================================ */
     button,
+    .app-mark,
     .pill-btn,
     .toggle-chip,
     .icon-btn,
@@ -1553,36 +1588,87 @@
     .btn-secondary,
     .btn-primary,
     .breadcrumbs button {
-      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.16s ease,
+                  filter 0.14s ease,
                   background 0.15s ease,
                   border-color 0.15s ease,
                   color 0.15s ease,
                   opacity 0.15s ease;
     }
 
+    .inspector-card .need-item {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.16s ease,
+                  filter 0.14s ease,
+                  background-color 0.35s ease,
+                  border-color 0.35s ease,
+                  color 0.15s ease,
+                  opacity 0.15s ease;
+    }
+
+    .pill-btn,
+    .unchurched-bar,
+    .card-collapse-btn {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.10),
+        0 2px 4px rgba(0, 0, 0, 0.24);
+    }
+
     button:active:not(:disabled),
+    button.is-pressed:not(:disabled),
+    .app-mark:active:not(:disabled),
+    .app-mark.is-pressed:not(:disabled),
     .pill-btn:active:not(:disabled),
+    .pill-btn.is-pressed:not(:disabled),
     .toggle-chip:active:not(:disabled),
+    .toggle-chip.is-pressed:not(:disabled),
     .icon-btn:active:not(:disabled),
+    .icon-btn.is-pressed:not(:disabled),
     .close-btn:active:not(:disabled),
+    .close-btn.is-pressed:not(:disabled),
     .inspector-back-btn:active:not(:disabled),
+    .inspector-back-btn.is-pressed:not(:disabled),
     .card-collapse-btn:active:not(:disabled),
+    .card-collapse-btn.is-pressed:not(:disabled),
     .town-chip:active:not(:disabled),
-    .breadcrumbs button:active:not(:disabled) {
-      transform: scale(0.93);
-      transition-duration: 0.06s;
+    .town-chip.is-pressed:not(:disabled) {
+      transform: translateY(2px) scale(0.95);
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.48),
+        0 0 0 rgba(0, 0, 0, 0);
+      filter: brightness(0.90);
+      transition-duration: 0.04s;
+    }
+
+    .breadcrumbs button:active:not(:disabled),
+    .breadcrumbs button.is-pressed:not(:disabled) {
+      transform: translateY(1.5px) scale(0.95);
+      box-shadow: none;
+      filter: brightness(0.88);
+      transition-duration: 0.04s;
     }
 
     .unchurched-bar:active:not(:disabled),
+    .unchurched-bar.is-pressed:not(:disabled),
     .btn-secondary:active:not(:disabled),
-    .btn-primary:active:not(:disabled) {
-      transform: scale(0.965);
-      transition-duration: 0.06s;
+    .btn-secondary.is-pressed:not(:disabled),
+    .btn-primary:active:not(:disabled),
+    .btn-primary.is-pressed:not(:disabled) {
+      transform: translateY(2px) scale(0.985);
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.45),
+        0 0 0 rgba(0, 0, 0, 0);
+      filter: brightness(0.90);
+      transition-duration: 0.04s;
     }
 
-    .need-item:active:not(:disabled) {
-      transform: scale(0.98);
-      transition-duration: 0.06s;
+    .need-item:active:not(:disabled),
+    .need-item.is-pressed:not(:disabled) {
+      transform: translateY(1.5px) scale(0.985);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.42);
+      filter: brightness(0.92);
+      transition-duration: 0.04s;
     }
 
     @keyframes inspectorCascadeIn {
@@ -1649,19 +1735,36 @@
 
     @media (prefers-reduced-motion: reduce) {
       button:active:not(:disabled),
+      button.is-pressed:not(:disabled),
+      .app-mark:active:not(:disabled),
+      .app-mark.is-pressed:not(:disabled),
       .pill-btn:active:not(:disabled),
+      .pill-btn.is-pressed:not(:disabled),
       .toggle-chip:active:not(:disabled),
+      .toggle-chip.is-pressed:not(:disabled),
       .icon-btn:active:not(:disabled),
+      .icon-btn.is-pressed:not(:disabled),
       .close-btn:active:not(:disabled),
+      .close-btn.is-pressed:not(:disabled),
       .inspector-back-btn:active:not(:disabled),
+      .inspector-back-btn.is-pressed:not(:disabled),
       .card-collapse-btn:active:not(:disabled),
+      .card-collapse-btn.is-pressed:not(:disabled),
       .town-chip:active:not(:disabled),
+      .town-chip.is-pressed:not(:disabled),
       .unchurched-bar:active:not(:disabled),
+      .unchurched-bar.is-pressed:not(:disabled),
       .btn-secondary:active:not(:disabled),
+      .btn-secondary.is-pressed:not(:disabled),
       .btn-primary:active:not(:disabled),
+      .btn-primary.is-pressed:not(:disabled),
       .need-item:active:not(:disabled),
-      .breadcrumbs button:active:not(:disabled) {
+      .need-item.is-pressed:not(:disabled),
+      .need-item:hover .need-rank-badge,
+      .breadcrumbs button:active:not(:disabled),
+      .breadcrumbs button.is-pressed:not(:disabled) {
         transform: none;
+        filter: none;
       }
       .inspector-card.is-cascading > *,
       .inspector-card.is-cascading .meta-list > .meta-item,
@@ -1850,9 +1953,9 @@
   <!-- Top-Left Collapsible Command Card -->
   <section class="command-card glass" id="commandCard" aria-label="Atlas controls">
     <div class="command-card-header">
-      <div class="app-mark" aria-hidden="true">
+      <button class="app-mark" id="appMarkBtn" type="button" aria-label="Miyazaki Church Atlas mark">
         <div class="app-mark-dot"></div>
-      </div>
+      </button>
       <div class="brand-titles">
         <div class="app-title">Miyazaki Church Atlas</div>
         <div class="breadcrumbs">
@@ -1927,7 +2030,10 @@
   <aside class="inspector-card glass" id="inspector" aria-live="polite"></aside>
 
   <!-- Subtle Map Attribution -->
-  <div class="map-footer">OpenStreetMap · CARTO · GSI Japan (Hillshade &amp; Standard)</div>
+  <div class="map-footer">
+    <div class="easter-egg-verse" id="easterEggVerse" aria-live="polite">"The light shines in the darkness, and the darkness has not overcome it." (Jn1:5)</div>
+    <div>OpenStreetMap · CARTO · GSI Japan (Hillshade &amp; Standard)</div>
+  </div>
 
   <!-- ============================================================
        LIVE INTERACTIVE PRINT STUDIO OVERLAY
@@ -1956,7 +2062,7 @@
             <span><i class="pf-swatch" style="background:#eab308;"></i>Verified</span>
             <span><i class="pf-swatch" style="background:#db2777;"></i>Recent</span>
             <span><i class="pf-swatch" style="background:#ea580c;"></i>Likely</span>
-            <span><i class="pf-swatch" style="background:rgba(239,68,68,0.22); border-color:#b91c1c;"></i>Unchurched</span>
+            <span><i class="pf-swatch" style="background:rgba(184,82,10,0.28); border-color:#8a3d07;"></i>Unchurched</span>
           </div>
           <div id="paperTimestamp">Miyazaki Church Atlas</div>
         </div>
@@ -3174,6 +3280,7 @@
     // ============================================================
     const inspectorEl = document.getElementById('inspector');
     let inspectorBackState = null;
+    let activeInspectorSource = null;
 
     function buildInspectorHeader(badgeHtml, backState) {
       if (!backState) {
@@ -3211,12 +3318,14 @@
 
     function closeInspector() {
       inspectorBackState = null;
+      activeInspectorSource = null;
       inspectorEl.classList.remove('open', 'is-cascading', 'unchurched-glow', 'need-glow');
       selectedChurchId = null;
       renderPegs();
     }
 
     function openChurchInspector(church) {
+      activeInspectorSource = null;
       const sCls = statusClass(church.status);
       const dotCls = sCls === 'verified' ? 'emerald' : sCls === 'recent' ? 'purple' : 'blue';
       const statusLabel = church.status === 'Verified Active' ? 'Active · Verified' : church.status === 'Recently Planted/Moved' ? 'Recently Planted / Moved' : 'Likely Active';
@@ -3242,6 +3351,7 @@
     }
 
     function openCityInspector(kanjiName, backState = null) {
+      activeInspectorSource = null;
       const enName = MUNI_EN[kanjiName] || kanjiName;
       const popEntry = popData[kanjiName];
       const pop = popEntry?.pop ? Number(popEntry.pop) : null;
@@ -3277,6 +3387,7 @@
     }
 
     function openPrefectureInspector() {
+      activeInspectorSource = 'unchurched';
       const totalPop = Object.values(popData || {}).reduce((sum, entry) => sum + (entry?.pop ? Number(entry.pop) : 0), 0);
       const unchurched = getUnchurchedMunicipalities();
       const ratioHtml = totalPop > 0 && CHURCHES.length > 0 ? `1 church per <strong>${Math.round(totalPop / CHURCHES.length).toLocaleString()}</strong> people` : '—';
@@ -3324,6 +3435,7 @@
     }
 
     function openTopNeedInspector() {
+      activeInspectorSource = 'topNeed';
       const items = window.topNeedAreas || [];
       selectedChurchId = null;
       renderPegs();
@@ -3564,6 +3676,7 @@
       })();
     }
 function openDesertInspector(d, backState = null) {
+      activeInspectorSource = null;
       const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.lat},${d.lng}`)}`;
       const locationTitle = formatNeedTitle(d);
       const roundedPop = Math.round(Number(d.pop || 0)).toLocaleString();
@@ -3747,7 +3860,7 @@ function openDesertInspector(d, backState = null) {
               weight: 1.0,
               dashArray: null,
               opacity: 1,
-              fillColor: has ? 'transparent' : '#ef4444',
+              fillColor: has ? 'transparent' : '#b8520a',
               fillOpacity: has ? 0 : (popGlowVisible ? 0 : 0.15),
               className: 'muni-border-path'
             };
@@ -3982,7 +4095,7 @@ function openDesertInspector(d, backState = null) {
               weight: 0.9,
               dashArray: null,
               opacity: 1,
-              fillColor: (showUnchurched && !has) ? '#ef4444' : 'transparent',
+              fillColor: (showUnchurched && !has) ? '#b8520a' : 'transparent',
               fillOpacity: (showUnchurched && !has) ? (showPopHeat ? 0.04 : 0.12) : 0
             };
           },
@@ -4090,12 +4203,20 @@ function openDesertInspector(d, backState = null) {
       });
     });
     document.getElementById('unchurchedSnapshotBtn').addEventListener('click', () => {
+      if (inspectorEl.classList.contains('open') && activeInspectorSource === 'unchurched') {
+        closeInspector();
+        return;
+      }
       if (popGlowVisible) {
         togglePopGlowBtn.click();
       }
       openPrefectureInspector();
     });
     document.getElementById('topNeedSnapshotBtn').addEventListener('click', () => {
+      if (inspectorEl.classList.contains('open') && activeInspectorSource === 'topNeed') {
+        closeInspector();
+        return;
+      }
       if (!popGlowVisible) {
         togglePopGlowBtn.click();
       }
@@ -4148,6 +4269,41 @@ function openDesertInspector(d, backState = null) {
         collapseCardBtn.setAttribute('aria-expanded', String(!isCollapsed));
       });
     }
+
+    // Easter egg: reveal Bible verse above attribution when clicking the yellow app mark
+    const appMarkBtn = document.getElementById('appMarkBtn');
+    const easterEggVerse = document.getElementById('easterEggVerse');
+    let easterEggTimer = null;
+    if (appMarkBtn && easterEggVerse) {
+      appMarkBtn.addEventListener('click', () => {
+        easterEggVerse.classList.add('visible');
+        if (easterEggTimer) clearTimeout(easterEggTimer);
+        easterEggTimer = setTimeout(() => {
+          easterEggVerse.classList.remove('visible');
+          easterEggTimer = null;
+        }, 5000);
+      });
+    }
+
+    // Guarantee visible push-down feedback even on ultra-fast taps/clicks
+    const triggerPressFeedback = (btn) => {
+      if (!btn || btn.disabled) return;
+      btn.classList.add('is-pressed');
+      if (btn._pressTimer) clearTimeout(btn._pressTimer);
+      btn._pressTimer = setTimeout(() => {
+        btn.classList.remove('is-pressed');
+        btn._pressTimer = null;
+      }, 120);
+    };
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest('button, .app-mark, .pill-btn, .toggle-chip, .icon-btn, .close-btn, .inspector-back-btn, .card-collapse-btn, .unchurched-bar, .town-chip, .need-item, .btn-secondary, .btn-primary');
+      triggerPressFeedback(btn);
+    }, { passive: true });
+    document.addEventListener('keydown', (e) => {
+      if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
+      const btn = e.target.closest('button, .app-mark');
+      triggerPressFeedback(btn);
+    });
 
     // Start all data downloads in parallel, then render church pegs before municipal shading
     const csvReq = fetch('./data/miyazaki_churches.csv');
