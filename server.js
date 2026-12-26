@@ -40,7 +40,7 @@ function sendStaticCompressed(req, res, filePath) {
 
   res.setHeader('Content-Type', contentType);
   res.setHeader('ETag', etag);
-  res.setHeader('Cache-Control', 'public, max-age=300');
+  res.setHeader('Cache-Control', ext === '.html' ? 'no-store, no-cache, must-revalidate' : 'public, max-age=300');
   res.setHeader('Vary', 'Accept-Encoding');
 
   if (req.headers['if-none-match'] === etag) {

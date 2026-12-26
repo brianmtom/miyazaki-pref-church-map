@@ -33,18 +33,17 @@
       --text-tertiary: #6b7280;
 
       /* Status palette: Yellow (Verified), Pink (Recent), Orange (Likely) */
-      --emerald: #facc15;
-      --emerald-soft: rgba(250, 204, 21, 0.14);
-      --emerald-border: rgba(250, 204, 21, 0.38);
-      --purple: #f472b6;
-      --purple-soft: rgba(244, 114, 182, 0.14);
-      --purple-border: rgba(244, 114, 182, 0.38);
-      --blue: #fb923c;
-      --blue-soft: rgba(251, 146, 60, 0.14);
-      --blue-border: rgba(251, 146, 60, 0.38);
+      --yellow: #facc15;
+      --yellow-soft: rgba(250, 204, 21, 0.14);
+      --yellow-border: rgba(250, 204, 21, 0.38);
+      --pink: #f472b6;
+      --pink-soft: rgba(244, 114, 182, 0.14);
+      --pink-border: rgba(244, 114, 182, 0.38);
+      --orange: #fb923c;
+      --orange-soft: rgba(251, 146, 60, 0.14);
+      --orange-border: rgba(251, 146, 60, 0.38);
       --red-soft: rgba(239, 68, 68, 0.14);
       --red-border: rgba(239, 68, 68, 0.35);
-      --pink: #f472b6;
       --label-scale: 1;
     }
 
@@ -233,7 +232,7 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: var(--emerald);
+      background: var(--yellow);
       box-shadow: 0 0 10px rgba(250, 204, 21, 0.75);
     }
 
@@ -412,13 +411,9 @@
       display: inline-block;
     }
 
-    .pill-dot.emerald { background: var(--emerald); }
-    .pill-dot.purple { background: var(--purple); }
-    .pill-dot.blue {
-      background: var(--blue);
-      width: 5px;
-      height: 5px;
-    }
+    .pill-dot.emerald { background: var(--yellow); }
+    .pill-dot.purple { background: var(--pink); }
+    .pill-dot.blue { background: var(--orange); }
 
     .pill-btn.active[data-status="ALL"] {
       background: rgba(255, 255, 255, 0.12);
@@ -427,20 +422,20 @@
     }
 
     .pill-btn.active[data-status="Verified Active"] {
-      background: var(--emerald-soft);
-      border-color: var(--emerald-border);
+      background: var(--yellow-soft);
+      border-color: var(--yellow-border);
       color: #fde047;
     }
 
     .pill-btn.active[data-status="Recently Planted/Moved"] {
-      background: var(--purple-soft);
-      border-color: var(--purple-border);
+      background: var(--pink-soft);
+      border-color: var(--pink-border);
       color: #f9a8d4;
     }
 
     .pill-btn.active[data-status="Likely Active"] {
-      background: var(--blue-soft);
-      border-color: var(--blue-border);
+      background: var(--orange-soft);
+      border-color: var(--orange-border);
       color: #fdba74;
     }
 
@@ -474,18 +469,18 @@
     }
 
     .unchurched-bar.need-bar {
-      background: rgba(245, 158, 11, 0.12);
-      border-color: rgba(245, 158, 11, 0.35);
-      color: #fde68a;
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.42);
+      color: #fca5a5;
     }
 
     .unchurched-bar.need-bar:hover {
-      background: rgba(245, 158, 11, 0.22);
-      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(239, 68, 68, 0.6);
     }
 
     .unchurched-bar.need-bar strong {
-      color: #fef3c7;
+      color: #fee2e2;
     }
 
     .need-list {
@@ -617,18 +612,16 @@
       align-items: center;
       border-radius: 10px;
       padding: 3px;
-      background: var(--red-soft) !important;
-      border-color: var(--red-border) !important;
     }
 
     .print-pill .toggle-chip {
-      color: #fecaca;
+      color: var(--text-secondary);
       padding: 5px 11px;
     }
 
     .print-pill .toggle-chip:hover {
-      background: rgba(239, 68, 68, 0.22);
-      color: #fee2e2;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
     }
 
     .icon-btn {
@@ -741,9 +734,9 @@
       border: 1px solid transparent;
     }
 
-    .status-badge.verified { background: var(--emerald-soft); border-color: var(--emerald-border); color: #fde047; }
-    .status-badge.recent { background: var(--purple-soft); border-color: var(--purple-border); color: #f9a8d4; }
-    .status-badge.likely { background: var(--blue-soft); border-color: var(--blue-border); color: #fdba74; }
+    .status-badge.verified { background: var(--yellow-soft); border-color: var(--yellow-border); color: #fde047; }
+    .status-badge.recent { background: var(--pink-soft); border-color: var(--pink-border); color: #f9a8d4; }
+    .status-badge.likely { background: var(--orange-soft); border-color: var(--orange-border); color: #fdba74; }
     .status-badge.desert { background: var(--red-soft); border-color: var(--red-border); color: #fecaca; }
 
     .inspector-title {
@@ -1212,7 +1205,7 @@
     }
 
     .checkbox-row input[type="checkbox"] {
-      accent-color: var(--emerald);
+      accent-color: var(--yellow);
       width: 14px;
       height: 14px;
       cursor: pointer;
@@ -1378,7 +1371,7 @@
         font-size: 0.7rem;
         white-space: nowrap;
       }
-      #zoomInBtn, #zoomOutBtn { display: none; }
+      #zoomInBtn, #zoomOutBtn, .kbd-hint { display: none; }
       .zoom-pill, .print-pill { flex-shrink: 0; }
       .print-pill .toggle-chip { width: 28px; height: 28px; padding: 0; justify-content: center; }
       .print-label { display: none; }
@@ -1500,7 +1493,7 @@
             <span><i class="pf-swatch" style="background:#eab308;"></i>Verified</span>
             <span><i class="pf-swatch" style="background:#db2777;"></i>Recent</span>
             <span><i class="pf-swatch" style="background:#ea580c;"></i>Likely</span>
-            <span><i class="pf-swatch" style="background:rgba(239,68,68,0.22); border-color:#b91c1c;"></i>0 Tracked</span>
+            <span><i class="pf-swatch" style="background:rgba(239,68,68,0.22); border-color:#b91c1c;"></i>Unchurched</span>
           </div>
           <div id="paperTimestamp">Miyazaki Church Atlas</div>
         </div>
@@ -1916,12 +1909,12 @@
 
     function buildInspectorHeader(badgeHtml, backState) {
       if (!backState) {
-        return `<div class="inspector-top">${badgeHtml}<button class="close-btn" id="closeInspectorBtn" type="button">×</button></div>`;
+        return `<div class="inspector-top">${badgeHtml}<button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close">×</button></div>`;
       }
       return `
         <div class="inspector-top">
           <button class="inspector-back-btn" id="inspectorBackBtn" type="button">← ${escapeHtml(backState.label)}</button>
-          <button class="close-btn" id="closeInspectorBtn" type="button">×</button>
+          <button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close">×</button>
         </div>
         <div>${badgeHtml}</div>
       `;
@@ -1951,7 +1944,7 @@
     function openChurchInspector(church) {
       const sCls = statusClass(church.status);
       const dotCls = sCls === 'verified' ? 'emerald' : sCls === 'recent' ? 'purple' : 'blue';
-      const statusLabel = church.status === 'Verified Active' ? 'Active · Verified' : church.status === 'Recently Planted/Moved' ? 'Recently Planted' : 'Likely Active';
+      const statusLabel = church.status === 'Verified Active' ? 'Active · Verified' : church.status === 'Recently Planted/Moved' ? 'Recently Planted / Moved' : 'Likely Active';
       const gmapsQuery = encodeURIComponent(`${church.name} ${church.address} ${church.city} Miyazaki`);
       const issueTitle = encodeURIComponent(`Correction: ${church.name} (${church.city})`);
       const issueBody = encodeURIComponent(`**Church:** ${church.name}\n**City:** ${church.city}\n**Current Address:** ${church.address}\n\n**What needs updating?**\n`);
@@ -1961,7 +1954,7 @@
         : '';
 
       inspectorEl.innerHTML = `
-        <div class="inspector-top"><span class="status-badge ${sCls}"><i class="pill-dot ${dotCls}"></i>${statusLabel}</span><button class="close-btn" id="closeInspectorBtn" type="button">×</button></div>
+        <div class="inspector-top"><span class="status-badge ${sCls}"><i class="pill-dot ${dotCls}"></i>${statusLabel}</span><button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close">×</button></div>
         <div><h2 class="inspector-title">${escapeHtml(church.name)}</h2><div class="inspector-subtitle">${escapeHtml(church.denomination)}</div></div>
         <div class="divider"></div>
         <div class="meta-list"><div class="meta-item"><span class="meta-label">Address</span><span class="meta-value">${escapeHtml(church.address)}</span></div>${webHtml}</div>
@@ -2003,7 +1996,7 @@
         : '<span style="color:var(--text-secondary); font-size:0.78rem;">All 26 municipalities have tracked churches.</span>';
       selectedChurchId = null; renderPegs();
       inspectorEl.innerHTML = `
-        <div class="inspector-top"><span class="status-badge verified" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.12); color:#d1d5db;">Prefecture</span><button class="close-btn" id="closeInspectorBtn" type="button">×</button></div>
+        <div class="inspector-top"><span class="status-badge verified" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.12); color:#d1d5db;">Prefecture</span><button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close">×</button></div>
         <div><h2 class="inspector-title">
   Miyazaki Prefecture
   <span class="inspector-title-ja">宮崎県</span>
@@ -2011,7 +2004,7 @@
         <div class="divider"></div>
         <div class="meta-list"><div class="meta-item"><span class="meta-label">Total Population</span><span class="meta-value">${totalPop ? totalPop.toLocaleString() : 'Unknown'}</span></div><div class="meta-item"><span class="meta-label">Total Tracked Churches</span><span class="meta-value">${CHURCHES.length.toLocaleString()}</span></div></div>
         <div class="ratio-box"><div class="ratio-label">Church-to-Population Ratio</div><div class="ratio-value">${ratioHtml}</div></div>
-        <div class="meta-item"><span class="meta-label">0 Tracked Churches (${unchurched.length} towns)</span><div class="town-chips">${chipsHtml}</div></div>
+        <div class="meta-item"><span class="meta-label">Unchurched Towns (${unchurched.length})</span><div class="town-chips">${chipsHtml}</div></div>
       `;
       document.getElementById('closeInspectorBtn').addEventListener('click', closeInspector);
       inspectorEl.querySelectorAll('.town-chip').forEach(btn => {
@@ -2046,8 +2039,8 @@
 
       if (!items.length) {
         inspectorEl.innerHTML = `
-          <div class="inspector-top"><span class="status-badge desert">Miyazaki Prefecture</span><button class="close-btn" id="closeInspectorBtn" type="button">×</button></div>
-          <div><h2 class="inspector-title">Top 10 Areas of Most Need</h2><div class="inspector-subtitle">Places in most need of a church based off of population density and church availability.</div></div>
+          <div class="inspector-top"><span class="status-badge desert">Miyazaki Prefecture</span><button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close">×</button></div>
+          <div><h2 class="inspector-title">Top 10 High-Need Areas</h2><div class="inspector-subtitle">Places in most need of a church based on population density and church availability.</div></div>
         `;
         document.getElementById('closeInspectorBtn').addEventListener('click', closeInspector);
         inspectorEl.classList.add('open');
@@ -2084,10 +2077,10 @@
       }).join('');
 
       inspectorEl.innerHTML = `
-        <div class="inspector-top"><span class="status-badge desert">Miyazaki Prefecture</span><button class="close-btn" id="closeInspectorBtn" type="button">×</button></div>
+        <div class="inspector-top"><span class="status-badge desert">Miyazaki Prefecture</span><button class="close-btn" id="closeInspectorBtn" type="button" aria-label="Close">×</button></div>
         <div>
-          <h2 class="inspector-title">Top 10 Areas of Most Need</h2>
-          <div class="inspector-subtitle">Places in most need of a church based off of population density and church availability.</div>
+          <h2 class="inspector-title">Top 10 High-Need Areas</h2>
+          <div class="inspector-subtitle">Places in most need of a church based on population density and church availability.</div>
         </div>
         <div class="divider"></div>
         <div class="need-list">${rowsHtml}</div>
@@ -2284,7 +2277,7 @@ function openDesertInspector(d, backState = null) {
       inspectorBackState = backState;
       selectedChurchId = null;
       renderPegs();
-      const badgeHtml = `<span class="status-badge desert">#${d.rank} High Need Area</span>`;
+      const badgeHtml = `<span class="status-badge desert">#${d.rank} High-Need Area</span>`;
       inspectorEl.innerHTML = `
         ${buildInspectorHeader(badgeHtml, backState)}
         <div>
@@ -2335,6 +2328,10 @@ function openDesertInspector(d, backState = null) {
 
       mapEl.classList.toggle('zoomed-out', isZoomedOut);
       mapEl.classList.toggle('zoomed-far-out', z <= 7);
+
+      // Keep breadcrumb active state in sync when zooming manually
+      document.getElementById('crumbKyushu').classList.toggle('current', isZoomedOut);
+      document.getElementById('crumbMiyazaki').classList.toggle('current', !isZoomedOut);
 
       document.documentElement.style.setProperty(
         '--label-scale',
